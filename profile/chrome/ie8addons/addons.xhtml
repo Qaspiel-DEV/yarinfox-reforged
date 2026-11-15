@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data: moz-extension: blob: resource: https: http:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-manage-addons"
+        title="Manage Add-ons"
+        windowtype="ie8:manageaddons"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8addons/addons.css" />
+  </linkset>
+
+  <html:div id="app"></html:div>
+
+  <!-- after the container, so it exists when the script runs -->
+  <script src="chrome://userchrome/content/ie8addons/addons.js" />
+</window>

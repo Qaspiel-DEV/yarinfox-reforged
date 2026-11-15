@@ -1,0 +1,27 @@
+/* IE8's middle-click scroll marker: the origin icon captured from IE8 itself (28x28, centred on the click point). */
+.autoscroller {
+  --autoscroll-background-image: url("IE8Autoscroll/origin.png") !important;
+  --panel-border-color: transparent !important;
+  --panel-shadow: none !important;
+  --panel-shadow-margin: 0px !important;
+  --panel-border-radius: 0 !important;
+  --panel-background: transparent no-repeat center var(--autoscroll-background-image) !important;
+  width: 30px !important;
+  height: 30px !important;
+  margin: -15px !important;
+
+  &[scrolldir="NS"] {
+    --autoscroll-background-image: url("IE8Autoscroll/origin_ns.png") !important;
+  }
+
+  &[scrolldir="EW"] {
+    --autoscroll-background-image: url("IE8Autoscroll/origin_ew.png") !important;
+  }
+
+  &::part(content) {
+    border: none !important;
+    border-radius: 0 !important;
+    background-clip: border-box !important;
+    image-rendering: pixelated;
+  }
+}

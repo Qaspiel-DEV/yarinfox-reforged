@@ -1,0 +1,175 @@
+﻿/* IE8 "Manage Add-ons" window. Measured from the IE8 shell: client area 984 x 602, Segoe UI 9pt. */
+
+window {
+  background: #F0F0F0 !important;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+#app {
+  position: relative;
+  width: 984px;
+  height: 602px;
+  overflow: hidden;
+  background: #F0F0F0;
+  font: 12px "Segoe UI", Tahoma, sans-serif;
+  color: #000;
+  -moz-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+#app * { box-sizing: border-box; }
+
+/* ---- header band ---- */
+#head {
+  position: absolute; left: 0; top: 0; right: 0; height: 67px;
+  background: #fff; border-bottom: 1px solid #B4B4B4;
+}
+#head-text {
+  position: absolute; left: 11px; top: 11px;
+  font-size: 15px; line-height: 20px; color: #0066CC; white-space: nowrap;
+}
+
+/* ---- main (types pane + list) ---- */
+#main { position: absolute; left: 0; right: 0; top: 67px; height: 310px; background: #fff; }
+
+#types {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 211px;
+  background: #fff; border-right: 1px solid #B4B4B4;
+}
+#types-label { position: absolute; left: 10px; top: 7px; color: #6D6D6D; line-height: 16px; }
+
+.type {
+  position: absolute; left: 5px; width: 200px; height: 24px;
+  border: 1px solid transparent; border-radius: 3px;
+  padding-left: 20px; line-height: 22px; color: #0066CC; white-space: nowrap;
+  background-repeat: no-repeat; background-position: 1px 3px; background-size: 16px 16px;
+}
+.type > span { position: absolute; left: 20px; top: 0; }
+.type > img { position: absolute; left: 1px; top: 3px; width: 16px; height: 16px; }
+.type.sel {
+  border-color: #DADADA;
+  background: linear-gradient(#FBFBFB 0%, #F4F4F4 45%, #E9E9E9 50%, #E6E6E6 90%, #F1F1F1 100%);
+}
+.type:hover {
+  border-color: #7CA1CD;
+  background: linear-gradient(#EAF4FC 0%, #DCEBFD 45%, #D1E6FD 50%, #C2DCFD 95%, #DAEAFC 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+}
+
+#show-label { position: absolute; left: 10px; top: 263px; color: #6D6D6D; line-height: 16px; }
+
+.combo {
+  position: absolute; left: 5px; top: 282px; width: 200px; height: 23px;
+  border: 1px solid #707070; border-radius: 3px;
+  background: linear-gradient(#F2F2F2 0%, #EBEBEB 49%, #DDDDDD 50%, #CFCFCF 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+  padding: 0 0 0 3px; line-height: 21px; white-space: nowrap;
+}
+.combo::after {
+  content: ""; position: absolute; right: 6px; top: 9px;
+  border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 4px solid #000;
+}
+.combo:hover { border-color: #3C7FB1; background: linear-gradient(#EAF6FD 0%, #D9F0FC 49%, #BEE6FD 50%, #A7D9F5 100%); }
+.combo.open { border-color: #2C628B; background: linear-gradient(#E5F4FC 0%, #C4E5F6 49%, #98D1EF 50%, #68B3DB 100%); }
+
+.popup-list {
+  position: absolute; z-index: 20; background: #fff; border: 1px solid #646464;
+  padding: 0; box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.25);
+}
+.popup-list > div { height: 15px; line-height: 15px; padding: 0 3px; white-space: nowrap; }
+.popup-list > div.on { background: #0078D7; color: #fff; }
+
+/* ---- list ---- */
+#listwrap { position: absolute; left: 211px; right: 0; top: 0; bottom: 0; background: #fff; }
+#lhead { position: absolute; left: 0; top: 0; right: 0; height: 24px; overflow: hidden; background: #fff; }
+.col {
+  position: absolute; top: 0; height: 24px; padding: 3px 0 0 7px; line-height: 16px;
+  white-space: nowrap; overflow: hidden;
+  background: linear-gradient(#fff 0, #fff 9px, #F7F8FA 9px, #F1F2F4 22px, #D5D5D5 22px);
+  border-bottom: 1px solid #D5D5D5;
+}
+.col::after {
+  content: ""; position: absolute; right: 0; top: 7px; bottom: 1px; width: 2px;
+  background: linear-gradient(90deg, #FCFCFD 0 1px, #E1E2E4 1px 2px);
+}
+.col:hover, .col.sorted {
+  background: linear-gradient(#F2F9FC 0, #F2F9FC 9px, #E1F1F9 9px, #D8ECF6 22px, #96D9F9 22px);
+}
+.col.sorted::after { top: 0; bottom: 0; width: 1px; background: #96D9F9; right: 0; }
+.col.sorted { box-shadow: inset 1px 0 0 #96D9F9; }
+.col.sorted::before {
+  content: ""; position: absolute; left: calc(50% - 3px); top: 1px; width: 7px; height: 4px;
+  background: url("chrome://userchrome/content/ie8addons/sort-up.png") no-repeat;
+}
+.col.sorted.desc::before { background-image: url("chrome://userchrome/content/ie8addons/sort-down.png"); }
+
+.group:first-child { margin-top: 0; }
+#rows { position: absolute; left: 0; right: 0; top: 24px; bottom: 0; overflow-x: hidden; overflow-y: auto; background: #fff; }
+
+.group { position: relative; height: 22px; line-height: 22px; margin-top: 2px; padding-left: 12px; color: #0066CC; white-space: nowrap; }
+.group > span { position: relative; z-index: 1; background: #fff; padding-right: 6px; }
+.group::after { content: ""; position: absolute; left: 12px; right: 11px; top: 10px; height: 1px; background: #D8E0EF; }
+.group > span { z-index: 2; }
+
+.row { position: relative; height: 20px; line-height: 20px; white-space: nowrap; }
+.row .cell { position: absolute; top: 0; height: 20px; padding-left: 7px; overflow: hidden; text-overflow: ellipsis; }
+.row .cell.first { padding-left: 22px; }
+.row .cell img { position: absolute; left: 4px; top: 2px; width: 16px; height: 16px; }
+.row.sel::before { content: ""; position: absolute; left: var(--selstart, 20px); width: var(--rowwidth, 100%); top: 0; bottom: 0; background: #0078D7; }
+.row.sel { color: #fff; }
+.row .cell { z-index: 1; }
+.row.sel .cell { color: #fff; }
+
+/* ---- details pane ---- */
+#details {
+  position: absolute; left: 0; right: 0; top: 377px; height: 185px;
+  border-top: 1px solid #B4B4B4;
+  background: linear-gradient(90deg, #F1FBFC 0%, #E9F6FB 40%, #D4EAF7 100%);
+}
+#details .title { position: absolute; left: 11px; top: 4px; font-size: 15.5px; line-height: 20px; color: #0066CC; white-space: nowrap; }
+#details .sub { position: absolute; left: 8px; top: 24px; line-height: 16px; }
+#details .rule { position: absolute; left: 8px; right: 7px; height: 1px; background: #A9B5BF; opacity: 0.7; }
+#details .lbl { position: absolute; color: #6D6D6D; line-height: 16px; white-space: nowrap; }
+#details .val { position: absolute; line-height: 16px; white-space: nowrap; }
+#details .right { position: absolute; right: 7px; line-height: 16px; white-space: nowrap; }
+#details .btns { position: absolute; right: 7px; bottom: 5px; height: 24px; display: flex; gap: 9px; }
+
+a.link, .link { color: #0066CC; text-decoration: none; cursor: default; }
+a.link:hover, .link:hover { text-decoration: underline; }
+.link.off { color: #6D6D6D; pointer-events: none; }
+.sep { color: #6D6D6D; padding: 0 3px; }
+
+.check { position: absolute; display: flex; align-items: center; line-height: 16px; white-space: nowrap; }
+.check .box {
+  width: 13px; height: 13px; margin-right: 10px; border: 1px solid #8E8F8F; background: linear-gradient(135deg, #DCDCDC, #F8F8F8); position: relative;
+}
+.check:hover .box { border-color: #3C7FB1; background: linear-gradient(135deg, #D5EAF9, #FFFFFF); }
+.check.on .box::after {
+  content: ""; position: absolute; left: 3px; top: 0px; width: 4px; height: 8px;
+  border: solid #2B5F2E; border-width: 0 2px 2px 0; transform: rotate(40deg);
+}
+
+/* ---- footer ---- */
+#foot { position: absolute; left: 0; right: 0; top: 562px; height: 40px; background: #F0F0F0; }
+#foot .links { position: absolute; left: 9px; top: 3px; line-height: 15px; }
+#foot .links div { height: 15px; }
+
+/* ---- buttons (Windows 7 style) ---- */
+.btn {
+  min-width: 73px; height: 24px; padding: 0 8px; line-height: 22px; text-align: center; white-space: nowrap;
+  border: 1px solid #707070; border-radius: 3px; color: #000;
+  background: linear-gradient(#F2F2F2 0%, #EBEBEB 49%, #DDDDDD 50%, #CFCFCF 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8);
+}
+.btn:hover { border-color: #3C7FB1; background: linear-gradient(#EAF6FD 0%, #D9F0FC 49%, #BEE6FD 50%, #A7D9F5 100%); }
+.btn:active { border-color: #2C628B; background: linear-gradient(#E5F4FC 0%, #C4E5F6 49%, #98D1EF 50%, #68B3DB 100%); box-shadow: none; }
+.btn.off { border-color: #ADB2B5; color: #838383; background: #F4F4F4; box-shadow: none; pointer-events: none; }
+#close { position: absolute; right: 7px; top: 8px; }
+.hide { display: none !important; }
+
+
+
+

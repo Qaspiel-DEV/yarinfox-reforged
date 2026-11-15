@@ -1,0 +1,409 @@
+#cBHomeButton,
+#cBPrintButton,
+#cBReadMailButton {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+  align-items: center !important;
+}
+@media (-moz-windows-classic) {
+  #cBHomeButton,
+  #cBPrintButton,
+  #cBReadMailButton {
+    padding-left: 3px !important;
+    padding-right: 3px !important;
+  }
+}
+#cBHomeButton .toolbarbutton-icon,
+#cBPrintButton .toolbarbutton-icon,
+#cBReadMailButton .toolbarbutton-icon {
+  padding: 0 !important;
+  height: auto !important;
+  width: auto !important;
+}
+#cBHomeButton:active .toolbarbutton-icon,
+#cBHomeButton:active .toolbarbutton-badge-stack,
+#cBHomeButton:active .toolbarbutton-text,
+#cBPrintButton:active .toolbarbutton-icon,
+#cBPrintButton:active .toolbarbutton-badge-stack,
+#cBPrintButton:active .toolbarbutton-text,
+#cBReadMailButton:active .toolbarbutton-icon,
+#cBReadMailButton:active .toolbarbutton-badge-stack,
+#cBReadMailButton:active .toolbarbutton-text {
+  transform: translateX(1px) translateY(1px);
+}
+
+#IEMenuButton {
+  list-style-image: url("chrome://browser/skin/menu.svg");
+}
+
+#cBHomeButton {
+  list-style-image: url("chrome://browser/skin/home.svg");
+}
+
+#cBReadMailButton {
+  list-style-image: url("chrome://browser/skin/mail.svg");
+}
+
+#cBPrintButton {
+  list-style-image: none;
+}
+#cBPrintButton .toolbarbutton-icon {
+  height: 16px !important;
+  width: 16px !important;
+  background-image: url("chrome://userchrome/content/resources/imageres.dll/Icon Group/51.ico");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+#cBHomeButton {
+  list-style-image: none;
+}
+#cBHomeButton .toolbarbutton-icon {
+  height: 16px !important;
+  width: 16px !important;
+  background-image: url("chrome://userchrome/content/resources/ieframe.dll/Icon Group/100.ico");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+#cBReadMailButton {
+  list-style-image: none;
+}
+#cBReadMailButton .toolbarbutton-icon {
+  height: 16px !important;
+  width: 16px !important;
+  background-image: url("chrome://userchrome/content/resources/ieframe.dll/Icon Group/31076.ico");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+#cBHelpMenuButton {
+  list-style-image: none !important;
+}
+#cBHelpMenuButton .toolbarbutton-icon {
+  height: 16px !important;
+  width: 16px !important;
+  background-image: url("chrome://userchrome/content/resources/imageres.dll/Icon Group/99.ico");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+}
+
+#cBPageButton::before {
+  content: attr(label);
+}
+
+#cBPageMenuButton .toolbarbutton-text {
+  display: block;
+}
+
+#downloads-button .toolbarbutton-badge-stack {
+  padding: 0 !important;
+}
+#downloads-button #downloads-indicator-anchor {
+  list-style-image: none !important;
+  background-image: url("chrome://userchrome/content/resources/ieframe.dll/Icon Group/113.ico") !important;
+  background-size: 16px !important;
+}
+
+#cBPageMenuButton,
+#cBSafetyMenuButton,
+#cBToolsMenuButton {
+  padding-right: 4px !important;
+}
+@media (-moz-windows-classic) {
+  #cBPageMenuButton,
+  #cBSafetyMenuButton,
+  #cBToolsMenuButton {
+    padding-right: 2px !important;
+  }
+}
+#cBPageMenuButton .toolbarbutton-icon,
+#cBSafetyMenuButton .toolbarbutton-icon,
+#cBToolsMenuButton .toolbarbutton-icon {
+  height: 16px !important;
+  width: 16px !important;
+}
+#cBPageMenuButton[open=true] .toolbarbutton-icon, #cBPageMenuButton:active .toolbarbutton-icon,
+#cBSafetyMenuButton[open=true] .toolbarbutton-icon,
+#cBSafetyMenuButton:active .toolbarbutton-icon,
+#cBToolsMenuButton[open=true] .toolbarbutton-icon,
+#cBToolsMenuButton:active .toolbarbutton-icon {
+  transform: translateX(1px) translateY(1px);
+}
+#cBPageMenuButton[open=true] .toolbarbutton-text, #cBPageMenuButton[open=true]::after, #cBPageMenuButton:active .toolbarbutton-text, #cBPageMenuButton:active::after,
+#cBSafetyMenuButton[open=true] .toolbarbutton-text,
+#cBSafetyMenuButton[open=true]::after,
+#cBSafetyMenuButton:active .toolbarbutton-text,
+#cBSafetyMenuButton:active::after,
+#cBToolsMenuButton[open=true] .toolbarbutton-text,
+#cBToolsMenuButton[open=true]::after,
+#cBToolsMenuButton:active .toolbarbutton-text,
+#cBToolsMenuButton:active::after {
+  transform: translateX(1px) translateY(1px);
+}
+
+#cBPageMenuButton,
+#cBSafetyMenuButton {
+  padding-left: 8px !important;
+}
+
+@media (-moz-windows-classic) {
+  #cBPageMenuButton {
+    padding-left: 5px !important;
+  }
+}
+
+@media (-moz-windows-classic) {
+  #cBSafetyMenuButton {
+    padding-left: 7px !important;
+  }
+}
+
+#cBToolsMenuButton {
+  padding-left: 9px !important;
+}
+@media (-moz-windows-classic) {
+  #cBToolsMenuButton {
+    padding-left: 3px !important;
+  }
+}
+
+#cBHomeButton,
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP,
+#cBPrintButton,
+#cBReadMailButton,
+#cBPageButton,
+#cBPageMenuButton,
+#cBSafetyMenuButton,
+#cBToolsMenuButton,
+#cBHelpMenuButton {
+  -webkit-appearance: auto !important;
+     -moz-appearance: auto !important;
+          appearance: auto !important;
+  margin-block: 0 !important;
+  margin-bottom: 2px !important;
+  margin-top: 2px !important;
+}
+#cBHomeButton[type=menu]::after,
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[type=menu]::after,
+#cBPrintButton[type=menu]::after,
+#cBReadMailButton[type=menu]::after,
+#cBPageButton[type=menu]::after,
+#cBPageMenuButton[type=menu]::after,
+#cBSafetyMenuButton[type=menu]::after,
+#cBToolsMenuButton[type=menu]::after,
+#cBHelpMenuButton[type=menu]::after {
+  content: "";
+  margin-left: 4px;
+  margin-right: 1px;
+  width: 7px;
+  height: 4px;
+  background-image: url(images/dropdown.png);
+  background-position: center;
+  background-size: cover;
+}
+@media (-moz-windows-classic) {
+  #cBHomeButton[type=menu]::after,
+  #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[type=menu]::after,
+  #cBPrintButton[type=menu]::after,
+  #cBReadMailButton[type=menu]::after,
+  #cBPageButton[type=menu]::after,
+  #cBPageMenuButton[type=menu]::after,
+  #cBSafetyMenuButton[type=menu]::after,
+  #cBToolsMenuButton[type=menu]::after,
+  #cBHelpMenuButton[type=menu]::after {
+    width: 5px;
+    height: 3px;
+  }
+}
+#cBHomeButton[type=menu] .toolbarbutton-text,
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[type=menu] .toolbarbutton-text,
+#cBPrintButton[type=menu] .toolbarbutton-text,
+#cBReadMailButton[type=menu] .toolbarbutton-text,
+#cBPageButton[type=menu] .toolbarbutton-text,
+#cBPageMenuButton[type=menu] .toolbarbutton-text,
+#cBSafetyMenuButton[type=menu] .toolbarbutton-text,
+#cBToolsMenuButton[type=menu] .toolbarbutton-text,
+#cBHelpMenuButton[type=menu] .toolbarbutton-text {
+  margin-bottom: 2px !important;
+}
+
+#cBHelpMenuButton {
+  padding-left: 4px !important;
+}
+@media (-moz-windows-classic) {
+  #cBHelpMenuButton {
+    padding-left: 3px !important;
+    padding-right: 2px !important;
+  }
+}
+#cBHelpMenuButton[type=menu]::after {
+  margin-left: 2px;
+}
+#cBHelpMenuButton[open=true] .toolbarbutton-icon,
+#cBHelpMenuButton[open=true] .toolbarbutton-text, #cBHelpMenuButton:active .toolbarbutton-icon,
+#cBHelpMenuButton:active .toolbarbutton-text {
+  transform: translateX(1px) translateY(1px);
+}
+
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP {
+  padding-left: 8px !important;
+  padding-right: 4px !important;
+  list-style-image: none !important;
+  align-items: center !important;
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP::after {
+  content: "";
+  margin-left: 10px;
+  width: 7px;
+  height: 4px;
+  background-image: url(images/dropdown.png);
+  background-position: center;
+  background-size: cover;
+}
+@media (-moz-windows-classic) {
+  #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP::after {
+    width: 5px;
+    height: 3px;
+  }
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[open=true] .toolbarbutton-badge-stack,
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[open=true] .toolbarbutton-text, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP:active .toolbarbutton-badge-stack,
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP:active .toolbarbutton-text {
+  transform: translateX(1px) translateY(1px);
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-text::before {
+  content: var(--feeds-label);
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
+  height: 16px !important;
+  width: 16px !important;
+  background-image: url("chrome://userchrome/content/resources/ieframe.dll/Icon Group/31064.ico");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 16px;
+  filter: grayscale(100%) !important;
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[badge] .toolbarbutton-icon {
+  filter: grayscale(0%) !important;
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-badge {
+  display: none !important;
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-badge-stack {
+  padding: 0 !important;
+}
+
+#commandBar[commandbardropdown] #cBHomeButton,
+#commandBar[commandbardropdown] #cBPrintButton {
+  padding-left: 8px !important;
+}
+@media (-moz-windows-classic) {
+  #commandBar[commandbardropdown] #cBHomeButton,
+  #commandBar[commandbardropdown] #cBPrintButton {
+    padding-left: 4px !important;
+  }
+}
+#commandBar[commandbardropdown] #cBHomeButton::after,
+#commandBar[commandbardropdown] #cBPrintButton::after {
+  content: "";
+  margin-left: 10px;
+  width: 7px;
+  height: 4px;
+  background-image: url(images/dropdown.png);
+  background-position: center;
+  background-size: cover;
+}
+@media (-moz-windows-classic) {
+  #commandBar[commandbardropdown] #cBHomeButton::after,
+  #commandBar[commandbardropdown] #cBPrintButton::after {
+    width: 5px;
+    height: 3px;
+  }
+}
+
+/* IE8's default/selective presentation hides the Page, Safety, and Tools
+   glyphs. IE7 keeps them; selecting icons-only explicitly restores them. */
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem=selective]) #cBPageMenuButton > .toolbarbutton-icon,
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem=selective]) #cBSafetyMenuButton > .toolbarbutton-icon,
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem=selective]) #cBToolsMenuButton > .toolbarbutton-icon {
+  display: none !important;
+}
+
+#cBPageMenuButton {
+  list-style-image: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/697-699_7.ico") !important;
+}
+#cBSafetyMenuButton {
+  list-style-image: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/697-699_50.ico") !important;
+}
+#cBToolsMenuButton {
+  list-style-image: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/697-699_8.ico") !important;
+}
+
+#cBPageMenuButton > .toolbarbutton-icon {
+  list-style-image: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/697-699_7.ico") !important;
+}
+#cBSafetyMenuButton > .toolbarbutton-icon {
+  list-style-image: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/697-699_50.ico") !important;
+}
+#cBToolsMenuButton > .toolbarbutton-icon {
+  list-style-image: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/697-699_8.ico") !important;
+}
+#cBPageMenuButton > .toolbarbutton-icon,
+#cBSafetyMenuButton > .toolbarbutton-icon,
+#cBToolsMenuButton > .toolbarbutton-icon {
+  width: 16px !important;
+  height: 16px !important;
+}
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBPageMenuButton,
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBSafetyMenuButton,
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBToolsMenuButton {
+  padding-left: 4px !important;
+}
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBPageMenuButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBSafetyMenuButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBToolsMenuButton .toolbarbutton-text {
+  display: none !important;
+}
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBPageMenuButton::after,
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBSafetyMenuButton::after,
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=icons] #cBToolsMenuButton::after {
+  margin-left: 2px !important;
+}
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBPageMenuButton[open=true] .toolbarbutton-text, :is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBPageMenuButton[open=true]::after, :is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBPageMenuButton:active .toolbarbutton-text, :is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBPageMenuButton:active::after,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBSafetyMenuButton[open=true] .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBSafetyMenuButton[open=true]::after,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBSafetyMenuButton:active .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBSafetyMenuButton:active::after,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBToolsMenuButton[open=true] .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBToolsMenuButton[open=true]::after,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBToolsMenuButton:active .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):not([commandbaritem=icons]) #cBToolsMenuButton:active::after {
+  transform: translateX(0) translateY(0) !important;
+}
+
+
+:is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem=text]
+  :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton) > .toolbarbutton-icon {
+  display: none !important;
+}
+
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBHelpMenuButton .toolbarbutton-text {
+  padding-left: 4px !important;
+  padding-right: 4px !important;
+}
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBHomeButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBPrintButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBReadMailButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBPageButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBPageMenuButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBSafetyMenuButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBToolsMenuButton .toolbarbutton-text,
+:is(#commandBar, #TabsToolbar > .toolbar-items):is([commandbaritem=text], [commandbaritem=texticon]) #cBHelpMenuButton .toolbarbutton-text {
+  display: block !important;
+}

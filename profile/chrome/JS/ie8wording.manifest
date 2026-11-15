@@ -1,0 +1,2 @@
+override chrome://places/locale/places.properties chrome://userchrome/content/ie8l10n/props/places.properties
+override chrome://browser/locale/places/bookmarkProperties.properties chrome://userchrome/content/ie8l10n/props/bookmarkProperties.properties

@@ -1,0 +1,8 @@
+﻿/* small additions to the IE8 feed view */
+html { background: #FFFFFF; }
+body { font-family: "Segoe UI", Arial, sans-serif; font-size: 16px; }
+.__feedview__feedItemBody a, .__feedview__feedItemBody a:link { color: #3165C6; }
+.__feedview__feedItemBody img { max-width: 100%; height: auto; }
+.__feedview__sidebar a { cursor: default; }
+.__feedview__sidebar a:hover { text-decoration: underline; }
+.__feedview__sidebaraction img { vertical-align: middle; margin-right: 4px; }

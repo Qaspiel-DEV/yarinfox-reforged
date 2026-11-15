@@ -1,0 +1,15 @@
+﻿/* IE8 "Subscribe to this Feed" dialog */
+window { background: #F0F0F0 !important; margin: 0; padding: 0; overflow: hidden; }
+#app { width: 396px; font: 12px "Segoe UI", Tahoma, sans-serif; color: #000; user-select: none; cursor: default; }
+#app * { box-sizing: border-box; }
+#body { background: #fff; padding: 14px 16px 12px 16px; border-bottom: 1px solid #DFDFDF; }
+#desc { margin-bottom: 14px; line-height: 16px; }
+.row { display: flex; align-items: center; margin-bottom: 10px; height: 23px; }
+.row label { width: 62px; flex: none; }
+.row input[type=text], .row select { flex: 1; min-width: 0; height: 23px; font: inherit; margin: 0; }
+.row button { margin-left: 8px; height: 23px; min-width: 90px; font: inherit; flex: none; }
+.row.check { height: 18px; margin: 4px 0 0 62px; }
+.row.check label { width: auto; margin-left: 4px; }
+.row.check input { margin: 0; }
+#buttons { display: flex; justify-content: flex-end; padding: 12px 12px 12px 12px; background: #F0F0F0; }
+#buttons button { min-width: 75px; height: 23px; margin-left: 8px; font: inherit; }

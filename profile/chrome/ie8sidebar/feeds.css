@@ -1,0 +1,55 @@
+html, body, window { margin: 0; padding: 0; }
+
+window.sidebar-panel {
+  background: #FFFFFF;
+  color: #000;
+  font: 9pt "Segoe UI", Tahoma, sans-serif;
+}
+
+#ie8-feeds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#ie8-feeds li {
+  display: flex;
+  align-items: center;
+  height: 19px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: default;
+  user-select: none;
+}
+
+#ie8-feeds li img { width: 16px; height: 16px; margin-inline-end: 4px; flex: none; }
+#ie8-feeds li span { overflow: hidden; text-overflow: ellipsis; }
+
+/* unread feeds (and folders holding unread feeds) are bold, as in IE8 */
+#ie8-feeds li.unread { font-weight: bold; }
+
+/* hover and selection as measured in the IE8 shell (same as the Favorites and History lists) */
+#ie8-feeds li:hover { background: #F0F0F0; color: #0078D7; }
+#ie8-feeds li.feed:hover span { text-decoration: underline; }
+#ie8-feeds li[selected], #ie8-feeds li[selected]:hover { background: Highlight; color: HighlightText; }
+#ie8-feeds li[selected]:hover span { text-decoration: none; }
+
+#ie8-feeds li.note { color: GrayText; height: auto; padding: 6px; white-space: normal; user-select: text; }
+#ie8-feeds li.note:hover { background: none; color: GrayText; }
+
+#ie8-feeds li input.rename {
+  font: inherit;
+  font-weight: inherit;
+  height: 17px;
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  padding: 0 2px;
+  box-sizing: border-box;
+  border: 1px solid #7F9DB9;
+}

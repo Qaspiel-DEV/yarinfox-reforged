@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data: page-icon:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-favprops"
+        title="Properties"
+        windowtype="ie8:favprops"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8fav/dlg.css" />
+  </linkset>
+
+  <html:div id="app" class="props">
+    <html:div id="tabs"><html:span class="tab">Web Document</html:span></html:div>
+    <html:div id="props-body">
+      <html:div id="head"><html:img id="icon" alt="" /><html:input id="name" type="text" /></html:div>
+      <html:div class="row"><html:label for="url" class="lab"><html:u>U</html:u>RL:</html:label><html:input id="url" type="text" /></html:div>
+      <html:div class="row"><html:span class="lab">Created:</html:span><html:span id="created" class="val"></html:span></html:div>
+      <html:div class="row"><html:span class="lab">Visits:</html:span><html:span id="visits" class="val"></html:span></html:div>
+      <html:div id="iconrow"><html:span id="iconnote"></html:span><html:button id="change">Change <html:u>I</html:u>con...</html:button></html:div>
+    </html:div>
+    <html:div id="props-foot"></html:div>
+    <html:div id="buttons"><html:button id="ok" class="default">OK</html:button><html:button id="cancel">Cancel</html:button><html:button id="apply" disabled="true"><html:u>A</html:u>pply</html:button></html:div>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8fav/favprops.js" />
+</window>

@@ -1,0 +1,29 @@
+# IE8 wording: "Bookmark" -> "Favorite". Generated override containing every message of the original file.
+
+places-error-title = { -brand-short-name }
+
+places-no-title = (no title)
+
+places-load-js-data-url-error = For security reasons, “javascript:” or “data:” URLs cannot be loaded from the history window or sidebar.
+
+places-bookmarks-backup-title = Favorites backup filename
+
+places-bookmarks-restore-alert-title = Revert Favorites
+
+places-bookmarks-restore-alert = This will replace all of your current favorites with the backup. Are you sure?
+
+places-bookmarks-restore-title = Select a favorites backup
+
+places-bookmarks-restore-filter-name = JSON
+
+places-bookmarks-restore-format-error = Unsupported file type.
+
+places-bookmarks-restore-parse-error = Unable to process the backup file.
+
+places-bookmarks-import = Import Favorites File
+
+places-bookmarks-export = Export Favorites File
+
+places-bookmarks-paste-error-title = Invalid URL(s) found
+
+places-bookmarks-paste-error-message-header = The following URL(s) couldn’t be added to your favorites. Try checking the formatting and adding them again.

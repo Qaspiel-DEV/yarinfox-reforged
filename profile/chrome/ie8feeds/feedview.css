@@ -1,0 +1,699 @@
+/* IE8 feed view stylesheet: FeedUI.css and FeedUI_LTR.css from ieframe.dll, with img/ pointed at the local img folder. */
+
+
+body
+{
+    margin-top: 1.25em;
+    margin-bottom: 0em;
+    background-color: #FFFFFF;
+    font-family: Segoe UI, Arial;
+}
+
+.__feedview__loctxt
+{
+    direction: ltr;
+    unicode-bidi: embed;
+}
+
+/* SUBSCRIBE/PREVIEW HEADER */
+
+.__feedview__syncengineheader
+{
+    background-color: #FFFFC6;
+    color: #000000;
+    border: solid 1px #C6C6C6;
+    font-size: 0.8em;
+    padding: 16px;
+    margin-bottom: 30px;
+}
+
+.__feedview__syncengineheader a:link, .__feedview__syncengineheader a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__syncengineheader a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+.__feedview__syncengineheader div
+{
+    margin-bottom: 6px;
+}
+
+.__feedview__syncengineheader img
+{
+    vertical-align: middle;
+}
+
+.__feedview__justsubscribedhelpheader
+{
+    background-color: #FFFFC6;
+    color: #000000;
+    border: solid 1px #C6C6C6;
+    font-size: 0.8em;
+    padding: 16px;
+    padding-top: 11px;
+    margin-bottom: 30px;
+}
+
+.__feedview__justsubscribedhelpheader a:link, .__feedview__justsubscribedhelpheader a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__justsubscribedhelpheader a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+.__feedview__justsubscribedhelpheader p
+{
+   margin-top: 5px;
+   margin-bottom: 0px;
+}
+
+.__feedview__justsubscribedhelpheader img
+{
+    vertical-align: middle;
+}
+
+.__feedview__subscribeheader
+{
+    background-color: #FFFFC6;
+    color: #000000;
+    border: solid 1px #C6C6C6;
+    font-size: 0.8em;
+    padding: 16px;
+}
+
+.__feedview__subscribeheader p
+{
+   margin-top: 5px;
+   margin-bottom: 0px;
+}
+
+.__feedview__subscribeheader p img
+{
+    vertical-align: middle;
+}
+
+.__feedview__subscribeheadertitle
+{
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #3165C6;
+}
+
+.__feedview__subscribeheader a:link, .__feedview__subscribeheader a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__subscribeheader a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+p.__feedview__subscribeheaderbutton, p.__feedview__justsubscribedbutton
+{
+    margin-top: 15px;
+}
+
+.__feedview__inlineerror
+{
+    background-color: #FFFFC6;
+    color: #000000;
+    border: solid 1px #C6C6C6;
+    font-size: 0.8em;
+    font-weight: bold;
+    padding: 16px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-bottom: 30px;
+    vertical-align: middle;
+}
+
+.__feedview__inlineerror_fontweightnormal
+{
+    font-weight: normal;
+}
+
+.__feedview__inlineerror img
+{
+    vertical-align: middle;
+}
+
+.__feedview__inlineerror a:link, .__feedview__inlineerror a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__inlineerror a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+/* FEED HEADER */
+
+.__feedview__feedTitle
+{
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #3165C6;
+}
+
+.__feedview__feedTitle a:link, .__feedview__feedTitle a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__feedTitle a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+.__feedview__feedPubDate
+{
+    font-size: 0.7em;
+    color: #828282;
+}
+
+.__feedview__feedContentDelimiter
+{
+    height: 30px;
+    clear: both;
+}
+
+/* SIDEBAR */
+
+.__feedview__sidebar
+{
+    position: fixed;
+}
+
+.__feedview__sidebarcontrols
+{
+    width: 11.4375em; /* 183px */
+
+    position: relative;
+    top: -0.5em;
+    left: -0.5em;
+    
+    padding-top: 0.9375em;
+    padding-bottom: 0.9375em;
+    
+    background-color: #FCFCFC;
+    border: solid 1px #8996A5;
+}
+
+.__feedview__arrowfilter
+{
+    width: 6.06%;
+    height: 0.625em;
+    background-repeat: no-repeat;
+    margin-top: 0.3125em;
+}
+
+.__feedview__arrowsortdown
+{
+    width: 0.625em;
+    height: 0.625em;
+    background-image: url(img/sort_down.gif);
+    background-position: left center;
+    background-repeat: no-repeat;
+    margin-top: 0.3125em;
+}
+
+.__feedview__arrowsortup
+{
+    width: 0.625em;
+    height: 0.625em;
+    background-image: url(img/sort_up.gif);
+    background-position: left center;
+    background-repeat: no-repeat;
+    margin-top: 0.3125em;
+}
+
+.__feedview__sidebarsep
+{
+    clear: both;
+    height: 0.625em;
+    border-bottom: dashed 1px #8996A5;
+    width: 10.3125em; /* 165px; */
+}
+
+.__feedview__sidebarheader
+{
+    margin-bottom: 0.625em;
+}
+
+.__feedview__wordwheel
+{
+    margin-bottom: 0.625em;
+}
+
+.__feedview__wordwheel input
+{
+    width: 97%; /* 162px; */
+}
+
+.__feedview__displaying_label
+{
+    width: 50%; /* 80px; */
+    font-weight: bold;
+    font-size: 0.8em; /* 10pt; */
+}
+
+.__feedview__displaying_itemcount
+{
+    width: 50%; /* 85px; */
+    color: #3165C6;
+    font-size: 0.75em; /* 9pt; */
+    font-weight: bold;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__feedview__sidebarsection
+{
+    clear: both;
+    color: #3B3B3B;
+    font-weight: bold;
+    font-size: 0.8em; /* 10pt; */
+    padding-top: 0.78125em;
+    padding-bottom: 0.78125em;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+ .__feedview__displayingsection
+ {
+    clear: both;
+    color: #3B3B3B;
+    padding-top: 0.625em;
+    padding-bottom: 0.625em;
+    overflow: hidden;
+ }
+
+.__feedview__displayingsection
+{
+    padding-top: 0em;
+}
+
+.__feedview__sidebaritem
+{
+    clear: both;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__feedview__sidebaritem a:link, .__feedview__sidebaritem a:visited
+{
+    color: #3B3B3B;
+    font-size: 0.8em; /* 10pt; */
+    text-decoration: none;
+}
+
+.__feedview__sidebarfilters
+{
+    width: 10.3125em;
+    margin-top: 0.625em;
+}
+
+.__feedview__sidebarfilters > div:first-child, .__feedview__sidebarslxfilters > div:first-child
+{
+    padding-top: 0em;
+}
+
+.__feedview__filter_label
+{
+    width: 70.9%; /* 117px; */
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__feedview__sort_label
+{
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.__feedview__itemcount
+{
+    width: 19.23%; /* 30px; */
+    color: #3165C6;
+    font-size: 0.75em; /* 9pt; */
+    font-weight: normal;
+    overflow: hidden;
+}
+
+.__feedview__sidebaraction
+{
+    width: 11.4375em; /* 183px */
+    margin-top: 0.390625em;
+    font-size: 0.8em; /* 10pt; */
+    color: #3B3B3B;
+}
+
+.__feedview__sidebaraction a:link, .__feedview__sidebaraction a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__sidebaraction a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+.__feedview__sidebarscaler
+{
+    height: 1em;
+    width: 0em;
+}
+
+/* FEED ITEM */
+
+.__feedview__content
+{
+    overflow: hidden;
+    position: relative;
+}
+
+h2.__feedview__feedItemTitle
+{
+    font-size: 1em;
+    font-weight: bold;
+    margin-bottom: 5px;
+    margin-top: 0px;
+}
+
+a:link.__feedview__feedItemReadTitleLink, a:visited.__feedview__feedItemReadTitleLink, .__feedview__feedItemReadTitleSpan
+{
+    color: #828282;
+    text-decoration: none;
+}
+
+a:link.__feedview__feedItemUnreadTitleLink, a:visited.__feedview__feedItemUnreadTitleLink, .__feedview__feedItemUnreadTitleSpan
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+a:hover.__feedview__feedItemReadTitleLink
+{
+    text-decoration: none;
+    color: #B5B5B5;
+}
+
+ a:hover.__feedview__feedItemUnreadTitleLink
+ {
+    text-decoration: none;
+    color: #3E80FA;
+ }
+
+.__feedview__feedItemPubDateAndAuthor
+{
+    font-size: 0.7em;
+    color: #828282;
+}
+
+.__feedview__feedItemTitleDelimiterUnread
+{
+    border-top: solid 1px #3165C6;
+    padding-bottom: 4px;
+}
+
+.__feedview__feedItemTitleDelimiterRead
+{
+    border-top: solid 1px #828282;
+    padding-bottom: 4px;
+}
+
+.__feedview__feedItemPubDateAndAuthor img
+{
+    vertical-align: middle;
+    width: 19px;
+    height: 14px;
+}
+
+.__feedview__feedItemBody
+{
+    font-size: 0.8em;
+    color: #000000;
+    line-height: 1.5em;
+    margin-top: 7px;
+    position: relative;
+    overflow: hidden;
+}
+
+.__feedview__feedItemBody > p:first-child
+{
+    margin-top: 0px;
+}
+
+.__feedview__feedItemBody img
+{
+    margin: 4px;
+}
+
+.__feedview__feedItemComments
+{
+    font-size: 0.8em;
+    color: #3165C6;
+    margin-top: 12px;
+    clear: both;
+}
+
+.__feedview__feedItemEnclosure
+{
+    font-size: 0.8em;
+    color: #3165C6;
+    margin-top: 12px;
+}
+
+.__feedview__feedItemEnclosureStatus
+{
+    font-size: 0.8em;
+    font-style: italic;
+    color: #828282;
+}
+
+.__feedview__feedItemComments a:link, .__feedview__feedItemComments a:visited, .__feedview__feedItemEnclosure a:link, .__feedview__feedItemEnclosure a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__feedItemComments a:hover, .__feedview__feedItemEnclosure a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+
+.__feedview__feedItemDelimiter
+{
+    clear: both;
+    height: 1.875em;
+}
+
+.__feedview__showallfooter
+{
+    font-size: 0.8em;
+    color: #3165C6;
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.__feedview__showallfooter a:link, .__feedview__showallfooter a:visited
+{
+    color: #3165C6;
+    text-decoration: none;
+}
+
+.__feedview__showallfooter a:hover
+{
+    color: #3165C6;
+    text-decoration: underline;
+}
+body 
+{
+    direction: ltr;
+    
+    margin-left: 1.5625em;
+    margin-right: 0em;
+}
+
+.__feedview__mainbody
+{
+    margin-right: 14.0625em; /* 225px; */
+}
+
+/* SUBSCRIBE/PREVIEW HEADER */
+
+.__feedview__headers
+{
+    margin-right: 1.25em;
+}
+
+.__feedview__syncengineheader
+{
+    padding-left: 16px;
+}
+
+.__feedview__syncengineheader img
+{
+    margin-right: 8px;
+}
+
+.__feedview__justsubscribedhelpheader img
+{
+    margin-right: 8px;
+}
+
+.__feedview__subscribeheader p img
+{
+    margin-right: 8px;
+}
+
+.__feedview__inlineerror img
+{
+    margin-right: 8px;
+}
+
+/* FEED HEADER */
+
+.__feedview__feedHeader img
+{
+    margin-left: 12px;
+}
+
+.__feedview__feedHeaderImage
+{
+    float: right;
+}
+
+/* SIDEBAR */
+
+.__feedview__sidebar
+{
+    right: 0.75em;
+    top: 1.75em;
+}
+
+.__feedview__sidebarcontrols
+{
+    padding-left: 0.9375em;
+    padding-right: 0em;
+}
+
+.__feedview__arrowfilter
+{
+    background-position: left center;
+    background-image: url(img/active_filter.gif);
+    float: left;
+    margin-right: 1.81%;
+}
+
+.__feedview__arrowsortdown, .__feedview__arrowsortup
+{
+    float: left;
+    margin-right: 0.1875em;
+}
+
+.__feedview__arrowunread
+{
+   background-image: url(img/feedunreadarrow.png); 
+}
+
+.__feedview__arrowread
+{
+   background-image: url(img/feedreadarrow.png); 
+}
+
+.__feedview__sidebarheader
+{
+    padding-right: 0.9375em;
+}
+
+.__feedview__displaying_label
+{
+    float: left;
+}
+
+.__feedview__displaying_itemcount
+{
+    text-align: right;
+}
+
+.__feedview__filter_label
+{
+    float: left;
+}
+
+.__feedview__sort_label
+{
+    float: left;
+}
+
+.__feedview__itemcount
+{
+    margin-right: 2.0%;
+    text-align: right;
+}
+
+.__feedview__sidebaraction#_viewfeedprop_div_
+{
+    margin-left: 14px;
+}
+
+/* FEED ITEM */
+
+.__feedview__content
+{
+    margin-right: 1.25em; /* 20px; */
+}
+
+.__feedview__feedItemComments
+{
+    margin-right: 25px;
+    float: left;
+}
+
+.__feedview__feedItemEnclosure
+{
+    float: left;
+}
+
+.__feedview__feedItemEnclosureStatus
+{
+    margin-left: 5px;
+}
+
+.__feedview__feedItemComments img, .__feedview__feedItemEnclosure img
+{
+    margin-right: 8px;
+}
+
+.__feedview__showallfooter
+{
+    margin-right: 20px;
+}

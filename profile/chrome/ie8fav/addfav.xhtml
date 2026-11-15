@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-addfav"
+        title="Add a Favorite"
+        windowtype="ie8:addfav"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8fav/dlg.css" />
+  </linkset>
+
+  <html:div id="app" class="add">
+    <html:div id="body">
+      <html:div id="desc">Add this webpage as a favorite. To access your favorites, visit the Favorites Center.</html:div>
+      <html:div class="row"><html:label for="name" id="lname"><html:u>N</html:u>ame:</html:label><html:input id="name" type="text" /></html:div>
+      <html:div class="row"><html:label for="folder" id="lfolder">Create <html:u>i</html:u>n:</html:label><html:select id="folder"></html:select><html:button id="newfolder"><html:u>N</html:u>ew Folder</html:button></html:div>
+    </html:div>
+    <html:div id="buttons"><html:button id="ok" class="default"><html:u>A</html:u>dd</html:button><html:button id="cancel">Cancel</html:button></html:div>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8fav/addfav.js" />
+</window>

@@ -1,0 +1,241 @@
+﻿<#
+.SYNOPSIS
+  Installs Yarinfox Reforged into a stock Nocturne 3.6.0 (Firefox 140.17) install and profile.
+
+.DESCRIPTION
+  1. Patched program files (xul.dll with Windows theme transitions, IE icons on the executables)
+     from the release zip "yarinfox-reforged-binaries-nocturne-3.6.0.zip".
+  2. Install-folder changes: loader block in config.cfg, config-prefs.js, IE branding images
+     patched into browser\omni.ja, Start-menu tile images.
+  3. The theme itself (chrome folder) and a few preferences in your profile.
+
+  Every file that is replaced is first copied to a "yarinfox-reforged-backup" folder, so
+  Uninstall-YarinfoxReforged.ps1 can put the originals back.
+
+  Close Nocturne first. Run from an elevated (Administrator) PowerShell if Nocturne is in Program Files.
+
+.PARAMETER NocturneDir
+  The folder containing nocturne.exe. Found automatically in the usual places.
+.PARAMETER ProfileDir
+  The profile to install the theme into. Defaults to the profile Nocturne starts with.
+.PARAMETER BinariesZip
+  Path to the binaries zip. If omitted, the script looks next to itself and then downloads it from
+  the GitHub release of this project.
+.PARAMETER SkipBinaries
+  Install only the theme and preferences (no patched xul.dll / executables).
+.PARAMETER ApplyToolbarLayout
+  Also copies the author's toolbar layout (Favorites bar buttons, command bar, tab strip) into prefs.js.
+  This replaces your current layout.
+.PARAMETER Force
+  Replace files even if they are not the stock Nocturne 3.6.0 originals.
+#>
+[CmdletBinding()]
+param(
+  [string]$NocturneDir,
+  [string]$ProfileDir,
+  [string]$BinariesZip,
+  [switch]$SkipBinaries,
+  [switch]$ApplyToolbarLayout,
+  [switch]$Force
+)
+
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+$Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$ReleaseUrl = 'https://github.com/Qaspiel-DEV/yarinfox-reforged/releases/download/v1.0.0/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+$ExpectedVersion = '140.17.0'
+$LoaderMarker = 'fx-autoconfig loader'
+
+function Step($t) { Write-Host "==> $t" -ForegroundColor Cyan }
+function Note($t) { Write-Host "    $t" }
+function Sha($p)  { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash }
+
+# ---- locate Nocturne --------------------------------------------------------------------------------------------
+if (-not $NocturneDir) {
+  $candidates = @("$env:ProgramFiles\Nocturne", "${env:ProgramFiles(x86)}\Nocturne", "$env:LOCALAPPDATA\Programs\Nocturne")
+  $NocturneDir = $candidates | Where-Object { $_ -and (Test-Path (Join-Path $_ 'nocturne.exe')) } | Select-Object -First 1
+}
+if (-not $NocturneDir -or -not (Test-Path (Join-Path $NocturneDir 'nocturne.exe'))) {
+  throw 'Could not find nocturne.exe. Pass the install folder with -NocturneDir.'
+}
+$NocturneDir = (Resolve-Path $NocturneDir).Path
+Step "Nocturne install: $NocturneDir"
+
+$ini = Join-Path $NocturneDir 'application.ini'
+if (Test-Path $ini) {
+  $ver = (Select-String -Path $ini -Pattern '^Version=(.+)$' | Select-Object -First 1).Matches.Groups[1].Value.Trim()
+  Note "version $ver"
+  if ($ver -ne $ExpectedVersion -and -not $Force) {
+    throw "This is built for Nocturne 3.6.0 (Firefox $ExpectedVersion); found $ver. Use -Force to try anyway."
+  }
+}
+
+$running = Get-Process -Name nocturne -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($NocturneDir, 'OrdinalIgnoreCase') }
+if ($running) { throw 'Nocturne is running. Close it completely (check Task Manager) and run this again.' }
+
+# ---- locate the profile -----------------------------------------------------------------------------------------
+if (-not $ProfileDir) {
+  $iniPath = Join-Path $env:APPDATA 'Nocturne\profiles.ini'
+  if (Test-Path $iniPath) {
+    $text = Get-Content -LiteralPath $iniPath -Raw
+    $m = [regex]::Match($text, '\[Install[0-9A-F]+\][^\[]*?Default=([^\r\n]+)')
+    $rel = $null; $isRel = $true
+    if ($m.Success) { $rel = $m.Groups[1].Value.Trim() }
+    else {
+      foreach ($sec in ($text -split '(?m)^\[' | Where-Object { $_ -match '^Profile\d+\]' })) {
+        if ($sec -match 'Default=1') { $rel = [regex]::Match($sec, 'Path=([^\r\n]+)').Groups[1].Value.Trim(); $isRel = ($sec -match 'IsRelative=1'); break }
+      }
+    }
+    if ($rel) { $ProfileDir = if ($isRel) { Join-Path (Split-Path $iniPath) ($rel -replace '/', '\') } else { $rel } }
+  }
+}
+if (-not $ProfileDir -or -not (Test-Path $ProfileDir)) {
+  throw 'Could not find your profile. Start Nocturne once, close it, or pass -ProfileDir (about:profiles shows the root folder).'
+}
+$ProfileDir = (Resolve-Path $ProfileDir).Path
+Step "Profile: $ProfileDir"
+
+$BackupDir = Join-Path $NocturneDir 'yarinfox-reforged-backup'
+New-Item -ItemType Directory -Force $BackupDir | Out-Null
+function Backup-File($path) {
+  $rel = $path.Substring($NocturneDir.Length).TrimStart('\')
+  $dest = Join-Path $BackupDir $rel
+  if (Test-Path $dest) { return }               # keep the first (stock) copy
+  New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+  Copy-Item -LiteralPath $path -Destination $dest -Force
+}
+
+# ---- 1. patched program files -----------------------------------------------------------------------------------
+if (-not $SkipBinaries) {
+  Step 'Patched program files (xul.dll, executables)'
+  if (-not $BinariesZip) {
+    $local = Get-ChildItem -Path $Repo, (Join-Path $Repo 'release') -Filter 'yarinfox-reforged-binaries-*.zip' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($local) { $BinariesZip = $local.FullName }
+    else {
+      $BinariesZip = Join-Path $env:TEMP 'yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+      Note "downloading $ReleaseUrl"
+      [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+      Invoke-WebRequest -Uri $ReleaseUrl -OutFile $BinariesZip -UseBasicParsing
+    }
+  }
+  $tmp = Join-Path $env:TEMP ('yfr-bin-' + [guid]::NewGuid().ToString('N'))
+  [IO.Compression.ZipFile]::ExtractToDirectory($BinariesZip, $tmp)
+  $manifest = Get-Content -LiteralPath (Join-Path $tmp 'manifest.json') -Raw | ConvertFrom-Json
+  foreach ($f in $manifest.files) {
+    $target = Join-Path $NocturneDir $f.path
+    $source = Join-Path $tmp $f.path
+    if ((Sha $source) -ne $f.patchedSha256) { throw "Download is damaged: $($f.path)" }
+    $cur = Sha $target
+    if ($cur -eq $f.patchedSha256) { Note "$($f.path): already patched"; continue }
+    if ($cur -ne $f.stockSha256 -and -not $Force) { throw "$($f.path) is not the stock Nocturne 3.6.0 file. Use -Force to replace it anyway." }
+    Backup-File $target
+    Copy-Item -LiteralPath $source -Destination $target -Force
+    Note "$($f.path): replaced"
+  }
+  Remove-Item -Recurse -Force $tmp
+}
+
+# ---- 2. install-folder changes ----------------------------------------------------------------------------------
+Step 'Install-folder changes'
+$ov = Join-Path $Repo 'nocturne'
+
+$cfg = Join-Path $NocturneDir 'config.cfg'
+$cfgText = Get-Content -LiteralPath $cfg -Raw
+if ($cfgText -notmatch [regex]::Escape($LoaderMarker)) {
+  Backup-File $cfg
+  $block = Get-Content -LiteralPath (Join-Path $ov 'config.cfg.loader-block.txt') -Raw
+  [IO.File]::WriteAllText($cfg, $cfgText.TrimEnd() + "`r`n`r`n" + $block + "`r`n", (New-Object Text.UTF8Encoding $false))
+  Note 'config.cfg: loader block added'
+} else { Note 'config.cfg: loader block already present' }
+
+$cp = Join-Path $NocturneDir 'defaults\pref\config-prefs.js'
+New-Item -ItemType Directory -Force (Split-Path $cp) | Out-Null
+if (Test-Path $cp) { Backup-File $cp }
+Copy-Item -LiteralPath (Join-Path $ov 'defaults\pref\config-prefs.js') -Destination $cp -Force
+Note 'defaults\pref\config-prefs.js'
+
+foreach ($png in Get-ChildItem -LiteralPath (Join-Path $ov 'VisualElements') -Filter *.png) {
+  $t = Join-Path $NocturneDir ('browser\VisualElements\' + $png.Name)
+  if (Test-Path $t) { Backup-File $t }
+  Copy-Item -LiteralPath $png.FullName -Destination $t -Force
+}
+Note 'browser\VisualElements images'
+
+# omni.ja: replace / add the branding entries
+$omni = Join-Path $NocturneDir 'browser\omni.ja'
+$patchRoot = Join-Path $ov 'omni-patch'
+$patchFiles = Get-ChildItem -LiteralPath $patchRoot -Recurse -File
+function Crc32([byte[]]$b) {
+  $tbl = New-Object 'uint32[]' 256
+  for ($i = 0; $i -lt 256; $i++) { $c = [uint32]$i; for ($k = 0; $k -lt 8; $k++) { if ($c -band 1) { $c = [uint32]3988292384 -bxor ($c -shr 1) } else { $c = $c -shr 1 } }; $tbl[$i] = $c }
+  $crc = [uint32]4294967295
+  foreach ($x in $b) { $crc = $tbl[($crc -bxor $x) -band 255] -bxor ($crc -shr 8) }
+  return [uint32]($crc -bxor [uint32]4294967295)
+}
+$needs = $false
+$zr = [IO.Compression.ZipFile]::OpenRead($omni)
+try {
+  foreach ($pf in $patchFiles) {
+    $name = $pf.FullName.Substring($patchRoot.Length + 1) -replace '\\', '/'
+    $e = $zr.GetEntry($name)
+    $want = Crc32 ([IO.File]::ReadAllBytes($pf.FullName))
+    if (-not $e -or [uint32]$e.Crc32 -ne $want) { $needs = $true; break }
+  }
+} finally { $zr.Dispose() }
+if ($needs) {
+  Backup-File $omni
+  $za = [IO.Compression.ZipFile]::Open($omni, 'Update')
+  try {
+    foreach ($pf in $patchFiles) {
+      $name = $pf.FullName.Substring($patchRoot.Length + 1) -replace '\\', '/'
+      $old = $za.GetEntry($name); if ($old) { $old.Delete() }
+      [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $pf.FullName, $name, 'Optimal')
+    }
+  } finally { $za.Dispose() }
+  Note "omni.ja: $($patchFiles.Count) entries patched"
+  # make Nocturne rebuild its caches
+  $cache = Join-Path $env:LOCALAPPDATA ('Nocturne\Profiles\' + (Split-Path $ProfileDir -Leaf) + '\startupCache')
+  if (Test-Path $cache) { Remove-Item -Recurse -Force $cache; Note 'startup cache cleared' }
+} else { Note 'omni.ja: already patched' }
+
+# ---- 3. the theme -----------------------------------------------------------------------------------------------
+Step 'Theme (chrome folder)'
+$chrome = Join-Path $ProfileDir 'chrome'
+if (Test-Path $chrome) {
+  $keep = Join-Path $ProfileDir ('chrome-before-yarinfox-reforged-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  Rename-Item -LiteralPath $chrome -NewName (Split-Path $keep -Leaf)
+  Note "your existing chrome folder was kept as $(Split-Path $keep -Leaf)"
+}
+Copy-Item -LiteralPath (Join-Path $Repo 'profile\chrome') -Destination $chrome -Recurse -Force
+Note "copied to $chrome"
+
+# ---- 4. preferences --------------------------------------------------------------------------------------------
+Step 'Preferences'
+$prefsPath = Join-Path $ProfileDir 'prefs.js'
+$prefsText = if (Test-Path $prefsPath) { Get-Content -LiteralPath $prefsPath -Raw } else { '' }
+if (Test-Path $prefsPath) { Copy-Item -LiteralPath $prefsPath -Destination "$prefsPath.before-yarinfox-reforged" -Force }
+function Set-Prefs($file, [bool]$overwrite) {
+  foreach ($line in Get-Content -LiteralPath $file) {
+    $m = [regex]::Match($line, '^\s*user_pref\("([^"]+)"')
+    if (-not $m.Success) { continue }
+    $name = [regex]::Escape($m.Groups[1].Value)
+    $pat = "(?m)^user_pref\(`"$name`".*\r?\n?"
+    if ($script:prefsText -match $pat) {
+      if ($overwrite) { $script:prefsText = [regex]::Replace($script:prefsText, $pat, '') } else { continue }
+    }
+    $script:prefsText = $script:prefsText.TrimEnd() + "`r`n" + $line.Trim() + "`r`n"
+  }
+}
+Set-Prefs (Join-Path $Repo 'profile\prefs\yarinfox-reforged-prefs.js') $false
+# a fresh profile (no saved toolbar layout yet) gets the layout automatically; an existing one only with -ApplyToolbarLayout
+$freshProfile = ($prefsText -notmatch 'browser\.uiCustomization\.state')
+if ($ApplyToolbarLayout -or $freshProfile) { Set-Prefs (Join-Path $Repo 'profile\prefs\toolbar-layout.js') $true; Note 'toolbar layout applied' }
+[IO.File]::WriteAllText($prefsPath, $prefsText.TrimStart(), (New-Object Text.UTF8Encoding $false))
+Note 'prefs.js updated'
+
+Write-Host ''
+Write-Host 'Done. Start Nocturne: the RinFox setup wizard appears on first start - choose Internet Explorer 8,' -ForegroundColor Green
+Write-Host 'finish it, restart when asked, then open about:support and click "Clear startup cache...".' -ForegroundColor Green
+Write-Host "Originals of every replaced file are in: $BackupDir" -ForegroundColor Green

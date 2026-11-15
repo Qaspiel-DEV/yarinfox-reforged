@@ -1,0 +1,17 @@
+/* IE8 Feeds button states (script: JS/IE8Feeds.uc.js).  The pinned Feedbro button is the Feeds button:
+   grey while the page has no feed, orange (the normal icon) when it has one. */
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="none"] .toolbarbutton-icon {
+  filter: grayscale(100%) !important;
+  opacity: 0.6;
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="has"] .toolbarbutton-icon {
+  filter: grayscale(0%) !important;
+}
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="none"]::after {
+  opacity: 0.5;
+}
+
+/* IE8 shows the unread count inside the Favorites Center, not as a badge on the command bar button */
+#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-badge {
+  display: none !important;
+}

@@ -1,0 +1,45 @@
+﻿<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-feedprops"
+        title="Feed Properties"
+        windowtype="ie8:feedprops"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8feeds/properties.css" />
+  </linkset>
+
+  <html:div id="app">
+    <html:div id="body">
+      <html:div class="row"><html:label for="name" class="lab"><html:u>N</html:u>ame:</html:label><html:input id="name" type="text" /></html:div>
+      <html:div class="row"><html:span class="lab">Last Synchronization:</html:span><html:span id="last"></html:span></html:div>
+
+      <html:div class="group">Update schedule</html:div>
+      <html:div class="hint">Your computer checks this feed for new updates on a specified schedule.</html:div>
+      <html:div class="row radio"><html:input id="sdef" type="radio" name="sched" /><html:label for="sdef">Use d<html:u>e</html:u>fault schedule: <html:span id="defsched"></html:span></html:label></html:div>
+      <html:div class="row radio"><html:input id="scus" type="radio" name="sched" /><html:label for="scus">Use c<html:u>u</html:u>stom schedule:</html:label>
+        <html:select id="every">
+          <html:option value="15">15 minutes</html:option>
+          <html:option value="30">30 minutes</html:option>
+          <html:option value="60">1 hour</html:option>
+          <html:option value="240">4 hours</html:option>
+          <html:option value="1440">1 day</html:option>
+          <html:option value="10080">1 week</html:option>
+        </html:select></html:div>
+      <html:div class="row check"><html:input id="dl" type="checkbox" disabled="true" /><html:label for="dl" class="dis"><html:u>A</html:u>utomatically download attached files</html:label></html:div>
+
+      <html:div class="group">Maximum items</html:div>
+      <html:div class="hint">Set the maximum number of updates you want saved for this feed. Changes take effect when the feed is updated.</html:div>
+      <html:div class="row"><html:label for="max" id="maxlabel">Keep <html:u>m</html:u>aximum items (<html:span id="maxval">200</html:span>)</html:label></html:div>
+      <html:div class="row"><html:input id="max" type="range" min="1" max="2500" step="1" value="200" /></html:div>
+    </html:div>
+    <html:div id="buttons"><html:button id="ok" class="default">OK</html:button><html:button id="cancel">Cancel</html:button></html:div>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8feeds/properties.js" />
+</window>

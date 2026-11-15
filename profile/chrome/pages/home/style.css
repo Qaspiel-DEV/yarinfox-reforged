@@ -1,0 +1,22 @@
+html { min-height: 100%; background: #fefefe url("chrome://userchrome/content/pages/shared/top.jpg") repeat-x; }
+body { box-sizing: border-box; width: 64em; margin: 0; padding: 0; color: #505050; font: 80% "Segoe UI", sans-serif; }
+h1 { position: relative; left: 4px; margin: 0; padding-bottom: .2em; color: #d8e2f4; font-size: 445%; font-weight: normal; }
+main { display: grid; grid-template-columns: 29em 30em; gap: 1em; padding-left: 38px; }
+section { padding-bottom: 10px; }
+p { margin: .15em 0 0; }
+a { color: #4f81bd; text-decoration: none; }
+a:hover { text-decoration: underline; }
+.task { display: inline-flex; align-items: center; border: 0; padding: 0; background: none; color: #549c00; font: 130%/160% "Segoe UI", sans-serif; cursor: pointer; text-decoration: none; }
+.task:hover { text-decoration: underline; }
+.expando { width: 16px; height: 16px; margin-left: 3px; border: 0; }
+#tour ul { margin: 1.4em 0 0; padding: 0; list-style: none; }
+#tour li { margin-bottom: 1.4em; }
+.expandsection { padding: 10px 0 0; }
+#sites a, #frequentSites a { display: flex; align-items: center; width: 27em; min-width: 0; line-height: 160%; white-space: nowrap; }
+#sites a { margin-bottom: 15px; line-height: normal; }
+#sites img, #frequentSites img { width: 16px; height: 16px; margin-right: 5px; border: 0; flex: none; }
+#frequentSites a span { overflow: hidden; text-overflow: ellipsis; }
+.empty { font-style: italic; }
+#frequent { padding-top: 24px; }
+footer { width: 60em; padding-top: 5em; padding-left: 38px; }
+hr { height: 1px; margin: 0 1.5em 1em 0; border: 0; border-top: 1px solid #c0c0c0; }

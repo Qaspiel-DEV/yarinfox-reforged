@@ -1,0 +1,89 @@
+# Yarinfox Reforged
+
+An Internet Explorer 7 / 8 look and feel for **Nocturne 3.6.0** (Firefox 140 ESR based), built on the RinFox / YarinFox
+themes and rebuilt for a modern Firefox. It restyles the browser and adds the behaviour of IE8's own interface:
+Favorites Center, Favorites bar with its chevron and right-click menus, command bar, status bar, Manage Add-ons window,
+Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more.
+
+> Not affiliated with or endorsed by Microsoft or Mozilla. "Internet Explorer" and "Windows" are trademarks of Microsoft.
+> See [NOTICE.md](NOTICE.md).
+
+## What you get
+
+- **Browser frame:** IE8 menu bar (File, Edit, View, Favorites, Tools, Help), the IE8 command bar
+  (Home, Feeds, Mail, Print, Page, Safety, Tools, Help), tab strip, address bar and search box in IE8 style, with
+  IE8's chevron overflow buttons, tooltips ("Home (Alt+M)") and the IE11 "Add" search-provider button.
+- **Status bar:** zone panel ("Internet | Protected Mode: On"), zoom, progress, pop-up blocker, audio and offline
+  indicators. A click on the audio indicator mutes the tab.
+- **Favorites:** Favorites Center (Favorites / Feeds / History), Favorites bar and Favorites menu, IE8's "Add a
+  Favorite" and "Properties" windows, custom icons per favorite, and the right-click menu as IE8 shows it in the bar,
+  in the Favorites menu and in the Favorites Center (including Customize Title Widths).
+- **Manage Add-ons window** with Toolbars and Extensions, Search Providers, Accelerators and InPrivate Filtering pages.
+- **Feeds:** IE8's subscribe and feed view pages (live with the FeedBro extension).
+- **Downloads:** no downloads panel or button; "View downloads" opens the Downloads folder, as in IE8.
+- **Error pages:** IE8-style "Internet Explorer cannot display the webpage" and certificate error pages.
+- **Details:** IE8 autoscroll cursor, restored-session balloon, tab balloon, native Windows dropdowns and
+  buttons in panels, IE page icons for error pages, address-bar search dropdown in IE8's layout.
+- **Patched program files:** a `xul.dll` built from Nocturne 3.6.0 source with Windows theme transitions
+  (the fades of Aero buttons), and IE icons on the executables. The source patch is in `source-patches/`.
+
+## Requirements
+
+- Windows 7 or later (made and tested on Windows 10 with Aero-style controls).
+- **Nocturne 3.6.0 exactly** (Firefox 140.17). The patched `xul.dll` only works with that build.
+- PowerShell 5.1 (included with Windows).
+
+## Install
+
+1. Install stock **Nocturne 3.6.0** and start it once so it creates its profile, then close it completely.
+2. Download this repository (Code > Download ZIP) and the release file
+   `yarinfox-reforged-binaries-nocturne-3.6.0.zip` from the [Releases](../../releases) page. Put the zip in the
+   repository's `release` folder (or anywhere, and pass its path with `-BinariesZip`). If you don't, the installer
+   downloads it for you.
+3. Open **PowerShell as Administrator** (the install folder is under Program Files), and run:
+
+   ```powershell
+   Set-ExecutionPolicy -Scope Process Bypass
+   .\install\Install-YarinfoxReforged.ps1
+   ```
+
+   The installer finds Nocturne and its profile by itself. Options: `-NocturneDir`, `-ProfileDir`, `-BinariesZip`,
+   `-SkipBinaries` (theme only), `-ApplyToolbarLayout`, `-Force`.
+4. Start Nocturne. The **RinFox setup wizard** appears on first start: choose Internet Explorer 8, follow it, and
+   restart when it asks.
+5. Open `about:support` and click **Clear startup cache...**.
+
+Everything the installer replaces is first copied to `<Nocturne>\yarinfox-reforged-backup`.
+
+### What the installer changes
+
+| Where | What |
+| --- | --- |
+| Install folder | `xul.dll`, `nocturne.exe`, `private_browsing.exe`, `uninstall\helper.exe` replaced by the patched ones; loader block appended to `config.cfg`; `defaults\pref\config-prefs.js` added; branding images patched into `browser\omni.ja`; tile images in `browser\VisualElements` |
+| Profile | the `chrome` folder (your old one is kept as `chrome-before-yarinfox-reforged-<date>`); a few preferences added to `prefs.js` (a copy is saved as `prefs.js.before-yarinfox-reforged`) |
+
+A fresh profile also gets the author's toolbar layout. On a profile you have already customised, pass
+`-ApplyToolbarLayout` if you want it (it replaces your layout).
+
+## Uninstall
+
+Run `install\Uninstall-YarinfoxReforged.ps1` (as Administrator) to put the original program files back, then
+delete or rename the `chrome` folder in your profile.
+
+## Building the patched xul.dll yourself
+
+`source-patches/` contains the patch for `widget/windows/nsNativeThemeWin.cpp` and the `mozconfig` that was used.
+Apply the patch to the Nocturne 3.6.0 source, build with mozilla-build, and replace `xul.dll`. The build is
+about 160 MB and takes hours; the release zip contains the result.
+
+## Known limits
+
+- Tuned for Windows 10 with Aero-style controls (`widget.native-controls.override-win-version` = 7).
+- The Feeds tab needs the FeedBro extension.
+- Pages inside Nocturne that are not styled by the theme (some Firefox settings pages) keep their normal look.
+
+## Credits and licence
+
+See [CREDITS.md](CREDITS.md). The theme is released under **CC BY-NC-SA 4.0** (see `LICENSE`), because it
+includes material from BeautyFox's beta archive under that licence; Mozilla-derived parts stay under MPL-2.0
+(`LICENSES/MPL-2.0.txt`).

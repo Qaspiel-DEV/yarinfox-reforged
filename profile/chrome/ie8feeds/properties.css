@@ -1,0 +1,17 @@
+﻿/* IE8 "Feed Properties" dialog */
+window { background: #F0F0F0 !important; margin: 0; padding: 0; overflow: hidden; }
+#app { width: 400px; font: 12px "Segoe UI", Tahoma, sans-serif; color: #000; user-select: none; cursor: default; }
+#app * { box-sizing: border-box; }
+#body { background: #fff; padding: 14px 16px 14px 16px; border-bottom: 1px solid #DFDFDF; }
+.row { display: flex; align-items: center; min-height: 23px; margin-bottom: 6px; }
+.row .lab { width: 130px; flex: none; }
+.row input[type=text] { flex: 1; min-width: 0; height: 23px; font: inherit; margin: 0; }
+.group { color: #003399; font-size: 13px; margin: 12px 0 4px 0; padding-bottom: 3px; border-bottom: 1px solid #D5DFE5; }
+.hint { color: #444; margin-bottom: 8px; line-height: 15px; }
+.row.radio input, .row.check input { margin: 0 6px 0 0; }
+.row.radio select { margin-left: 8px; height: 22px; font: inherit; }
+.row.check { margin-left: 22px; }
+label.dis { color: GrayText; }
+#max { width: 100%; margin: 0; }
+#buttons { display: flex; justify-content: flex-end; padding: 12px; background: #F0F0F0; }
+#buttons button { min-width: 75px; height: 23px; margin-left: 8px; font: inherit; }
