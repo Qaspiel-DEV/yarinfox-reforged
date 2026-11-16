@@ -52,23 +52,21 @@ Nothing else is needed. Add-ons you already use, such as uBlock Origin, work nor
 
 ## Install
 
-1. Install stock **Nocturne 3.6.0** and start it once so it creates its profile, then close it completely.
-2. Download this repository (Code > Download ZIP) and the release file
-   `yarinfox-reforged-binaries-nocturne-3.6.0.zip` from the [Releases](../../releases) page. Put the zip in the
-   repository's `release` folder (or anywhere, and pass its path with `-BinariesZip`). If you don't, the installer
-   downloads it for you.
-3. Open **PowerShell as Administrator** (the install folder is under Program Files), and run:
+If you have installed a theme before by dropping a `chrome` folder into your profile and a few files into the
+program folder, this does the same for you in one step.
 
-   ```powershell
-   Set-ExecutionPolicy -Scope Process Bypass
-   .\install\Install-YarinfoxReforged.ps1
-   ```
-
-   The installer finds Nocturne and its profile by itself. Options: `-NocturneDir`, `-ProfileDir`, `-BinariesZip`,
-   `-SkipBinaries` (theme only), `-ApplyToolbarLayout`, `-Force`.
-4. Start Nocturne. The **RinFox setup wizard** appears on first start: choose Internet Explorer 8, follow it, and
-   restart when it asks.
+1. Install stock **Nocturne 3.6.0**, start it once, then close it completely.
+2. Click **Code > Download ZIP** on this page and extract it anywhere.
+3. Double-click **Install.cmd** and accept the administrator prompt. It finds Nocturne and your profile, copies the
+   theme and the patched program files, and downloads the 63 MB binaries file by itself.
+4. Start Nocturne, choose **Internet Explorer 8** in the RinFox setup wizard, and restart when it asks.
 5. Open `about:support` and click **Clear startup cache...**.
+
+Why administrator: the patched files go into the program folder, which is under Program Files.
+
+Advanced: run `install\Install-YarinfoxReforged.ps1` from an administrator PowerShell instead. Options:
+`-NocturneDir`, `-ProfileDir`, `-BinariesZip` (use a downloaded release zip), `-SkipBinaries` (theme only, no
+program files), `-ApplyToolbarLayout`, `-Force`.
 
 Everything the installer replaces is first copied to `<Nocturne>\yarinfox-reforged-backup`.
 
@@ -84,7 +82,7 @@ A fresh profile also gets the author's toolbar layout. On a profile you have alr
 
 ## Uninstall
 
-Run `install\Uninstall-YarinfoxReforged.ps1` (as Administrator) to put the original program files back, then
+Double-click **Uninstall.cmd** (or run `install\Uninstall-YarinfoxReforged.ps1` as Administrator) to put the original program files back, then
 delete or rename the `chrome` folder in your profile.
 
 ## Building the patched xul.dll yourself
