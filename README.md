@@ -56,7 +56,7 @@ If you have installed a theme before by dropping a `chrome` folder into your pro
 program folder, this does the same for you in one step.
 
 1. Install stock **Nocturne 3.6.0**, start it once, then close it completely.
-2. Download **Yarinfox-Reforged-Installer-nocturne-3.6.0.zip** from the [latest release](../../releases/latest) and extract
+2. Download **yarinfox-reforged-installer-nocturne-3.6.0.zip** from the [latest release](../../releases/latest) and extract
    it anywhere. It contains everything, including the patched program files.
 3. Double-click **Install.cmd** and accept the administrator prompt. It searches every drive and the Windows registry for
    Nocturne installations, checks each one's version (3.6.0 only), asks you to pick if there are several, finds your
