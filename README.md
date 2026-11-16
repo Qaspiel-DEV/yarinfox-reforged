@@ -33,6 +33,23 @@ Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more
 - **Nocturne 3.6.0 exactly** (Firefox 140.17). The patched `xul.dll` only works with that build.
 - PowerShell 5.1 (included with Windows).
 
+## Add-ons to install from Mozilla
+
+The theme itself needs only one add-on from [addons.mozilla.org](https://addons.mozilla.org/):
+
+- **Feedbro** (required for feeds): https://addons.mozilla.org/firefox/addon/feedbroreader/
+  It powers the Feeds tab of the Favorites Center, the feed subscribe and view pages, and the Feeds button.
+  Without it those parts stay empty. The theme already styles Feedbro's toolbar button.
+
+After installing it, open Feedbro once so it creates its storage.
+
+Optional, from the YarinFox project rather than Mozilla (the theme styles them if present, and works without them):
+
+- **Suggested Sites** (`suggestedSites@bruni.com`): the IE "Suggested Sites" toolbar button.
+- **Tip Tab** (`tiptab@william.wong`): the theme hides its tab automatically.
+
+Nothing else is needed. Add-ons you already use, such as uBlock Origin, work normally.
+
 ## Install
 
 1. Install stock **Nocturne 3.6.0** and start it once so it creates its profile, then close it completely.
@@ -79,7 +96,7 @@ about 160 MB and takes hours; the release zip contains the result.
 ## Known limits
 
 - Tuned for Windows 10 with Aero-style controls (`widget.native-controls.override-win-version` = 7).
-- The Feeds tab needs the FeedBro extension.
+- The Feeds tab needs the Feedbro extension (see "Add-ons to install from Mozilla").
 - Pages inside Nocturne that are not styled by the theme (some Firefox settings pages) keep their normal look.
 
 ## Credits and licence
