@@ -66,7 +66,7 @@ program folder, this does the same for you in one step.
 
 Why administrator: the patched files go into the program folder, which is under Program Files.
 
-Advanced: run `install\Install-YarinfoxReforged.ps1` from an administrator PowerShell instead. Options:
+Advanced: run `powershell\Install-YarinfoxReforged.ps1` from an administrator PowerShell instead. Options:
 `-NocturneDir`, `-ProfileDir`, `-BinariesZip` (use a downloaded release zip), `-SkipBinaries` (theme only, no
 program files), `-ApplyToolbarLayout`, `-Force`.
 
@@ -84,7 +84,7 @@ A fresh profile also gets the author's toolbar layout. On a profile you have alr
 
 ## Uninstall
 
-Double-click **Uninstall.cmd** (or run `install\Uninstall-YarinfoxReforged.ps1` as Administrator) to put the original program files back, then
+Double-click **Uninstall.cmd** (or run `powershell\Uninstall-YarinfoxReforged.ps1` as Administrator) to put the original program files back, then
 delete or rename the `chrome` folder in your profile.
 
 ## Building the patched xul.dll yourself
