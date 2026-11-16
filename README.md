@@ -56,10 +56,11 @@ If you have installed a theme before by dropping a `chrome` folder into your pro
 program folder, this does the same for you in one step.
 
 1. Install stock **Nocturne 3.6.0**, start it once, then close it completely.
-2. Click **Code > Download ZIP** on this page and extract it anywhere.
+2. Download **Yarinfox-Reforged-Installer-nocturne-3.6.0.zip** from the [latest release](../../releases/latest) and extract
+   it anywhere. It contains everything, including the patched program files.
 3. Double-click **Install.cmd** and accept the administrator prompt. It searches every drive and the Windows registry for
    Nocturne installations, checks each one's version (3.6.0 only), asks you to pick if there are several, finds your
-   profile, copies the theme and the patched program files, and downloads the 63 MB binaries file by itself.
+   profile, copies the theme and the patched program files, and needs no further download.
 4. Start Nocturne, choose **Internet Explorer 8** in the RinFox setup wizard, and restart when it asks.
 5. Open `about:support` and click **Clear startup cache...**.
 
