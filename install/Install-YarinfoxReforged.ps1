@@ -53,9 +53,45 @@ function Note($t) { Write-Host "    $t" }
 function Sha($p)  { (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash }
 
 # ---- locate Nocturne --------------------------------------------------------------------------------------------
+function Get-NocturneVersion($dir) {
+  $f = Join-Path $dir 'application.ini'
+  if (-not (Test-Path $f)) { return $null }
+  $m = Select-String -Path $f -Pattern '^Version=(.+)$' | Select-Object -First 1
+  if ($m) { $m.Matches.Groups[1].Value.Trim() } else { $null }
+}
 if (-not $NocturneDir) {
-  $candidates = @("$env:ProgramFiles\Nocturne", "${env:ProgramFiles(x86)}\Nocturne", "$env:LOCALAPPDATA\Programs\Nocturne")
-  $NocturneDir = $candidates | Where-Object { $_ -and (Test-Path (Join-Path $_ 'nocturne.exe')) } | Select-Object -First 1
+  Step 'Looking for Nocturne installations'
+  $found = New-Object System.Collections.Generic.List[string]
+  $paths = @("$env:ProgramFiles\Nocturne", "${env:ProgramFiles(x86)}\Nocturne", "$env:LOCALAPPDATA\Programs\Nocturne")
+  foreach ($d in (Get-PSDrive -PSProvider FileSystem)) {
+    $paths += (Join-Path $d.Root 'Program Files\Nocturne'), (Join-Path $d.Root 'Nocturne'), (Join-Path $d.Root 'Programs\Nocturne')
+  }
+  foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*') {
+    Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -like '*Nocturne*' -and $_.InstallLocation } | ForEach-Object { $paths += $_.InstallLocation.Trim('"') }
+  }
+  foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\nocturne.exe', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\nocturne.exe') {
+    $e = (Get-ItemProperty $k -ErrorAction SilentlyContinue).'(default)'
+    if ($e) { $paths += Split-Path $e.Trim('"') }
+  }
+  Get-Process -Name nocturne -ErrorAction SilentlyContinue | ForEach-Object { if ($_.Path) { $paths += Split-Path $_.Path } }
+  foreach ($p in $paths) {
+    if ($p -and (Test-Path (Join-Path $p 'nocturne.exe'))) {
+      $r = (Resolve-Path $p).Path
+      if (-not ($found | Where-Object { $_ -ieq $r })) { $found.Add($r) }
+    }
+  }
+  if ($found.Count -eq 0) { throw 'Could not find nocturne.exe. Pass the install folder with -NocturneDir.' }
+  Note "found $($found.Count) installation(s):"
+  $i = 0
+  foreach ($d in $found) { $i++; $v = Get-NocturneVersion $d; $tag = if ($v -eq $ExpectedVersion) { 'compatible' } else { 'not Nocturne 3.6.0' }; Note ("  [{0}] {1}  (Firefox {2}, {3})" -f $i, $d, $v, $tag) }
+  $ok = @($found | Where-Object { (Get-NocturneVersion $_) -eq $ExpectedVersion })
+  if ($found.Count -eq 1) { $NocturneDir = $found[0] }
+  elseif ($ok.Count -eq 1) { $NocturneDir = $ok[0]; Note "using the only compatible one" }
+  else {
+    $n = Read-Host "Which one? (1-$($found.Count))"
+    if ($n -notmatch '^\d+$' -or [int]$n -lt 1 -or [int]$n -gt $found.Count) { throw 'No valid choice made.' }
+    $NocturneDir = $found[[int]$n - 1]
+  }
 }
 if (-not $NocturneDir -or -not (Test-Path (Join-Path $NocturneDir 'nocturne.exe'))) {
   throw 'Could not find nocturne.exe. Pass the install folder with -NocturneDir.'

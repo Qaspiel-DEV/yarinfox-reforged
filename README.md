@@ -57,8 +57,9 @@ program folder, this does the same for you in one step.
 
 1. Install stock **Nocturne 3.6.0**, start it once, then close it completely.
 2. Click **Code > Download ZIP** on this page and extract it anywhere.
-3. Double-click **Install.cmd** and accept the administrator prompt. It finds Nocturne and your profile, copies the
-   theme and the patched program files, and downloads the 63 MB binaries file by itself.
+3. Double-click **Install.cmd** and accept the administrator prompt. It searches every drive and the Windows registry for
+   Nocturne installations, checks each one's version (3.6.0 only), asks you to pick if there are several, finds your
+   profile, copies the theme and the patched program files, and downloads the 63 MB binaries file by itself.
 4. Start Nocturne, choose **Internet Explorer 8** in the RinFox setup wizard, and restart when it asks.
 5. Open `about:support` and click **Clear startup cache...**.
 
