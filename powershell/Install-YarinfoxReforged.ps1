@@ -44,7 +44,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.1/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.2/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
 $ExpectedVersion = '140.17.0'
 $LoaderMarker = 'fx-autoconfig loader'
 
@@ -273,7 +273,7 @@ if (-not $freshProfile) {
   if ($sm.Success) {
     try {
       $st = ConvertFrom-Json ([regex]::Unescape($sm.Groups[1].Value))
-      $freshProfile = ((@($st.placements.TabsToolbar) -join ',') -eq 'tabbrowser-tabs,new-tab-button,alltabs-button') -and ((@($st.placements.PersonalToolbar) -join ',') -eq 'personal-bookmarks')
+      $freshProfile = (@($st.placements.TabsToolbar) -notcontains 'cBPageMenuButton') -and (@($st.placements.PersonalToolbar) -notcontains 'bookmarksSidebarButton')
     } catch { }
   }
 }
