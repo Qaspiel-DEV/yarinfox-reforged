@@ -44,7 +44,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.5/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.6/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
 $ExpectedVersion = '140.17.0'
 $LoaderMarker = 'fx-autoconfig loader'
 
