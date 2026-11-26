@@ -44,7 +44,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.3/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.4/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
 $ExpectedVersion = '140.17.0'
 $LoaderMarker = 'fx-autoconfig loader'
 
@@ -165,7 +165,8 @@ if (-not $SkipBinaries) {
     if ((Sha $source) -ne $f.patchedSha256) { throw "Download is damaged: $($f.path)" }
     $cur = Sha $target
     if ($cur -eq $f.patchedSha256) { Note "$($f.path): already patched"; continue }
-    if ($cur -ne $f.stockSha256 -and -not $Force) { throw "$($f.path) is not the stock Nocturne 3.6.0 file. Use -Force to replace it anyway." }
+    # The Nocturne version was already checked above. A file that is neither the stock nor the patched one (an earlier Yarinfox build, a repair, a previous install) is simply replaced; the first copy found is kept in the backup folder.
+    if ($cur -ne $f.stockSha256) { Note "$($f.path): not the stock file (earlier build or modified); replacing it with the patched one" }
     Backup-File $target
     Copy-Item -LiteralPath $source -Destination $target -Force
     Note "$($f.path): replaced"
