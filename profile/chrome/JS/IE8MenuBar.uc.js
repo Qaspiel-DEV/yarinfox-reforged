@@ -137,7 +137,7 @@
 			{ label: "Close Tab", key: "C", accel: "Ctrl+W", orig: "menu_close" },
 			"-",
 			{ label: "Print...", key: "P", accel: "Ctrl+P", orig: "menu_print" },
-			{ label: "Print Preview...", key: "v", orig: "menu_print" },
+			{ label: "Print Preview...", key: "v", run: () => (window.ie8PrintPreview ? window.ie8PrintPreview() : $("menu_print")?.doCommand()) },
 			"-",
 			{
 				label: "Send", key: "e", sub: [
@@ -190,7 +190,11 @@
 				label: "Toolbars", key: "T", sub: [
 					barItem("Menu Bar", "M", "toolbar-menubar", "inactive"),
 					barItem("Favorites Bar", "F", "PersonalToolbar", "collapsed"),
-					barItem("Command Bar", "C", "commandBar", "collapsed"),
+					{
+						label: "Command Bar", key: "C", check: true,
+						run: () => callGlobal("cbToggleCommandBar"),
+						onshow: el => el.toggleAttribute("checked", window.cbCommandBarShown ? cbCommandBarShown() : true),
+					},
 					{
 						label: "Status Bar", key: "S", check: true,
 						run: () => {

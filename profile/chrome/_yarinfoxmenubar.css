@@ -169,3 +169,117 @@
 #cBHelpMenuButton > #cBHelpMenuPopUp > #cBHelp_onlineSupport > .menu-iconic-left > .menu-iconic-icon {
   display: none;
 }
+
+/* Command bar menu icons: the 16px images from IE's own icon strip (ieframe.dll bitmap 699), one per menu entry, as in IE's menus. */
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_newWindow > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_newWindow > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_newWindow > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_36.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_cut > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_cut > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_cut > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_13.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_copy > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_copy > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_copy > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_14.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_paste > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_paste > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_paste > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_15.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_saveAs > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_saveAs > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_saveAs > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_32.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendPageByEMail > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendPageByEMail > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendPageByEMail > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_35.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendLinkbyEMail > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendLinkbyEMail > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendLinkbyEMail > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_39.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_editWithWord > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_editWithWord > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_editWithWord > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_18.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_zoom > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_zoom > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_zoom > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_17.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_textSize > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_textSize > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_textSize > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_11.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_encoding > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_encoding > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_encoding > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_12.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_viewSource > .menu-iconic-left { position: relative; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_viewSource > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_viewSource > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_33.png") center / 16px 16px no-repeat !important; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_deleteBrowsingHistory > .menu-iconic-left { position: relative; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_deleteBrowsingHistory > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_deleteBrowsingHistory > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_40.png") center / 16px 16px no-repeat !important; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_inPrivateBrowsing > .menu-iconic-left { position: relative; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_inPrivateBrowsing > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_inPrivateBrowsing > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_41.png") center / 16px 16px no-repeat !important; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_webpagePrivacyReport > .menu-iconic-left { position: relative; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_webpagePrivacyReport > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_webpagePrivacyReport > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_27.png") center / 16px 16px no-repeat !important; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_securityReport > .menu-iconic-left { position: relative; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_securityReport > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_securityReport > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_45.png") center / 16px 16px no-repeat !important; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_smartScreenFilter > .menu-iconic-left { position: relative; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_smartScreenFilter > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_smartScreenFilter > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_30.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_diagnoseConnectionProblems > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_diagnoseConnectionProblems > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_diagnoseConnectionProblems > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_47.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_reopenLastBrowsingSession > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_reopenLastBrowsingSession > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_reopenLastBrowsingSession > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_48.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_popUpBlocker > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_popUpBlocker > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_popUpBlocker > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_42.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_manageAddOns > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_manageAddOns > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_manageAddOns > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_29.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_fullScreen > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_fullScreen > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_fullScreen > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_16.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_f12DeveloperTools > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_f12DeveloperTools > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_f12DeveloperTools > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_20.png") center / 16px 16px no-repeat !important; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_internetOptions > .menu-iconic-left { position: relative; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_internetOptions > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_internetOptions > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_37.png") center / 16px 16px no-repeat !important; }
+#cBHelpMenuButton > #cBHelpMenuPopUp > #cBHelp_onlineSupport > .menu-iconic-left { position: relative; }
+#cBHelpMenuButton > #cBHelpMenuPopUp > #cBHelp_onlineSupport > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#cBHelpMenuButton > #cBHelpMenuPopUp > #cBHelp_onlineSupport > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_25.png") center / 16px 16px no-repeat !important; }
+#ie8print-popup > #ie8print_print > .menu-iconic-left { position: relative; }
+#ie8print-popup > #ie8print_print > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#ie8print-popup > #ie8print_print > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_5.png") center / 16px 16px no-repeat !important; }
+#ie8print-popup > #ie8print_preview > .menu-iconic-left { position: relative; }
+#ie8print-popup > #ie8print_preview > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#ie8print-popup > #ie8print_preview > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_26.png") center / 16px 16px no-repeat !important; }
+#ie8print-popup > #ie8print_setup > .menu-iconic-left { position: relative; }
+#ie8print-popup > #ie8print_setup > .menu-iconic-left > .menu-iconic-icon { display: none; }
+#ie8print-popup > #ie8print_setup > .menu-iconic-left::before { content: ""; width: 16px; height: 16px; background: url("chrome://userchrome/content/resources/ieframe.dll/Bitmap/699_34.png") center / 16px 16px no-repeat !important; }
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_newWindow[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_cut[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_copy[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_paste[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_saveAs[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendPageByEMail[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_sendLinkbyEMail[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_editWithWord[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_zoom[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_textSize[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_encoding[disabled] > .menu-iconic-left::before,
+#cBPageMenuButton > #cBPageMenuPopUp > #cBPage_viewSource[disabled] > .menu-iconic-left::before,
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_deleteBrowsingHistory[disabled] > .menu-iconic-left::before,
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_inPrivateBrowsing[disabled] > .menu-iconic-left::before,
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_webpagePrivacyReport[disabled] > .menu-iconic-left::before,
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_securityReport[disabled] > .menu-iconic-left::before,
+#cBSafetyMenuButton > #cBSafetyMenuPopUp > #cBSafety_smartScreenFilter[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_diagnoseConnectionProblems[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_reopenLastBrowsingSession[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_popUpBlocker[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_manageAddOns[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_fullScreen[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_f12DeveloperTools[disabled] > .menu-iconic-left::before,
+#cBToolsMenuButton > #cBToolsMenuPopUp > #cBTools_internetOptions[disabled] > .menu-iconic-left::before,
+#cBHelpMenuButton > #cBHelpMenuPopUp > #cBHelp_onlineSupport[disabled] > .menu-iconic-left::before,
+#ie8print-popup > #ie8print_print[disabled] > .menu-iconic-left::before,
+#ie8print-popup > #ie8print_preview[disabled] > .menu-iconic-left::before,
+#ie8print-popup > #ie8print_setup[disabled] > .menu-iconic-left::before { filter: grayscale(1); opacity: .5; }

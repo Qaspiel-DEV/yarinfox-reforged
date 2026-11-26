@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<!-- Internet Explorer's Print Preview window.  The toolbar and page buttons are IE's own (pulled from the IE on this PC by
+     extract-ie-preview.ps1); the pages shown in the grey area are Firefox's own print preview. -->
+<window id="ie8-printpreview"
+        title="Print Preview"
+        windowtype="ie8:printpreview"
+        width="1000" height="760"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8print/ppwin.css" />
+  </linkset>
+
+  <stack id="stack" flex="1">
+    <html:iframe id="ui" src="about:blank" />
+  </stack>
+
+  <script src="chrome://userchrome/content/ie8print/ppwin.js" />
+</window>

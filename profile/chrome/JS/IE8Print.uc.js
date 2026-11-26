@@ -1,0 +1,156 @@
+// ==UserScript==
+// @name			IE8 Print Preview
+// @description 	The Print button, Ctrl+P and File > Print / Print Preview open Internet Explorer's Print Preview window (IE's own toolbar and buttons, pulled from the installed IE) showing Firefox's own print preview, instead of Firefox's print panel inside the page.
+// @include			main
+// ==/UserScript==
+
+(function() {
+  if (location != "chrome://browser/content/browser.xhtml") return;
+
+  const { Subprocess } = ChromeUtils.importESModule("resource://gre/modules/Subprocess.sys.mjs");
+  const PS = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+  const BASE = "chrome://userchrome/content/ie8print/";
+  const FEATURES = "chrome,dialog=no,dependent=no,titlebar,close,minimizable,resizable,centerscreen";
+  let busy = false;
+
+  function pathOf(url) {
+    const reg = Cc["@mozilla.org/chrome/chrome-registry;1"].getService(Ci.nsIChromeRegistry);
+    return reg.convertChromeURL(Services.io.newURI(url)).QueryInterface(Ci.nsIFileURL).file.path;
+  }
+
+  // IE's preview window and its button images come from the IE installed on this PC; fetch them the first time.
+  async function ensureIeAssets() {
+    const dir = PathUtils.join(pathOf(BASE), "ie");
+    if (await IOUtils.exists(PathUtils.join(dir, "preview.dlg"))) return true;
+    const proc = await Subprocess.call({
+      command: PS,
+      arguments: ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                  "-File", pathOf(BASE + "extract-ie-preview.ps1"), "-Out", dir],
+      stderr: "stdout",
+    });
+    const { exitCode } = await proc.wait();
+    return exitCode === 0 && await IOUtils.exists(PathUtils.join(dir, "preview.dlg"));
+  }
+
+  // Makes the copy of the page that Firefox lays out for printing look like the page on screen.  Both changes are undone
+  // when the preview closes, and neither changes how the page looks on screen in the meantime:
+  //  1. Style rules for print only ("@media print") are switched off, and rules for screen only ("@media screen") are
+  //     widened to "all", because sites hide buttons, players and menus for print and put most of their design in screen rules.
+  //  2. Videos are drawn by the player, so the copy would have an empty box; the picture showing now goes into each
+  //     video's poster.
+  // (This function runs inside the page's process as a frame script.)
+  function pageFrameScript() {
+    let mediaSaved = [];   // [MediaList, old text]
+    let videoSaved = [];   // [video, old poster]
+    const widen = text => {
+      let t = text;
+      if (/\bscreen\b/i.test(t)) t = t.replace(/\bscreen\b/gi, "all");
+      else if (/\bprint\b/i.test(t) && !/\ball\b/i.test(t)) t = "not all";
+      return t;
+    };
+    function fixList(list) {
+      try {
+        const old = list.mediaText;
+        const now = widen(old);
+        if (now !== old) { list.mediaText = now; mediaSaved.push([list, old]); }
+      } catch (e) {}
+    }
+    function fixRules(rules) {
+      for (const r of rules) {
+        try {
+          if (r.media) fixList(r.media);
+          if (r.styleSheet) fixSheet(r.styleSheet);          // @import
+          if (r.cssRules && r.cssRules.length) fixRules(r.cssRules);
+        } catch (e) {}
+      }
+    }
+    function fixSheet(sheet) {
+      try { fixList(sheet.media); } catch (e) {}
+      try { fixRules(sheet.cssRules); } catch (e) {}
+    }
+    function walk(doc, fn) {
+      fn(doc);
+      for (const f of doc.querySelectorAll("iframe, frame")) { try { if (f.contentDocument) walk(f.contentDocument, fn); } catch (e) {} }
+    }
+    addMessageListener("YP:snap", () => {
+      let sheets = 0;
+      try {
+        walk(content.document, doc => {
+          for (const sheet of doc.styleSheets) { fixSheet(sheet); sheets++; }
+          try { for (const sheet of Array.from(doc.adoptedStyleSheets || [])) { fixSheet(sheet); sheets++; } } catch (e) { /* not readable from here */ }
+          for (const v of doc.querySelectorAll("video")) {
+            if (!v.videoWidth || v.readyState < 2) continue;
+            try {
+              const k = Math.min(1, 1280 / v.videoWidth);
+              const c = doc.createElement("canvas");
+              c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+              c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+              const url = c.toDataURL("image/jpeg", 0.88);
+              videoSaved.push([v, v.getAttribute("poster")]);
+              v.setAttribute("poster", url);
+            } catch (e) { /* protected video: leave it */ }
+          }
+        });
+      } catch (e) {}
+      sendAsyncMessage("YP:snapped", { sheets, media: mediaSaved.length, videos: videoSaved.length });
+    });
+    addMessageListener("YP:restore", () => {
+      for (const [list, old] of mediaSaved) { try { list.mediaText = old; } catch (e) {} }
+      for (const [v, old] of videoSaved) { try { old === null ? v.removeAttribute("poster") : v.setAttribute("poster", old); } catch (e) {} }
+      mediaSaved = []; videoSaved = [];
+    });
+  }
+  const FRAME_SCRIPT = "data:application/javascript," + encodeURIComponent("(" + pageFrameScript.toString() + ")();");
+
+  async function snapshotVideos(browser) {
+    const mm = browser.messageManager;
+    if (!mm) return () => {};
+    if (!browser._ypFrameScript) { mm.loadFrameScript(FRAME_SCRIPT, false); browser._ypFrameScript = true; }
+    await new Promise(resolve => {
+      const done = msg => { mm.removeMessageListener("YP:snapped", done); window.ypLastSnap = msg?.data; resolve(); };
+      mm.addMessageListener("YP:snapped", done);
+      mm.sendAsyncMessage("YP:snap");
+      setTimeout(done, 1500);   // never hold the window up for a page that does not answer
+    });
+    return () => { try { mm.sendAsyncMessage("YP:restore"); } catch (e) {} };
+  }
+
+  function nativePrint() {
+    try { PrintUtils.startPrintWindow(gBrowser.selectedBrowser.browsingContext, {}); } catch (e) { console.error(e); }
+  }
+
+  async function printPreview() {
+    if (busy) return;
+    const browser = gBrowser.selectedBrowser;
+    const spec = browser.currentURI.spec;
+    // PDFs keep Firefox's own printing
+    if (browser.contentPrincipal.spec === "resource://pdf.js/web/viewer.html" || /\.pdf($|[?#])/i.test(spec)) {
+      return nativePrint();
+    }
+    busy = true;
+    try {
+      const existing = Services.wm.getMostRecentWindow("ie8:printpreview");
+      if (existing && existing.arguments?.[0]?.win === window) { existing.focus(); return; }
+      if (!await ensureIeAssets()) { nativePrint(); return; }
+      const restore = await snapshotVideos(browser);
+      window.openDialog(BASE + "ppwin.xhtml", "_blank", FEATURES, { win: window, bc: browser.browsingContext, url: spec, onClose: restore });
+    } catch (e) {
+      console.error("IE8 Print Preview:", e);
+      nativePrint();
+    } finally {
+      busy = false;
+    }
+  }
+  window.ie8PrintPreview = printPreview;
+
+  // The Print button runs cmd_printPreviewToggle (its command attribute fires it on the <command> element);
+  // Ctrl+P and File > Print run cmd_print.
+  const onCommand = ev => {
+    if (ev.target?.id !== "cmd_printPreviewToggle" && ev.target?.id !== "cmd_print") return;
+    ev.stopImmediatePropagation();
+    ev.preventDefault();
+    printPreview();
+  };
+  window.addEventListener("command", onCommand, true);
+  window.addEventListener("unload", () => window.removeEventListener("command", onCommand, true), { once: true });
+})();

@@ -13,6 +13,11 @@ Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more
 - **Browser frame:** IE8 menu bar (File, Edit, View, Favorites, Tools, Help), the IE8 command bar
   (Home, Feeds, Mail, Print, Page, Safety, Tools, Help), tab strip, address bar and search box in IE8 style, with
   IE8's chevron overflow buttons, tooltips ("Home (Alt+M)") and the IE11 "Add" search-provider button.
+- **Coloured address bar:** as in IE8, the address bar turns green for sites with an Extended Validation certificate
+  (the lock button shows the owner, "Apple Inc. [US]", swapping to "Identified by <authority>" every 10 seconds) and red
+  for certificate errors and unsafe sites. The lock sits at the right end of the address bar with no box around it, the
+  Refresh and Stop buttons take the bar's colour, and the bar dims while you point at them. Clicking the lock of a secure
+  site opens IE8's "Website Identification" report.
 - **Status bar:** zone panel ("Internet | Protected Mode: On"), zoom, progress, pop-up blocker, audio and offline
   indicators. A click on the audio indicator mutes the tab.
 - **Favorites:** Favorites Center (Favorites / Feeds / History), Favorites bar and Favorites menu, IE8's "Add a
@@ -33,22 +38,29 @@ Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more
 - **Nocturne 3.6.0 exactly** (Firefox 140.17). The patched `xul.dll` only works with that build.
 - PowerShell 5.1 (included with Windows).
 
-## Add-ons to install from Mozilla
+## Add-ons from Mozilla
 
-The theme itself needs only one add-on from [addons.mozilla.org](https://addons.mozilla.org/):
+Two add-ons come from [addons.mozilla.org](https://addons.mozilla.org/) and the theme builds on them:
 
 - **Feedbro** (required for feeds): https://addons.mozilla.org/firefox/addon/feedbroreader/
-  It powers the Feeds tab of the Favorites Center, the feed subscribe and view pages, and the Feeds button.
-  Without it those parts stay empty. The theme already styles Feedbro's toolbar button.
+  It powers the Feeds tab of the Favorites Center, the feed subscribe and view pages, and the Feeds button. It is
+  pinned to the command bar, right after Home, where IE8's Feeds button is.
+- **Tip Tab** (`tiptab@william.wong`): https://addons.mozilla.org/firefox/addon/tip-tab/
+  It is IE8's Quick Tabs. Its button is pinned at the left end of the tab row, always in that position, and the theme
+  hides its tab automatically.
 
-After installing it, open Feedbro once so it creates its storage.
+You do not have to hunt for them: the first time Nocturne starts after the setup wizard, it opens Mozilla's own install
+prompt for each one (skipping any you already have). Accept both and they take their places by themselves. A brand-new
+profile cannot always reach addons.mozilla.org in its first minutes, so the prompts can take a little while to appear;
+if you decline or miss them, use the links above.
 
-Optional, from the YarinFox project rather than Mozilla (the theme styles them if present, and works without them):
+Optional, from the YarinFox project rather than Mozilla (the theme styles it if present, and works without it):
 
 - **Suggested Sites** (`suggestedSites@bruni.com`): the IE "Suggested Sites" toolbar button.
-- **Tip Tab** (`tiptab@william.wong`): the theme hides its tab automatically.
 
-Nothing else is needed. Add-ons you already use, such as uBlock Origin, work normally.
+Nothing else is needed. Add-ons you already use, such as uBlock Origin, work normally. Extensions can be pinned to the
+command bar through the Add or Remove Commands window, or to the status bar with "Pin to Status Bar" in an extension's
+menu; right-click an extension on the status bar for Move Left and Move Right.
 
 ## Install
 
@@ -61,8 +73,9 @@ program folder, this does the same for you in one step.
 3. Double-click **Install.cmd** and accept the administrator prompt. It searches every drive and the Windows registry for
    Nocturne installations, checks each one's version (3.6.0 only), asks you to pick if there are several, finds your
    profile, copies the theme and the patched program files, and needs no further download.
-4. Start Nocturne, choose **Internet Explorer 8** in the RinFox setup wizard, and restart when it asks.
-5. Open `about:support` and click **Clear startup cache...**.
+4. Start Nocturne, choose **Internet Explorer 8** in the RinFox setup wizard, and restart when it asks. (The installer has
+   already told Nocturne to rebuild its caches, so there is nothing to clear by hand.)
+5. After that restart, accept the Tip Tab and Feedbro install prompts.
 
 Why administrator: the patched files go into the program folder, which is under Program Files.
 
@@ -79,7 +92,7 @@ Everything the installer replaces is first copied to `<Nocturne>\yarinfox-reforg
 | Install folder | `xul.dll`, `nocturne.exe`, `private_browsing.exe`, `uninstall\helper.exe` replaced by the patched ones; loader block appended to `config.cfg`; `defaults\pref\config-prefs.js` added; branding images patched into `browser\omni.ja`; tile images in `browser\VisualElements` |
 | Profile | the `chrome` folder (your old one is kept as `chrome-before-yarinfox-reforged-<date>`); a few preferences added to `prefs.js` (a copy is saved as `prefs.js.before-yarinfox-reforged`) |
 
-A fresh profile also gets the author's toolbar layout. On a profile you have already customised, pass
+A fresh profile also gets the theme's toolbar layout, the menu bar and the Favorites bar shown, and a fixed internal address for Tip Tab (its page address would otherwise differ on every profile). On a profile you have already customised, pass
 `-ApplyToolbarLayout` if you want it (it replaces your layout).
 
 ## Uninstall

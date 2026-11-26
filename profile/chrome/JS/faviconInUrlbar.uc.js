@@ -32,10 +32,11 @@ var FaviconInUrlbar = {
 		
 	 setTimeout(function(){ // timeout fixes wrong icon detection in some cases
 	  
-	  var favicon_in_urlbar = gBrowser.selectedTab.image;
+	  var shownTab = window.rinfoxDisplayTab ? window.rinfoxDisplayTab() : gBrowser.selectedTab;
+	  var favicon_in_urlbar = shownTab.image;
 	  
 	  // if current tab offers no icon, use selected icon (icon_for_pages_without_favicon)
-	  if(!gBrowser.selectedTab.image || gBrowser.selectedTab.image == null)
+	  if(!shownTab.image || shownTab.image == null)
 		if(!default_favicon) favicon_in_urlbar = default_favicon;
 		  else favicon_in_urlbar = default_favicon;
 		  

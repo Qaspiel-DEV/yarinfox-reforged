@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-home"
+        title="Add or Change Home Page"
+        windowtype="ie8:homepage"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8home/home.css" />
+  </linkset>
+
+  <html:div id="app">
+    <html:div id="body">
+      <html:div id="q">Do you want to use the following webpage as your home page?</html:div>
+      <html:div id="url"></html:div>
+      <html:label class="opt"><html:input type="radio" name="c" value="only" checked="checked" /><html:span>Use this webpage as your <html:u>o</html:u>nly home page</html:span></html:label>
+      <html:label class="opt"><html:input type="radio" name="c" value="add" /><html:span><html:u>A</html:u>dd this webpage to your home page tabs</html:span></html:label>
+      <html:label class="opt" id="tabsopt"><html:input type="radio" name="c" value="tabs" /><html:span>Use the <html:u>c</html:u>urrent tab set as your home page</html:span></html:label>
+    </html:div>
+    <html:div id="buttons">
+      <html:button id="yes" class="default"><html:u>Y</html:u>es</html:button>
+      <html:button id="no"><html:u>N</html:u>o</html:button>
+    </html:div>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8home/home.js" />
+</window>

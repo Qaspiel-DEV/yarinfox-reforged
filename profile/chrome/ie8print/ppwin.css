@@ -1,0 +1,5 @@
+/* IE's Print Preview window: IE's own toolbar page on top, Firefox's print preview in the grey area under it */
+window { background: ThreeDFace; margin: 0; padding: 0; }
+#stack { background: ThreeDShadow; }
+#ui { border: 0; width: 100%; height: 100%; background: ThreeDFace; }
+#stack > browser { background: ThreeDShadow; border: 0; }

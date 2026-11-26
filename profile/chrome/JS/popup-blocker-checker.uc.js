@@ -47,7 +47,7 @@
     } else if (win.hasAttribute("data-popup-blocker-disabled")) {
       e.preventDefault();
       e.stopPropagation();
-      openPermissionsSettings();
+      Services.prefs.setBoolPref("dom.disable_open_during_load", true);
     }
   }
 
@@ -79,7 +79,7 @@
         msg = "Pop-ups were blocked.";
       } else if (!Services.prefs.getBoolPref("dom.disable_open_during_load", true)) {
         state = "data-popup-blocker-disabled";
-        msg = "Pop-up blocking is currently disabled. Click here to open settings.";
+        msg = "Pop-up blocking is currently disabled. Click here to turn it on.";
       }
 
       if (state) {

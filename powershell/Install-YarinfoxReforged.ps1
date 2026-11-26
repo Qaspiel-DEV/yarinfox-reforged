@@ -44,7 +44,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$ReleaseUrl = 'https://github.com/Qaspiel-DEV/yarinfox-reforged/releases/download/v1.0.0/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.0/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
 $ExpectedVersion = '140.17.0'
 $LoaderMarker = 'fx-autoconfig loader'
 
@@ -266,12 +266,56 @@ function Set-Prefs($file, [bool]$overwrite) {
 }
 Set-Prefs (Join-Path $Repo 'profile\prefs\yarinfox-reforged-prefs.js') $false
 # a fresh profile (no saved toolbar layout yet) gets the layout automatically; an existing one only with -ApplyToolbarLayout
+# "Fresh" = no saved layout, or the layout Nocturne writes on its first start (tab strip with just tabs / new tab / all tabs, Favorites bar with just the bookmarks)
 $freshProfile = ($prefsText -notmatch 'browser\.uiCustomization\.state')
+if (-not $freshProfile) {
+  $sm = [regex]::Match($prefsText, '(?m)^user_pref\(\x22browser\.uiCustomization\.state\x22, \x22((?:[^\x22\\]|\\.)*)\x22\);')
+  if ($sm.Success) {
+    try {
+      $st = ConvertFrom-Json ([regex]::Unescape($sm.Groups[1].Value))
+      $freshProfile = ((@($st.placements.TabsToolbar) -join ',') -eq 'tabbrowser-tabs,new-tab-button,alltabs-button') -and ((@($st.placements.PersonalToolbar) -join ',') -eq 'personal-bookmarks')
+    } catch { }
+  }
+}
 if ($ApplyToolbarLayout -or $freshProfile) { Set-Prefs (Join-Path $Repo 'profile\prefs\toolbar-layout.js') $true; Note 'toolbar layout applied' }
+# Tip Tab's page address contains a per-profile random id that userContent.css refers to: give the extension a fixed one
+$tipTabId = 'tiptab@william.wong'; $tipTabUuid = '341c506d-66e5-4e72-ac85-5a29352a0a70'
+$q = [char]34; $bs = [char]92
+$um = [regex]::Match($prefsText, '(?m)^user_pref\(\x22extensions\.webextensions\.uuids\x22, \x22((?:[^\x22\\]|\\.)*)\x22\);\r?$')
+$map = [ordered]@{}
+if ($um.Success) {
+  $json = [regex]::Unescape($um.Groups[1].Value)
+  try { (ConvertFrom-Json $json).PSObject.Properties | ForEach-Object { $map[$_.Name] = $_.Value } } catch { }
+  $prefsText = $prefsText.Remove($um.Index, $um.Length).TrimEnd() + "`r`n"
+}
+if (-not $map.Contains($tipTabId)) { $map[$tipTabId] = $tipTabUuid }
+$esc = ($map | ConvertTo-Json -Compress).Replace([string]$bs, [string]$bs + $bs).Replace([string]$q, [string]$bs + $q)
+$prefsText = $prefsText.TrimEnd() + "`r`n" + 'user_pref(' + $q + 'extensions.webextensions.uuids' + $q + ', ' + $q + $esc + $q + ');' + "`r`n"
 [IO.File]::WriteAllText($prefsPath, $prefsText.TrimStart(), (New-Object Text.UTF8Encoding $false))
 Note 'prefs.js updated'
+# make Nocturne rebuild its startup cache on the next start (same as about:support > Clear startup cache)
+[IO.File]::WriteAllText((Join-Path $ProfileDir '.purgecaches'), '')
+Note 'startup cache will be rebuilt on the next start'
+
+# A fresh profile also gets IE8's default bars: menu bar and Favorites bar shown (Nocturne hides both by default)
+if ($freshProfile) {
+  try {
+    $xs = Join-Path $ProfileDir 'xulstore.json'
+    $xo = $null
+    if (Test-Path $xs) { try { $xo = Get-Content -LiteralPath $xs -Raw | ConvertFrom-Json } catch { $xo = $null } }
+    if (-not $xo) { $xo = [pscustomobject]@{} }
+    $bk = 'chrome://browser/content/browser.xhtml'
+    if (-not $xo.PSObject.Properties[$bk]) { $xo | Add-Member -NotePropertyName $bk -NotePropertyValue ([pscustomobject]@{}) }
+    $bw = $xo.PSObject.Properties[$bk].Value
+    $bw | Add-Member -NotePropertyName 'toolbar-menubar' -NotePropertyValue ([pscustomobject]@{ autohide = 'false' }) -Force
+    $bw | Add-Member -NotePropertyName 'PersonalToolbar' -NotePropertyValue ([pscustomobject]@{ collapsed = 'false' }) -Force
+    [IO.File]::WriteAllText($xs, ($xo | ConvertTo-Json -Depth 20 -Compress), (New-Object Text.UTF8Encoding $false))
+    Note 'menu bar and Favorites bar shown'
+  } catch { Note "could not set the bar visibility: $($_.Exception.Message)" }
+}
 
 Write-Host ''
-Write-Host 'Done. Start Nocturne: the RinFox setup wizard appears on first start - choose Internet Explorer 8,' -ForegroundColor Green
-Write-Host 'finish it, restart when asked, then open about:support and click "Clear startup cache...".' -ForegroundColor Green
+Write-Host 'Done. Start Nocturne: the RinFox setup wizard appears on first start - choose Internet Explorer 8 and' -ForegroundColor Green
+Write-Host 'restart when asked. After that restart, Mozilla''s install prompts for Tip Tab and Feedbro open once; accept' -ForegroundColor Green
+Write-Host 'both and they take their places on the tab strip and command bar by themselves.' -ForegroundColor Green
 Write-Host "Originals of every replaced file are in: $BackupDir" -ForegroundColor Green

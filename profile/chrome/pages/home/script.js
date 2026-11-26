@@ -4,10 +4,24 @@ const { NewTabUtils } = ChromeUtils.importESModule("resource://gre/modules/NewTa
 const FALLBACK_ICON = "chrome://userchrome/content/images/blank-page.png";
 const top_ = () => window.browsingContext.topChromeWindow;
 
-// Suggested Sites icons come from the browser's own icon store, with a plain page icon when it has none.
-for (const img of document.querySelectorAll("img[data-icon]")) {
-	img.src = "page-icon:" + img.dataset.icon;
+const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
+
+// Same icon rule as the History list: the site's late 2009 icon when there was one, otherwise its current icon.
+function applyIcon(img, url, current) {
+	const era = Era.iconFor(url);
+	img.src = era || current || FALLBACK_ICON;
 	img.addEventListener("error", () => { img.src = FALLBACK_ICON; }, { once: true });
+	if (era === undefined) {
+		Era.lookup(url).then(() => {
+			const found = Era.iconFor(url);
+			if (found) img.src = found;
+		}).catch(() => {});
+	}
+}
+
+// Suggested Sites icons.
+for (const img of document.querySelectorAll("img[data-icon]")) {
+	applyIcon(img, img.dataset.icon, "page-icon:" + img.dataset.icon);
 }
 
 function configureToggle(id, contentId, loader) {
@@ -29,6 +43,7 @@ function configureToggle(id, contentId, loader) {
 
 async function showFrequentSites() {
 	const container = document.getElementById("frequentSites");
+	try { await Era.ready(); } catch (_e) {}
 	container.replaceChildren();
 	const note = text => {
 		const s = document.createElement("span");
@@ -45,8 +60,7 @@ async function showFrequentSites() {
 			a.title = site.url;
 			const icon = document.createElement("img");
 			icon.alt = "";
-			icon.src = site.favicon || FALLBACK_ICON;
-			icon.addEventListener("error", () => { icon.src = FALLBACK_ICON; }, { once: true });
+			applyIcon(icon, site.url, site.favicon);
 			const label = document.createElement("span");
 			label.textContent = site.title || site.url;
 			a.append(icon, label);

@@ -99,6 +99,7 @@ function createMenuItem(parent, item) {
 			'label':	item.name,
 			'image':	item.image
 		})
+		if (item.disabled) { subDirItem.setAttribute('disabled', 'true'); }
 		if (item.special) { subDirItem.setAttribute('special', item.special); subDirItem.style.display = 'none'; }
 
 		var subDirPopup = document.createXULElement('menupopup');
@@ -112,6 +113,11 @@ function createMenuItem(parent, item) {
 			'label':		item.name,
 			'image':		item.image,
 		})
+		if (item.disabled) { appsItems.setAttribute('disabled', 'true'); }
+		if (item.itemType) { appsItems.setAttribute('type', item.itemType); }
+		if (item.group) { appsItems.setAttribute('name', item.group); }
+		if (item.checked) { appsItems.setAttribute('checked', 'true'); }
+		if (item.itemType) { appsItems.setAttribute('autocheck', 'false'); }
 		if (typeof item.command === 'function') {
 			appsItems.addEventListener('command', item.command);
 		}

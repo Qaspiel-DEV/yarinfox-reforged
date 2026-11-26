@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-cmdbar"
+        title="Customize Toolbar"
+        windowtype="ie8:cmdbar"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8cmdbar/cmdbar.css" />
+  </linkset>
+
+  <!-- IE8's "Customize Toolbar" window (the common-controls dialog): 536 x 203 px client area; positions measured from the real window in the IE8 shell -->
+  <html:div id="app">
+    <html:label id="l1" for="avail">A<html:u>v</html:u>ailable toolbar buttons:</html:label>
+    <html:div id="avail" class="lb" tabindex="0"><html:div class="inner"><html:div class="view"><html:div class="rows"></html:div></html:div></html:div></html:div>
+    <html:button id="add"><html:u>A</html:u>dd -&gt;</html:button>
+    <html:button id="remove" disabled="disabled">&lt;- <html:u>R</html:u>emove</html:button>
+    <html:label id="l2" for="cur">Current <html:u>t</html:u>oolbar buttons:</html:label>
+    <html:div id="cur" class="lb" tabindex="0"><html:div class="inner"><html:div class="view"><html:div class="rows"></html:div></html:div></html:div></html:div>
+    <html:button id="close" class="def"><html:u>C</html:u>lose</html:button>
+    <html:button id="reset">R<html:u>e</html:u>set</html:button>
+    <html:button id="up" disabled="disabled">Move <html:u>U</html:u>p</html:button>
+    <html:button id="down" disabled="disabled">Move <html:u>D</html:u>own</html:button>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8cmdbar/cmdbar.js" />
+</window>

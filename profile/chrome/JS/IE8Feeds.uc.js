@@ -70,6 +70,13 @@
 
 	async function subscribe(feed) {
 		try {
+			// IE8 keeps the entry for a feed that is already subscribed and answers with a message.
+			try {
+				if (await B.ready(3) && await B.find(feed.href)) {
+					Services.prompt.alert(window, "Windows Internet Explorer", "You are already subscribed to this feed.");
+					return;
+				}
+			} catch (e) { /* fall through to the normal dialog */ }
 			const st = gBrowser.selectedBrowser._ie8Feeds;
 			const r = await B.subscribeWithDialog(window, feed.href, feedTitle(feed, st));
 			if (r) openURL(B.viewURL({ feed: r.id, subscribed: r.isNew }), "current");
@@ -84,7 +91,16 @@
 		if (p) return p;
 		p = document.createXULElement("menupopup");
 		p.id = POPUP_ID;
-		p.addEventListener("popupshowing", e => { if (e.target === p) fill(p); });
+		// line the menu up with the left edge of the button, as IE8 does
+		p.addEventListener("popupshown", e => {
+			if (e.target !== p) return;
+			const b = button();
+			const dx = b ? b.screenX - p.screenX : 0;
+			// IE8 leaves a 3px gap between the button and its menu
+			if (!p._ie8Placed) { p._ie8Placed = true; p.moveTo(p.screenX + dx, p.screenY + 3); }
+		});
+		p.addEventListener("popupshowing", e => { if (e.target === p) { fill(p); button()?.setAttribute("open", "true"); } });
+		p.addEventListener("popuphidden", e => { if (e.target === p) { p._ie8Placed = false; lastHidden = Date.now(); button()?.removeAttribute("open"); } });
 		document.getElementById("mainPopupSet").appendChild(p);
 		return p;
 	}
@@ -96,7 +112,7 @@
 		for (const f of feeds) {
 			const mi = document.createXULElement("menuitem");
 			mi.setAttribute("label", feedTitle(f, st));
-			mi.setAttribute("class", "ie8feeds-item");
+			mi.setAttribute("class", "menuitem-iconic ie8feeds-item");
 			mi.addEventListener("command", e => openFeed(f, e.ctrlKey ? "tab" : "current"));
 			popup.appendChild(mi);
 		}
@@ -104,24 +120,19 @@
 		const subs = [];
 		for (const f of feeds) {
 			const mi = document.createXULElement("menuitem");
-			mi.setAttribute("label", "Subscribe to " + feedTitle(f, st));
-			mi.setAttribute("class", "ie8feeds-item");
+			mi.setAttribute("label", feeds.length === 1 ? "Subscribe to this Feed" : "Subscribe to " + feedTitle(f, st));
+			mi.setAttribute("class", "menuitem-iconic ie8feeds-item");
 			if (!B.isInstalled()) mi.setAttribute("disabled", "true");
 			mi.addEventListener("command", () => subscribe(f));
 			popup.appendChild(mi);
 			subs.push({ f, mi });
 		}
-		// Hide "Subscribe" for feeds that are already subscribed.
-		B.ready(3).then(ok => {
-			if (!ok) return;
-			for (const { f, mi } of subs) {
-				B.find(f.href).then(r => { if (r) mi.hidden = true; }).catch(() => {});
-			}
-		});
 	}
 
+	let lastHidden = 0;
 	function showPopup(btn) {
 		const p = ensurePopup();
+		if (Date.now() - lastHidden < 300) return; // the click that closed the menu must not reopen it
 		p.openPopup(btn, "after_start");
 	}
 
@@ -173,16 +184,33 @@
 			item.setAttribute("label", "Feeds");
 			item.addEventListener("command", () => SidebarController.toggle("viewIE8FeedsSidebar"));
 			const hist = document.getElementById("cBTools_history");
-			pop.insertBefore(item, hist || null);
+			pop.insertBefore(item, hist ? hist.nextSibling : null);
 		}
 		item.toggleAttribute("disabled", !B.isInstalled());
 	}
 
 	// ---- messages from pages ----
+	// IE8 plays the "Feed Discovered" sound of the user's sound scheme when the page in front offers a feed.
+	function playFeedSound() {
+		try {
+			const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+			key.open(key.ROOT_KEY_CURRENT_USER, "AppEvents\\Schemes\\Apps\\Explorer\\FeedDiscovered\\.Current", key.ACCESS_READ);
+			const path = key.readStringValue("");
+			key.close();
+			if (!path) return;
+			const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+			f.initWithPath(path);
+			if (!f.exists()) return;
+			Cc["@mozilla.org/sound;1"].createInstance(Ci.nsISound).play(Services.io.newFileURI(f));
+		} catch (e) { console.error("IE8 feeds: sound failed", e); }
+	}
+
 	function onPage(msg) {
 		const browser = msg.target;
 		const d = msg.data;
+		const had = browser._ie8Feeds && browser._ie8Feeds.url === d.url && browser._ie8Feeds.links.length;
 		browser._ie8Feeds = { url: d.url, title: d.title, links: d.links || [] };
+		if (!had && d.links && d.links.length && !d.isFeed && browser === gBrowser.selectedBrowser) playFeedSound();
 		// The page is itself a feed document: show it in IE8's feed view, replacing the history entry.
 		if (d.isFeed && d.url && browser._ie8FeedRedirect !== d.url) {
 			browser._ie8FeedRedirect = d.url;

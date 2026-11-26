@@ -168,6 +168,7 @@ body
 #print::before, #secondaryPrint::before {
   mask-image: none !important;
   background-color: transparent !important;
+  background-image: url(file:///C:/Users/Ivan/AppData/Roaming/Mozilla/Firefox/Profiles/oauoguec.default-esr-1746582853515/chrome/images/unsecure.png) !important;
   background-image: url('images/print.png') !important;
   background-repeat: no-repeat !important;
 }

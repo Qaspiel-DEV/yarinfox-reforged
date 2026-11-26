@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-find"
+        title="Find"
+        windowtype="ie8:find"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8find/find.css" />
+  </linkset>
+
+  <html:div id="app">
+    <html:div id="main">
+      <html:label id="lfind" for="text"><html:u>F</html:u>ind:</html:label>
+      <html:input id="text" type="text" spellcheck="false" />
+      <html:label id="lword" class="chk"><html:input id="word" type="checkbox" /><html:span>Match <html:u>w</html:u>hole word only</html:span></html:label>
+      <html:label id="lcase" class="chk"><html:input id="case" type="checkbox" /><html:span>Match <html:u>c</html:u>ase</html:span></html:label>
+      <html:label id="lhl" class="chk"><html:input id="hl" type="checkbox" checked="checked" /><html:span><html:u>H</html:u>ighlight all matches</html:span></html:label>
+      <html:button id="prev" disabled="disabled"><html:u>P</html:u>revious</html:button>
+      <html:button id="next" disabled="disabled" class="default"><html:u>N</html:u>ext</html:button>
+    </html:div>
+    <html:div id="status"><html:img id="warn" width="16" height="16" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.2 15.3 14.3H.7z' fill='%23f7c600' stroke='%23a37d00' stroke-linejoin='round'/%3E%3Crect x='7.2' y='5.4' width='1.6' height='4.8' fill='%23222'/%3E%3Crect x='7.2' y='11' width='1.6' height='1.6' fill='%23222'/%3E%3C/svg%3E" /><html:span id="msg">No matches found</html:span></html:div>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8find/find.js" />
+</window>

@@ -5,7 +5,7 @@
   opacity: 0.6;
 }
 #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="has"] .toolbarbutton-icon {
-  filter: grayscale(0%) !important;
+  filter: none !important;
 }
 #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="none"]::after {
   opacity: 0.5;

@@ -58,7 +58,12 @@
   content: url('images/ie_page.png') !important; 
 }
 
-:root:not([data-rinfox-stock-favicons]) #favimginurlbar[src="chrome://branding/content/favicon.ico"]
+:root:not([data-rinfox-stock-favicons]) #favimginurlbar:is(
+  [src="chrome://branding/content/favicon.ico"],
+  [src="chrome://global/skin/icons/defaultFavicon.svg"],
+  [src="chrome://browser/skin/defaultFavicon.svg"],
+  [src="chrome://mozapps/skin/places/defaultFavicon.svg"]
+)
 {
   content: url('images/ie_page.png') !important;
 }
@@ -201,6 +206,14 @@
   gap: 4px !important;
 }
 
+/* IE11's address bar dropdown has only the providers and Add: no Bookmarks, History, Tabs or Actions shortcut buttons. */
+#urlbar-engine-one-off-item-bookmarks,
+#urlbar-engine-one-off-item-history,
+#urlbar-engine-one-off-item-tabs,
+#urlbar-engine-one-off-item-actions {
+  display: none !important;
+}
+
 #urlbar-engine-one-off-item-bookmarks {
   list-style-image: url('images/favorites.png') !important;
 }
@@ -213,6 +226,13 @@
   list-style-image: url('images/tabs.png') !important;
 }
 
+/* IE's selected/hovered provider box is 22x22 and its corners are cut diagonally: the corner pixel is the background, the
+   next two are half blue, and the pixel inside is plain fill (measured in the IE8 shell). A rounded border leaves dark blue dots there. */
+.search-panel-one-offs > .searchbar-engine-one-off-item {
+  border-radius: 0 !important;
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 0 calc(100% - 2px), 0 2px);
+}
+
 .searchbar-engine-one-off-item:not([selected]):hover {
   border: 1px solid #279FD3 !important;
   background-color: #D7F3FF !important;
@@ -221,6 +241,12 @@
 .searchbar-engine-one-off-item:not([selected]):active {
   border: 1px solid #3C7FB1 !important;
   background-color: #B3CCE8 !important;
+}
+
+/* The current search provider is shown framed in the dropdown strip, as in IE8. */
+.searchbar-engine-one-off-item[data-ie8-current]:not(:hover):not(:active) {
+  border: 1px solid #279FD3 !important;
+  background-color: #D7F3FF !important;
 }
 
 .urlbarView-results {

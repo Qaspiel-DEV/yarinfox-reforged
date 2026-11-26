@@ -1,6 +1,7 @@
 "use strict";
 
 const { NewTabUtils } = ChromeUtils.importESModule("resource://gre/modules/NewTabUtils.sys.mjs");
+const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
 const REOPEN_TABS_MODE_PREF = "rinfox.newtab.reopenTabs.mode";
 const FALLBACK_ICON = "chrome://userchrome/content/images/blank-page.png";
 
@@ -23,10 +24,18 @@ function makeTabItem({ title, url, favicon, onOpen }) {
 
 	const icon = document.createElement("img");
 	icon.alt = "";
-	icon.src = favicon || FALLBACK_ICON;
+	// Same icons as the History list: the site's icon from late 2009 / early 2010 when there was one.
+	const era = Era.iconFor(url);
+	icon.src = era || favicon || FALLBACK_ICON;
 	icon.addEventListener("error", () => {
 		icon.src = FALLBACK_ICON;
 	}, { once: true });
+	if (era === undefined) {
+		Era.lookup(url).then(() => {
+			const found = Era.iconFor(url);
+			if (found) icon.src = found;
+		}).catch(() => {});
+	}
 
 	const link = document.createElement("a");
 	link.href = url;
@@ -79,6 +88,7 @@ function showClosedTabs(container, currentSessionOnly) {
 }
 
 async function showRecentTabs() {
+	await Era.ready();
 	const container = document.getElementById("recentTabs");
 	container.replaceChildren();
 

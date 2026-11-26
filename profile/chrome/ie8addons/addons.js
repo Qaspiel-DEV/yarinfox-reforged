@@ -137,7 +137,7 @@ async function loadItems() {
       status: a.isActive ? "Enabled" : "Disabled", load: "",
     }));
   } else if (v === "search") {
-    const engines = await Services.search.getEngines();
+    const engines = await Services.search.getVisibleEngines();
     const def = await Services.search.getDefault();
     const suggestOn = Services.prefs.getBoolPref("browser.search.suggest.enabled", true);
     const out = [];
@@ -375,7 +375,7 @@ async function move(engine, to) {
   await refresh();
 }
 async function alphaSort() {
-  const engines = [...await Services.search.getEngines()].sort((a, b) => a.name.localeCompare(b.name));
+  const engines = [...await Services.search.getVisibleEngines()].sort((a, b) => a.name.localeCompare(b.name));
   for (let i = 0; i < engines.length; i++) await Services.search.moveEngine(engines[i], i);
   await refresh();
 }

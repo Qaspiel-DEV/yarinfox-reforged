@@ -136,7 +136,7 @@ function moveOverflowButtonToTabsToolbar() {
 	}
 };
 
-async function changeSearchBarPlaceholder() {
+async function changeSearchBarPlaceholder(attempt = 0) {
 	try {
 		const searchBarPlaceHolder = document.querySelector(".searchbar-textbox");
 		// Like IE8: the text is the name of the default engine; the icon follows the engine,
@@ -157,15 +157,24 @@ async function changeSearchBarPlaceholder() {
 			document.documentElement.style.setProperty("--dynamic-search-icon", `url("${iconURL}")`);
 		} else {
 			document.documentElement.style.removeProperty("--dynamic-search-icon");
+			// The engine's icon is still being loaded (new engine, or just after start-up): look again shortly
+			// instead of leaving the plain grey search icon until the search box is entered again.
+			if (attempt < 6) setTimeout(() => changeSearchBarPlaceholder(attempt + 1), 500 * (attempt + 1));
 		}
 	} catch(error) {
 		console.error("Can't update SearchBar placeholder or icon.", error);
 	}
 }
 
+window.rinfoxRefreshSearchIcon = () => changeSearchBarPlaceholder();
+
 const searchEngineObserver = {
 	observe(subject, topic, data) {
-		if (topic === "browser-search-engine-modified" && data === "engine-default") {
+		if (topic !== "browser-search-engine-modified") return;
+		if (data === "engine-default") {
+			changeSearchBarPlaceholder();
+		} else if (data === "engine-changed" && subject && subject.name === Services.search.defaultEngine?.name) {
+			// e.g. the default engine's icon has just finished loading
 			changeSearchBarPlaceholder();
 		}
 	},

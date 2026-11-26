@@ -612,6 +612,65 @@
       #toolbar-menubar + #PersonalToolbar {
         border-bottom: 0 !important;
       }
+      /* Menu Bar off: the collapsed menu bar left a 1px grey border directly under the
+         frame's dark outline. Use the same soft white top highlight as the Menu Bar on state. */
+      #toolbar-menubar[inactive="true"]:not([customizing="true"]) {
+        border-bottom: 1px solid rgb(255 255 255 / 75%) !important;
+        box-shadow: none !important;
+      }
+      /* Match the IE8 shell: address bar row sits 4px lower and has 3px more space below it. */
+      &[data-rinfox-ie8]:not([sizemode="maximized"]) #nav-bar {
+        padding-top: 7px !important;
+        padding-bottom: 5px !important;
+        padding-right: 0 !important;
+      }
+      /* IE8 puts the address bar's left border 1px closer to the navigation buttons. */
+      #urlbar-container {
+        margin-inline-start: -1px !important;
+      }
+      /* IE8's search box reaches 2px closer to the right edge; the back button sits 1px further left. */
+      #search-container {
+        margin-inline-end: -2px !important;
+      }
+      #back-button {
+        transform: translateX(1px) translateY(-1px) !important;
+        width: 30px !important;
+        margin-inline-end: -1px !important;
+        justify-content: flex-start !important;
+      }
+      /* Search box: chevron sits 2px higher and the magnifier 1px further right, as in IE8. */
+      .searchbar-search-icon {
+        transform: translateY(-2px) !important;
+      }
+      .search-go-button {
+        transform: translateX(1px) !important;
+      }
+      /* Search split button, as in IE8: hovering the magnifier lights both halves; hovering the
+         dropdown lights only the dropdown (the magnifier half gets IE8's neutral grey); pressed
+         states have their own look. The four images were taken from the IE8 shell. */
+      .search-go-container:hover::after {
+        background-image: url('images/ie8-search-go-hover.png') !important;
+      }
+      .search-go-container:active::after {
+        background-image: url('images/ie8-search-go-active.png') !important;
+      }
+      .search-go-container:active .search-go-button {
+        transform: translate(2px, 1px) !important;
+      }
+      .searchbar-search-button:hover::after {
+        background-image: url('images/ie8-search-chevron-hover.png') !important;
+      }
+      .searchbar-search-button:active::after,
+      .searchbar-search-button:is([open="true"], [aria-expanded="true"])::after {
+        background-image: url('images/ie8-search-chevron-active.png') !important;
+      }
+      #searchbar:has(> .searchbar-search-button:hover) > .search-go-container::after {
+        background-image: url('images/ie8-search-chevron-hover.png') !important;
+      }
+      #searchbar:has(> .searchbar-search-button:active) > .search-go-container::after,
+      #searchbar:has(> .searchbar-search-button:is([open="true"], [aria-expanded="true"])) > .search-go-container::after {
+        background-image: url('images/ie8-search-chevron-active.png') !important;
+      }
       .search-go-button {
         list-style-image: url('images/search-7.png') !important;
       }
@@ -774,3 +833,512 @@
 :root[data-rinfox-hide-inner-borders] {
   -moz-appearance: none !important;
 }
+
+/* ===== Command bar menus, sized like the ones in Internet Explorer's command bar (measured against IE) ===== */
+#cBPageMenuPopUp { min-width: 253px !important; }
+#cBSafetyMenuPopUp { min-width: 347px !important; }
+#cBToolsMenuPopUp { min-width: 258px !important; }
+#cBHelpMenuPopUp { min-width: 263px !important; }
+#ie8home-popup { min-width: 223px !important; }
+#ie8print-popup { min-width: 185px !important; }
+#ie8search-popup { min-width: 194px !important; }
+#ie8feeds-popup { min-width: 180px !important; }
+#ie8search-popup > menuitem[data-default] { font-weight: bold !important; }
+
+/* IE draws these menus with the plain Windows menu look: grey #F0F0F0, a lighter icon gutter with an etched line, 20px rows, a blue hover bar. */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  --panel-background: transparent !important;
+  --panel-border-color: #A0A0A0 !important;
+  --panel-border-radius: 0 !important;
+  --panel-padding: 2px !important;
+  --panel-shadow: none !important;
+  background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+#cBPageMenuPopUp::part(content),
+#cBSafetyMenuPopUp::part(content),
+#cBToolsMenuPopUp::part(content),
+#cBHelpMenuPopUp::part(content),
+#ie8home-popup::part(content),
+#ie8print-popup::part(content),
+#ie8search-popup::part(content),
+#ie8feeds-popup::part(content),
+menupopup[ie8ctx2]::part(content) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: transparent !important;
+  border: 1px solid #A0A0A0 !important;
+  border-radius: 0 !important;
+  padding: 2px !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 2px !important;
+  background: none !important;
+  color: #000 !important;
+  align-items: center !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu):is([_moz-menuactive], :hover) {
+  border-color: #AECFF7 !important;
+  background: linear-gradient(to bottom, #F7F7F9 0 1px, #F2F4F6 1px 2px, #F1F3F6 2px 3px, #F0F3F6 3px 4px, #F0F2F6 4px 5px, #EFF2F6 5px 6px, #EEF2F6 6px 7px, #EDF1F6 7px 8px, #ECF1F6 8px 9px, #EBF0F6 9px 10px, #EAEFF6 10px 11px, #E9EFF6 11px 12px, #E8EEF6 12px 14px, #E7EEF6 14px 15px, #E6EDF6 15px 17px, #EEF3F9 17px 18px) !important;
+  color: #000 !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu)[disabled="true"] { color: #A0A0A0 !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu) > .menu-iconic-left {
+  /* the built-in 3px / 8px padding of this box cannot be overridden, so the box is made 30px wide and shifted to put the icon at x+8 and the text at x+38 */
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  flex: 0 0 30px !important;
+  margin: 0 5px 0 -1px !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu) > .menu-iconic-text { margin: 0 !important; padding: 0 0 2px !important; flex: 1 1 auto !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu) { position: relative !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu) > .menu-accel-container {
+  /* IE left-aligns the shortcut texts in one column */
+  position: absolute !important;
+  left: calc(var(--cb-accel-x, 195px) - 5px) !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 2px !important;
+  align-items: center !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu) .menu-iconic-accel { margin: 0 !important; padding: 0 !important; }
+#cBPageMenuPopUp { --cb-accel-x: 195px; }
+#cBSafetyMenuPopUp { --cb-accel-x: 249px; }
+#cBToolsMenuPopUp { --cb-accel-x: 205px; }
+#cBHelpMenuPopUp { --cb-accel-x: 227px; }
+#ie8print-popup { --cb-accel-x: 129px; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > :is(menuitem, menu)[disabled="true"] .menu-accel { color: #A0A0A0 !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menu > .menu-right {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  list-style-image: none !important;
+  width: 4px !important;
+  height: 7px !important;
+  margin: 0 6px 2px 0 !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z' fill='%23000'/%3E%3C/svg%3E") center / 4px 7px no-repeat !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuseparator {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  border: 0 !important;
+  margin: 0 0 0 29px !important;
+  padding: 0 !important;
+  height: 6px !important;
+  min-height: 6px !important;
+  background: linear-gradient(to bottom, transparent 0 3px, #E0E0E0 3px 4px, #FFFFFF 4px 5px, transparent 5px) !important;
+}
+/* check and radio marks sit in the gutter */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem:is([type="checkbox"], [type="radio"]) > .menu-iconic-left > .menu-iconic-icon { display: none !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem:is([type="checkbox"], [type="radio"])[checked="true"] > .menu-iconic-left::before {
+  content: "" !important;
+  display: block !important;
+  width: 16px !important;
+  height: 16px !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' shape-rendering='crispEdges'%3E%3Cpath d='M1 6h1v1h1v1h1V7h1V6h1V5h1V4h1V3h1V2h1v2H9v1H8v1H7v1H6v1H5v1H4v1H3V9H2V8H1z' fill='%230C12A1'/%3E%3C/svg%3E") center / 11px 11px no-repeat !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem[type="radio"][checked="true"] > .menu-iconic-left::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='4' cy='4' r='3.6' fill='%231A1FA8'/%3E%3C/svg%3E") !important;
+  background-size: 8px 8px !important;
+}
+
+
+/* Sub-menus: the plain Windows popup look (grey border #979797, #F5F5F5 frame, 22px rows), as IE draws them. */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  --panel-background: transparent !important;
+  --panel-border-color: #979797 !important;
+  --panel-border-radius: 0 !important;
+  --panel-padding: 2px !important;
+  --panel-shadow: none !important;
+  background:
+    linear-gradient(#F5F5F5, #F5F5F5) top / 100% 3px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 3px no-repeat,
+    linear-gradient(to right, #F5F5F5 0 3px, #F1F1F1 3px 29px, #E2E3E3 29px 30px, #FFFFFF 30px 31px, #F0F0F0 31px calc(100% - 3px), #F5F5F5 calc(100% - 3px)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  height: 22px !important;
+  min-height: 22px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid transparent !important;
+  border-radius: 2px !important;
+  background: none !important;
+  color: #000 !important;
+  align-items: center !important;
+  position: relative !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu):is([_moz-menuactive], :hover) {
+  border-color: #AECFF7 !important;
+  background: linear-gradient(to bottom, #F7F7F9 0 1px, #F2F4F6 1px 2px, #F1F3F6 2px 3px, #F0F3F6 3px 4px, #F0F2F6 4px 5px, #EFF2F6 5px 6px, #EEF2F6 6px 7px, #EDF1F6 7px 8px, #ECF1F6 8px 9px, #EBF0F6 9px 10px, #EAEFF6 10px 11px, #E9EFF6 11px 12px, #E8EEF6 12px 14px, #E7EEF6 14px 15px, #E6EDF6 15px 17px, #EEF3F9 17px 18px) !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu)[disabled="true"] { color: #A0A0A0 !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu) > .menu-iconic-left {
+  width: 30px !important;
+  min-width: 30px !important;
+  max-width: 30px !important;
+  flex: 0 0 30px !important;
+  margin: 0 4px 0 -3px !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu) > .menu-iconic-text { margin: 0 !important; padding: 0 0 2px !important; flex: 1 1 auto !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu) > .menu-accel-container {
+  position: absolute !important;
+  left: 122px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 2px !important;
+  align-items: center !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu) .menu-iconic-accel { margin: 0 !important; padding: 0 !important; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > menuseparator {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  border: 0 !important;
+  margin: 0 0 0 28px !important;
+  padding: 0 !important;
+  height: 8px !important;
+  min-height: 8px !important;
+  background: linear-gradient(to bottom, transparent 0 4px, #E0E0E0 4px 5px, #FFFFFF 5px 6px, transparent 6px) !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > menuitem:is([type="checkbox"], [type="radio"]) > .menu-iconic-left > .menu-iconic-icon,
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem:is([type="checkbox"], [type="radio"]) > .menu-iconic-left > .menu-iconic-icon { display: none !important; }
+/* a checked or selected entry sits on a small tile in the gutter (IE draws a tick, or a ball for the radio entries) */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > menuitem:is([type="checkbox"], [type="radio"]):is([checked="true"], [checked=""]) > .menu-iconic-left::before,
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem:is([type="checkbox"], [type="radio"]):is([checked="true"], [checked=""]) > .menu-iconic-left::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: -1px !important;
+  top: -1px !important;
+  width: 22px !important;
+  height: 22px !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23eff0f1'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23cedff4'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23b5d2f7'/%3E%3Crect x='3' y='0' width='16' height='1' fill='%23aecff7'/%3E%3Crect x='19' y='0' width='1' height='1' fill='%23b5d2f7'/%3E%3Crect x='20' y='0' width='1' height='1' fill='%23cedff4'/%3E%3Crect x='21' y='0' width='1' height='1' fill='%23eff0f1'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23cee0f5'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23cde1f9'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23eef4f9'/%3E%3Crect x='3' y='1' width='16' height='1' fill='%23f6f8fa'/%3E%3Crect x='19' y='1' width='1' height='1' fill='%23eef4f9'/%3E%3Crect x='20' y='1' width='1' height='1' fill='%23cde1f9'/%3E%3Crect x='21' y='1' width='1' height='1' fill='%23cee0f5'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23f0f4fa'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23f1f4f8'/%3E%3Crect x='3' y='2' width='16' height='1' fill='%23f0f3f7'/%3E%3Crect x='19' y='2' width='1' height='1' fill='%23f1f4f8'/%3E%3Crect x='20' y='2' width='1' height='1' fill='%23f0f4fa'/%3E%3Crect x='21' y='2' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='3' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='3' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='3' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='4' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='4' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='4' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='5' width='12' height='1' fill='%23edf2f7'/%3E%3Crect x='14' y='5' width='1' height='1' fill='%23777dca'/%3E%3Crect x='15' y='5' width='1' height='1' fill='%236d72c7'/%3E%3Crect x='16' y='5' width='4' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='5' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='5' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='6' width='11' height='1' fill='%23edf2f7'/%3E%3Crect x='13' y='6' width='1' height='1' fill='%23ced3eb'/%3E%3Crect x='14' y='6' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='15' y='6' width='1' height='1' fill='%23c0c6e6'/%3E%3Crect x='16' y='6' width='4' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='6' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='6' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='7' width='11' height='1' fill='%23edf2f7'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%234249b6'/%3E%3Crect x='14' y='7' width='1' height='1' fill='%235359bc'/%3E%3Crect x='15' y='7' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='7' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='7' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='8' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='8' width='10' height='1' fill='%23edf2f7'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23c0c6e6'/%3E%3Crect x='13' y='8' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='14' y='8' width='1' height='1' fill='%23c0c6e6'/%3E%3Crect x='15' y='8' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='8' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='8' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='9' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%23e4e9f3'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%23e9eef6'/%3E%3Crect x='9' y='9' width='3' height='1' fill='%23edf2f7'/%3E%3Crect x='12' y='9' width='1' height='1' fill='%23343ab1'/%3E%3Crect x='13' y='9' width='1' height='1' fill='%235359bc'/%3E%3Crect x='14' y='9' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='9' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='9' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='10' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='10' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%23444ab7'/%3E%3Crect x='8' y='10' width='1' height='1' fill='%234249b6'/%3E%3Crect x='9' y='10' width='1' height='1' fill='%23ebf0f6'/%3E%3Crect x='10' y='10' width='1' height='1' fill='%23edf2f7'/%3E%3Crect x='11' y='10' width='1' height='1' fill='%23afb5df'/%3E%3Crect x='12' y='10' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='13' y='10' width='1' height='1' fill='%23c0c6e6'/%3E%3Crect x='14' y='10' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='10' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='10' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='11' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='11' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='11' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='11' width='1' height='1' fill='%239398d4'/%3E%3Crect x='8' y='11' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='9' y='11' width='1' height='1' fill='%235056bc'/%3E%3Crect x='10' y='11' width='1' height='1' fill='%23dadff0'/%3E%3Crect x='11' y='11' width='1' height='1' fill='%23272caa'/%3E%3Crect x='12' y='11' width='1' height='1' fill='%235359bc'/%3E%3Crect x='13' y='11' width='7' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='11' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='11' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='12' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='12' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='12' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='8' y='12' width='1' height='1' fill='%234047b4'/%3E%3Crect x='9' y='12' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='10' y='12' width='1' height='1' fill='%231218a2'/%3E%3Crect x='11' y='12' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='12' y='12' width='1' height='1' fill='%23c0c6e6'/%3E%3Crect x='13' y='12' width='7' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='12' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='12' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='13' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='13' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='13' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='8' y='13' width='1' height='1' fill='%23cbd0ea'/%3E%3Crect x='9' y='13' width='1' height='1' fill='%231218a2'/%3E%3Crect x='10' y='13' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='11' y='13' width='1' height='1' fill='%235359bc'/%3E%3Crect x='12' y='13' width='8' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='13' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='13' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='14' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='14' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='14' width='7' height='1' fill='%23edf2f7'/%3E%3Crect x='9' y='14' width='1' height='1' fill='%23787eca'/%3E%3Crect x='10' y='14' width='1' height='1' fill='%230c12a1'/%3E%3Crect x='11' y='14' width='1' height='1' fill='%23c0c6e6'/%3E%3Crect x='12' y='14' width='8' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='14' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='14' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='15' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='15' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='15' width='7' height='1' fill='%23edf2f7'/%3E%3Crect x='9' y='15' width='1' height='1' fill='%23e7ecf5'/%3E%3Crect x='10' y='15' width='1' height='1' fill='%237379c8'/%3E%3Crect x='11' y='15' width='9' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='15' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='15' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='16' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='16' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='16' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='16' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='16' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='17' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='17' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='17' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='17' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='17' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='18' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='18' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='18' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='18' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='18' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='19' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='1' y='19' width='1' height='1' fill='%23edf2fa'/%3E%3Crect x='2' y='19' width='1' height='1' fill='%23ecf1f7'/%3E%3Crect x='3' y='19' width='16' height='1' fill='%23ebf0f7'/%3E%3Crect x='19' y='19' width='1' height='1' fill='%23ecf1f7'/%3E%3Crect x='20' y='19' width='1' height='1' fill='%23edf2fa'/%3E%3Crect x='21' y='19' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='0' y='20' width='1' height='1' fill='%23cee0f5'/%3E%3Crect x='1' y='20' width='1' height='1' fill='%23cce0f9'/%3E%3Crect x='2' y='20' width='1' height='1' fill='%23ebf0f9'/%3E%3Crect x='3' y='20' width='16' height='1' fill='%23f1f4fa'/%3E%3Crect x='19' y='20' width='1' height='1' fill='%23ebf0f9'/%3E%3Crect x='20' y='20' width='1' height='1' fill='%23cce0f9'/%3E%3Crect x='21' y='20' width='1' height='1' fill='%23cddff5'/%3E%3Crect x='0' y='21' width='1' height='1' fill='%23eff0f1'/%3E%3Crect x='1' y='21' width='1' height='1' fill='%23ccdef5'/%3E%3Crect x='2' y='21' width='1' height='1' fill='%23b3d2f7'/%3E%3Crect x='3' y='21' width='16' height='1' fill='%23aecff7'/%3E%3Crect x='19' y='21' width='1' height='1' fill='%23b3d2f7'/%3E%3Crect x='20' y='21' width='1' height='1' fill='%23ccdef5'/%3E%3Crect x='21' y='21' width='1' height='1' fill='%23eff0f1'/%3E%3C/svg%3E") 0 0 / 22px 22px no-repeat !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > menuitem[type="radio"]:is([checked="true"], [checked=""]) > .menu-iconic-left::before,
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem[type="radio"]:is([checked="true"], [checked=""]) > .menu-iconic-left::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='1' height='1' fill='%23eff0f1'/%3E%3Crect x='1' y='0' width='1' height='1' fill='%23cedff4'/%3E%3Crect x='2' y='0' width='1' height='1' fill='%23b5d2f7'/%3E%3Crect x='3' y='0' width='16' height='1' fill='%23aecff7'/%3E%3Crect x='19' y='0' width='1' height='1' fill='%23b5d2f7'/%3E%3Crect x='20' y='0' width='1' height='1' fill='%23cedff4'/%3E%3Crect x='21' y='0' width='1' height='1' fill='%23eff0f1'/%3E%3Crect x='0' y='1' width='1' height='1' fill='%23cee0f5'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23cde1f9'/%3E%3Crect x='2' y='1' width='1' height='1' fill='%23eef4f9'/%3E%3Crect x='3' y='1' width='16' height='1' fill='%23f6f8fa'/%3E%3Crect x='19' y='1' width='1' height='1' fill='%23eef4f9'/%3E%3Crect x='20' y='1' width='1' height='1' fill='%23cde1f9'/%3E%3Crect x='21' y='1' width='1' height='1' fill='%23cee0f5'/%3E%3Crect x='0' y='2' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23f0f4fa'/%3E%3Crect x='2' y='2' width='1' height='1' fill='%23f1f4f8'/%3E%3Crect x='3' y='2' width='16' height='1' fill='%23f0f3f7'/%3E%3Crect x='19' y='2' width='1' height='1' fill='%23f1f4f8'/%3E%3Crect x='20' y='2' width='1' height='1' fill='%23f0f4fa'/%3E%3Crect x='21' y='2' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='0' y='3' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='3' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='3' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='3' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='4' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='4' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='4' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='4' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='4' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='5' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='5' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='5' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='5' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='5' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='6' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='6' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='6' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='6' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='6' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='7' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='7' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='7' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='8' y='7' width='1' height='1' fill='%23e4e9f2'/%3E%3Crect x='9' y='7' width='1' height='1' fill='%23767cab'/%3E%3Crect x='10' y='7' width='1' height='1' fill='%23242773'/%3E%3Crect x='11' y='7' width='1' height='1' fill='%233d4084'/%3E%3Crect x='12' y='7' width='1' height='1' fill='%239097bb'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%23e6ebf2'/%3E%3Crect x='14' y='7' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='7' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='7' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='8' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='8' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='8' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='8' width='1' height='1' fill='%23e2e7ef'/%3E%3Crect x='8' y='8' width='1' height='1' fill='%23252774'/%3E%3Crect x='9' y='8' width='1' height='1' fill='%236f71b3'/%3E%3Crect x='10' y='8' width='1' height='1' fill='%239fa0d6'/%3E%3Crect x='11' y='8' width='1' height='1' fill='%23c3c4e9'/%3E%3Crect x='12' y='8' width='1' height='1' fill='%23b1b2da'/%3E%3Crect x='13' y='8' width='1' height='1' fill='%235c6098'/%3E%3Crect x='14' y='8' width='1' height='1' fill='%23e1e6ef'/%3E%3Crect x='15' y='8' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='8' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='8' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='9' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='9' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='9' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='9' width='1' height='1' fill='%237d82ae'/%3E%3Crect x='8' y='9' width='1' height='1' fill='%234f5199'/%3E%3Crect x='9' y='9' width='1' height='1' fill='%238182c1'/%3E%3Crect x='10' y='9' width='1' height='1' fill='%23a1a2d4'/%3E%3Crect x='11' y='9' width='1' height='1' fill='%23ccccea'/%3E%3Crect x='12' y='9' width='1' height='1' fill='%23cccced'/%3E%3Crect x='13' y='9' width='1' height='1' fill='%239c9dcf'/%3E%3Crect x='14' y='9' width='1' height='1' fill='%237b82ae'/%3E%3Crect x='15' y='9' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='9' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='9' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='10' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='10' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='10' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='10' width='1' height='1' fill='%232a2c77'/%3E%3Crect x='8' y='10' width='1' height='1' fill='%234f509a'/%3E%3Crect x='9' y='10' width='1' height='1' fill='%23696baf'/%3E%3Crect x='10' y='10' width='1' height='1' fill='%237879ba'/%3E%3Crect x='11' y='10' width='1' height='1' fill='%23a4a6d4'/%3E%3Crect x='12' y='10' width='1' height='1' fill='%23a9aad9'/%3E%3Crect x='13' y='10' width='1' height='1' fill='%239193ce'/%3E%3Crect x='14' y='10' width='1' height='1' fill='%231d2272'/%3E%3Crect x='15' y='10' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='10' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='10' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='11' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='11' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='11' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='11' width='1' height='1' fill='%23363780'/%3E%3Crect x='8' y='11' width='1' height='1' fill='%23383a87'/%3E%3Crect x='9' y='11' width='1' height='1' fill='%2352549c'/%3E%3Crect x='10' y='11' width='1' height='1' fill='%236162a8'/%3E%3Crect x='11' y='11' width='1' height='1' fill='%236f71b3'/%3E%3Crect x='12' y='11' width='1' height='1' fill='%237e7fbf'/%3E%3Crect x='13' y='11' width='1' height='1' fill='%237879ba'/%3E%3Crect x='14' y='11' width='1' height='1' fill='%23282b79'/%3E%3Crect x='15' y='11' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='11' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='11' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='12' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='12' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='12' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='12' width='1' height='1' fill='%239295ba'/%3E%3Crect x='8' y='12' width='1' height='1' fill='%231b1c71'/%3E%3Crect x='9' y='12' width='1' height='1' fill='%233c3e8b'/%3E%3Crect x='10' y='12' width='1' height='1' fill='%234a4b96'/%3E%3Crect x='11' y='12' width='1' height='1' fill='%23585aa1'/%3E%3Crect x='12' y='12' width='1' height='1' fill='%236768ac'/%3E%3Crect x='13' y='12' width='1' height='1' fill='%23464893'/%3E%3Crect x='14' y='12' width='1' height='1' fill='%23848cb6'/%3E%3Crect x='15' y='12' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='12' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='12' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='13' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='13' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='13' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='7' y='13' width='1' height='1' fill='%23e8ecf3'/%3E%3Crect x='8' y='13' width='1' height='1' fill='%234c4c8d'/%3E%3Crect x='9' y='13' width='1' height='1' fill='%2316186d'/%3E%3Crect x='10' y='13' width='1' height='1' fill='%23292b7c'/%3E%3Crect x='11' y='13' width='1' height='1' fill='%23333584'/%3E%3Crect x='12' y='13' width='1' height='1' fill='%232c2e7f'/%3E%3Crect x='13' y='13' width='1' height='1' fill='%23464b8c'/%3E%3Crect x='14' y='13' width='1' height='1' fill='%23e5ebf2'/%3E%3Crect x='15' y='13' width='5' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='13' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='13' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='14' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='14' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='14' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='8' y='14' width='1' height='1' fill='%23eaeef5'/%3E%3Crect x='9' y='14' width='1' height='1' fill='%23969abe'/%3E%3Crect x='10' y='14' width='1' height='1' fill='%23444687'/%3E%3Crect x='11' y='14' width='1' height='1' fill='%23414386'/%3E%3Crect x='12' y='14' width='1' height='1' fill='%239296bc'/%3E%3Crect x='13' y='14' width='1' height='1' fill='%23e9edf5'/%3E%3Crect x='14' y='14' width='6' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='14' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='14' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='15' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='15' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='15' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='15' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='15' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='16' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='16' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='16' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='16' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='16' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='17' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='17' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='17' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='17' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='17' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='18' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='1' y='18' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='2' y='18' width='18' height='1' fill='%23edf2f7'/%3E%3Crect x='20' y='18' width='1' height='1' fill='%23f4f6fa'/%3E%3Crect x='21' y='18' width='1' height='1' fill='%23aecff7'/%3E%3Crect x='0' y='19' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='1' y='19' width='1' height='1' fill='%23edf2fa'/%3E%3Crect x='2' y='19' width='1' height='1' fill='%23ecf1f7'/%3E%3Crect x='3' y='19' width='16' height='1' fill='%23ebf0f7'/%3E%3Crect x='19' y='19' width='1' height='1' fill='%23ecf1f7'/%3E%3Crect x='20' y='19' width='1' height='1' fill='%23edf2fa'/%3E%3Crect x='21' y='19' width='1' height='1' fill='%23b4d3f8'/%3E%3Crect x='0' y='20' width='1' height='1' fill='%23cee0f5'/%3E%3Crect x='1' y='20' width='1' height='1' fill='%23cce0f9'/%3E%3Crect x='2' y='20' width='1' height='1' fill='%23ebf0f9'/%3E%3Crect x='3' y='20' width='16' height='1' fill='%23f1f4fa'/%3E%3Crect x='19' y='20' width='1' height='1' fill='%23ebf0f9'/%3E%3Crect x='20' y='20' width='1' height='1' fill='%23cce0f9'/%3E%3Crect x='21' y='20' width='1' height='1' fill='%23cddff5'/%3E%3Crect x='0' y='21' width='1' height='1' fill='%23eff0f1'/%3E%3Crect x='1' y='21' width='1' height='1' fill='%23ccdef5'/%3E%3Crect x='2' y='21' width='1' height='1' fill='%23b3d2f7'/%3E%3Crect x='3' y='21' width='16' height='1' fill='%23aecff7'/%3E%3Crect x='19' y='21' width='1' height='1' fill='%23b3d2f7'/%3E%3Crect x='20' y='21' width='1' height='1' fill='%23ccdef5'/%3E%3Crect x='21' y='21' width='1' height='1' fill='%23eff0f1'/%3E%3C/svg%3E") !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > menuitem:is([type="checkbox"], [type="radio"])[disabled="true"]:is([checked="true"], [checked=""]) > .menu-iconic-left::before,
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem:is([type="checkbox"], [type="radio"])[disabled="true"]:is([checked="true"], [checked=""]) > .menu-iconic-left::before { opacity: .45 !important; }
+#cBPage_zoom > menupopup { min-width: 176px !important; }
+#cBPage_textSize > menupopup { min-width: 135px !important; }
+#cBPage_style > menupopup { min-width: 155px !important; }
+#cBPage_encoding > menupopup { min-width: 246px !important; }
+#cBSafety_smartScreenFilter > menupopup { min-width: 314px !important; }
+#cBTools_popUpBlocker > menupopup { min-width: 218px !important; }
+#cBTools_toolbars > menupopup { min-width: 181px !important; }
+
+/* sub-menu position */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup { margin: -6px 0 0 -6px !important; }
+
+/* Tools > Toolbars > Command bar off: the command bar buttons (and the overflow marker) are hidden. */
+:root[ie8-commandbar-hidden="true"] :is(#home-button, #email-link-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) { display: none !important; }
+:root[ie8-commandbar-hidden="true"] #TabsToolbar::after { display: none !important; }
+
+/* ===== Hover frame of the command bar buttons, drawn here so that it can fade out as well as in =====
+   The system draws the hover frame itself and takes it away at once (after a pause) when the pointer leaves; IE fades it in and out in
+   4 steps. So while a button is hovered (not pressed) the system frame is switched off and this picture is shown instead, and its
+   opacity does the stepping: in about 0.2 s, out about 0.25 s. Pressed and open buttons keep the system's look. */
+html:root[data-rinfox-ie8] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 45px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-home.png") 0 0 / 45px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] #print-button:not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 45px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-print.png") 0 0 / 45px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] #email-link-button:not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 24px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-mail.png") 0 0 / 24px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] #cBPageMenuButton:not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 50px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-page.png") 0 0 / 50px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] #cBSafetyMenuButton:not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 56px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-safety.png") 0 0 / 56px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] #cBToolsMenuButton:not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 53px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-tools.png") 0 0 / 53px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] #cBHelpMenuButton:not([disabled="true"])::before {
+  content: '' !important;
+  position: absolute !important;
+  z-index: -1 !important;
+  left: 0px !important;
+  top: 1px !important;
+  width: 33px !important;
+  height: 24px !important;
+  background: url("images/cmdframe-help.png") 0 0 / 33px 24px no-repeat !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.25s steps(4, end) !important;
+}
+html:root[data-rinfox-ie8] :is(#email-link-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) { position: relative !important; }
+html:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton):not([disabled="true"]):hover:not(:active):not([open="true"])::before {
+  opacity: 1 !important;
+  transition: opacity 0.224s steps(4, jump-start) 0.028s !important;
+}
+html:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton):not([disabled="true"]):hover:not(:active):not([open="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#email-link-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton):is(:active, [open="true"])::before {
+  opacity: 0 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) { isolation: isolate !important; }
+
+/* Pressed buttons are drawn from pictures too (the system keeps its pressed frame on screen for a moment after release, which showed as a
+   dark bottom edge and divider while the hover frame faded). Menu buttons use the picture while their menu is open as well;
+   an open Home / Print / Feeds arrow menu keeps the system look. */
+html:root[data-rinfox-ie8] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):active:not([open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-home-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):active:not([open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#print-button):active:not([open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-print-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#print-button):active:not([open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#email-link-button):active:not([open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-mail-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#email-link-button):active:not([open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBPageMenuButton):is(:active, [open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-page-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBPageMenuButton):is(:active, [open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBSafetyMenuButton):is(:active, [open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-safety-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBSafetyMenuButton):is(:active, [open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBToolsMenuButton):is(:active, [open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-tools-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBToolsMenuButton):is(:active, [open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBHelpMenuButton):is(:active, [open="true"]):not([disabled="true"])::before {
+  background-image: url("images/cmdframe-help-down.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#cBHelpMenuButton):is(:active, [open="true"]):not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Home / Print / Feeds with the arrow's menu open: drawn from a picture (arrow half pressed, divider included). */
+html:root[data-rinfox-ie8] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP)[open="true"]:not([disabled="true"])::before {
+  background-image: url("images/cmdframe-home-open.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP)[open="true"]:not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Home / Print / Feeds with the arrow's menu open: drawn from a picture (arrow half pressed, divider included). */
+html:root[data-rinfox-ie8] :is(#print-button)[open="true"]:not([disabled="true"])::before {
+  background-image: url("images/cmdframe-print-open.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] :is(#print-button)[open="true"]:not([disabled="true"]) {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  background: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* the picture is placed 2px lower in the resting state than while hovered / pressed / open, so its position stays the same through the fade */
+html:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #cBHelpMenuButton):is(:hover, :active, [open="true"]):not([disabled="true"])::before { top: -1px !important; }
+html:root[data-rinfox-ie8] :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton):is(:hover, :active, [open="true"]):not([disabled="true"])::before { top: 0px !important; }
+
+/* Feeds button: its hover / pressed frame was clipped to 22px (Home's is 24px), and the icon sat on a pale square. */
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP,
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP > .toolbarbutton-badge-stack {
+  overflow: visible !important;
+}
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
+  content: url('ie8feeds/rss.png') !important;
+}
+
+/* Feeds button with no feed on the page (IE8: grey icon and arrow, no hover or pressed frame, nothing opens). */
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="none"][ie8feeds="none"][ie8feeds="none"][ie8feeds="none"][ie8feeds="none"][ie8feeds="none"]::before {
+  opacity: 0 !important;
+  transition: none !important;
+}
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="none"] .toolbarbutton-icon {
+  content: url('ie8feeds/rss-grey-ie8.png') !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
+  background: none !important;
+}
+html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP:is(:hover, :active) :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Feeds menu: IE8's is 205 px wide and 57 px tall for one feed (rows of 23 px). */
+#ie8feeds-popup { min-width: 205px !important; }
+#ie8feeds-popup > menuitem { height: 23px !important; min-height: 23px !important; }
+
+menupopup[ie8ctx2] { min-width: 150px !important; }
+#tabContextMenu[ie8ctx2] { min-width: 270px !important; --cb-accel-x: 215px; }
+#contentAreaContextMenu[ie8ctx2] { min-width: 232px !important; }
+
+/* Right-click menus: IE's rows are 22 px, separators 8 px (the command bar menus use 20 px rows) */
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu) { height: 22px !important; min-height: 22px !important; }
+#main-window menupopup[ie8ctx2] > menuseparator {
+  height: 8px !important; min-height: 8px !important;
+  background: linear-gradient(to bottom, transparent 0 3px, #E0E0E0 3px 4px, #FFFFFF 4px 5px, transparent 5px) !important;
+}
+#main-window menupopup[ie8ctx2]::part(content) { padding: 0 !important; }
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu) > .menu-iconic-text { margin-inline-start: -3px !important; }

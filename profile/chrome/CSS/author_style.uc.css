@@ -57,3 +57,7 @@ toolbarbutton menupopup[placespopup] > :is(.menu-iconic, .menuitem-iconic) > .me
 	margin-inline-start: -2px !important;
 	margin-inline-end: 4px !important;
 }
+/* Search box dropdown: no padding under the bottom section (a user-sheet rule loses to Firefox here, so it lives in the author sheet). */
+#PopupSearchAutoComplete::part(content) {
+	padding-bottom: 0 !important;
+}

@@ -14,6 +14,7 @@
 @import url("_yarinfoxmenubar.css");
 @import url("_yarinfox.css");
 @import url("_autoscroll.css");
+@import url("_ie8cb.css");
 
 #identity-box[pageproxystate="invalid"] {
     display: none !important;
@@ -694,7 +695,7 @@ width: 41px !important;
 bottom: 0 !important;
 z-index: 0 !important;
 pointer-events: none !important;
-background-image: url('images/search-go-searchbar-search-hover.png') !important;
+background-image: url('images/ie8-search-chevron-hover.png') !important;
 opacity: 0 !important;
 transition: opacity 0.275s steps(5, end), border-color 0.3s steps(5, end) !important
 }
@@ -711,7 +712,6 @@ transition: opacity 0.275s steps(5, end), border-color 0.3s steps(5, end) !impor
 }
 
 #searchbar:has(> .searchbar-search-button:hover) > .search-go-container::after {
-  transition: none !important;
   background-image: url('images/search-go-searchbar-search-hover.png') !important;
   opacity: 1 !important;
 }
@@ -753,7 +753,7 @@ left: 0 !important;
 right: 0 !important;
 bottom: 0 !important;
 pointer-events: none !important;
-background-image: url('images/searchbar-search-button-hover.png') !important;
+background-image: url('images/ie8-search-chevron-hover.png') !important;
 background-repeat: no-repeat !important;
 background-position: right top !important;
 opacity: 0 !important;
@@ -910,14 +910,16 @@ div.status-text[style="display: none;"] {
 #back-button:not([disabled="true"])::after {
   content: "" !important;
   position: absolute !important;
-  top: 0; 
+  top: 0;
   left: 0;
-  right: 0;
+  right: auto;
   bottom: 0;
+  /* The back button is 30px wide but its sprite cell is 29px; a wider overlay shows the forward sprite's first column. */
+  width: 29px !important;
   pointer-events: none !important;
   background-image: url('images/navigation-vista-hover-fade.png') !important;
   background-repeat: no-repeat !important;
-  opacity: 0 !important; 
+  opacity: 0 !important;
   transition: opacity 0.275s steps(5, end) !important;
 }
 
@@ -2215,7 +2217,7 @@ min-width: 16px !important;
 min-height: 16px !important;
 }
 
-#addonbar > .separator-3[tooltiptext="Pop-up blocking is currently disabled. Click here to open settings."] {
+#addonbar > .separator-3[tooltiptext="Pop-up blocking is currently disabled. Click here to turn it on."] {
 background-image: url('images/popup-blocker-2.png') !important;
 background-repeat: no-repeat !important;
 background-position: center !important;
@@ -3582,3 +3584,427 @@ pointer-events: none !important;
 fill: transparent !important;
 content: url('images/ie_page.png') !important;
 }
+
+/* ===== IE8 command bar: exact geometry, measured against the IE8 shell (Cortana) =====
+   Hover outline sizes in IE8: Home/Print/Feeds 45px (icon at +8, divider at +29, dropdown glyph at +34),
+   Page 50px, Safety 56px, Tools 53px, Help 33px, Mail 24px. Dropdown glyphs sit 1px higher than before. */
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="text"], [commandbaritem="selective"]) :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton):is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton) {
+padding-left: 7px !important;
+padding-right: 5px !important;
+}
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="selective"]) :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton):is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton)::after {
+margin-left: 4px !important;
+margin-top: 0 !important;
+}
+
+:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP) {
+width: 45px !important;
+justify-content: flex-start !important;
+padding-inline: 8px 0 !important;
+position: relative !important;
+}
+:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP)::after {
+margin-left: 8px !important;
+margin-right: 0 !important;
+margin-top: 0 !important;
+}
+/* Split-button divider (Home, Feeds, Print): the hover frame is shared, with a 1px divider
+   and a highlight column on each side, as drawn by IE8. */
+:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):not([disabled="true"])::before {
+content: '' !important;
+opacity: 0 !important;
+/* follows the button's own hover frame: that fades in over about 280 ms (linear) and, on leaving, stays for about 280 ms and then goes at once */
+transition: opacity 0s linear 0.28s !important;
+position: absolute !important;
+left: 28px !important;
+top: 1px !important;
+width: 3px !important;
+height: 24px !important;
+pointer-events: none !important;
+background:
+  linear-gradient(to bottom, #A8ACB1 0px 1px, #FBFCFE 1px 2px, #FAFCFE 2px 3px, #F9FBFE 3px 4px, #F8FBFE 4px 5px, #F5F9FE 5px 6px, #F4F9FD 6px 7px, #F4F8FD 7px 8px, #F3F8FD 8px 9px, #F2F7FD 9px 10px, #F2F7FD 10px 11px, #F1F7FD 11px 12px, #D9DEE4 12px 13px, #DCE1E7 13px 14px, #DEE3E9 14px 15px, #E1E6EC 15px 16px, #E3E8EE 16px 17px, #E7ECF2 17px 18px, #E9EFF5 18px 19px, #EBF1F7 19px 20px, #EBF1F7 20px 21px, #EBF1F7 21px 22px, #F1F6FD 22px 23px, #9EA6AF 23px 24px) 0 0 / 1px 24px no-repeat,
+  linear-gradient(to bottom, #C6CBD0 0px 1px, #A7ABB1 1px 2px, #A5AAB0 2px 3px, #A4AAB0 3px 4px, #A3A9B0 4px 5px, #9EA6AF 5px 23px, #BBC4CF 23px 24px) 1px 0 / 1px 24px no-repeat,
+  linear-gradient(to bottom, #A8ACB1 0px 1px, #FBFCFE 1px 2px, #FAFCFE 2px 3px, #F9FBFE 3px 4px, #F8FBFE 4px 5px, #F5F9FE 5px 6px, #F4F9FD 6px 7px, #F4F8FD 7px 8px, #F3F8FD 8px 9px, #F2F7FD 9px 12px, #DCE1E7 12px 13px, #DEE3E9 13px 14px, #E1E6EC 14px 15px, #E3E8EE 15px 16px, #E7ECF2 16px 17px, #E9EFF5 17px 18px, #EBF1F7 18px 19px, #EDF3F9 19px 20px, #EFF4FB 20px 21px, #F0F5FC 21px 22px, #F1F6FD 22px 23px, #9EA6AF 23px 24px) 2px 0 / 1px 24px no-repeat !important;
+}
+:root[data-rinfox-ie8] :is(#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):is(:hover, :active, [open="true"]):not([disabled="true"])::before {
+opacity: 1 !important;
+transition: opacity 0.28s linear !important;
+}
+
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="selective"]) #cBHelpMenuButton:is(#cBHelpMenuButton) {
+width: 33px !important;
+}
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="selective"]) #cBHelpMenuButton:is(#cBHelpMenuButton)::after {
+margin-left: 2px !important;
+margin-top: 0 !important;
+}
+/* GDI (IE8) does not kern "To"; Firefox does, which pulled "ools" 1px left. */
+:root[data-rinfox-ie8] #cBToolsMenuButton > .toolbarbutton-text {
+font-kerning: none !important;
+}
+/* IE8 draws the Page / Safety / Tools dropdown arrows as black text glyphs (the icon buttons use #282828). */
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="selective"]) :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton):is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton)::after {
+background-image: url('images/chevron-black-ie8.png') !important;
+}
+:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="selective"]) #cBHelpMenuButton:is(#cBHelpMenuButton) {
+justify-content: flex-start !important;
+padding-inline-start: 4px !important;
+margin-right: -1px !important;
+}
+
+/* The "»" command bar overflow marker IE8 shows at the right end of the toolbar band (8x5 px, #7A7DAE). */
+:root[data-rinfox-ie8] #TabsToolbar {
+position: relative !important;
+}
+:root[data-rinfox-ie8] #TabsToolbar::after { content: none !important; display: none !important; }
+
+/* The hover frame of Home, Feeds, Mail and Print was drawn 1px higher than IE8's; these margins level it with the other buttons. */
+:root[data-rinfox-ie8] :is(#home-button, #print-button, #email-link-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP):is(#home-button, #print-button, #email-link-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP) {
+margin-top: 0 !important;
+margin-bottom: 0 !important;
+}
+
+/* Suggested Sites: IE8 shows the Internet Explorer logo on this button (checked against IE8 screenshots from 2010), not a page icon. */
+#suggestedsites_bruni_com-BAP .toolbarbutton-icon {
+  content: url('images/blank-page.png') !important;
+}
+
+/* ---- IE8 alignment pass: positions measured against a real IE8 window at the same size ---- */
+@media (-moz-platform: windows) {
+  html:root:root[data-rinfox-ie8]:not([sizemode="maximized"]) #nav-bar {
+    padding-top: 5px !important;
+    padding-left: 0 !important;
+  }
+  #search-container { max-width: 306px !important; }
+  .browserContainer { padding: 0 !important; box-shadow: none !important; }
+}
+@media (-moz-platform: windows) {
+  html:root:root #toolbar-menubar[inactive="true"]:not([customizing="true"]) { border-bottom: 0 !important; }
+  html#main-window#main-window #PersonalToolbar { min-height: 29px !important; max-height: 29px !important; }
+  html:root:root { --tab-min-height: 24px !important; }
+}
+@media (-moz-platform: windows) {
+  html#main-window#main-window #PersonalToolbar,
+  html#main-window#main-window #toolbar-menubar[autohide="true"][inactive="true"] + #PersonalToolbar {
+    background-image: linear-gradient(to bottom, #F2F7FD 0, #F2F7FD 3px, #F1F6FD 3px, #F1F6FD 5px, #EFF5FD 5px, #EFF5FD 7px, #EDF4FC 7px, #EDF4FC 9px, #EBF3FC 9px, #EBF3FC 11px, #E9F2FC 11px, #E9F2FC 13px, #E3EEFB 13px) !important;
+  }
+  html#main-window#main-window #tabbrowser-tabs { height: 30px !important; }
+  html#main-window#main-window #TabsToolbar { box-shadow: inset 0 -1px 0 #F2F6FB, inset 0 -2px 0 #8B919F, inset 1px 0 0 #FFF, inset -1px 0 0 #FFF !important; }
+  html#main-window#main-window .tabbrowser-tab:is([visuallyselected], [selected]) { max-height: 27px !important; }
+  html#main-window#main-window .tabbrowser-tab:is([visuallyselected], [selected]) .tab-background {
+    max-height: 27px !important; min-height: 27px !important;
+    border-color: #A3A7AC !important;
+    box-shadow: inset 1px 0 0 #FEFEFE, inset -1px 0 0 #FEFEFE, inset 0 1px 0 #FEFEFE !important;
+    background-image: linear-gradient(to bottom, #C1DCFB, #F3F7FB) !important;
+  }
+}
+@media (-moz-platform: windows) {
+  /* Command bar: IE8 puts these 1px higher and 2px closer to the right edge. */
+  html#main-window#main-window #TabsToolbar { padding-inline-end: 5px !important; }
+  html#main-window#main-window #TabsToolbar :is(#home-button, #email-link-button, #print-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP) {
+    position: relative !important; top: -1px !important;
+  }
+  /* Status bar: IE8's bar is 23px tall with a #919191 top line and a white bottom highlight. */
+  html#main-window#main-window #addonbar {
+    border-top-color: #919191 !important;
+    background-color: #F1EDED !important;
+    height: 23px !important; min-height: 23px !important; max-height: 23px !important;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #fff !important;
+  }
+  html#main-window#main-window:not([inDOMFullscreen]) #browser { padding-bottom: 23px !important; }
+  html#main-window#main-window .zoom-button { padding-left: 7px !important; }
+  html#main-window#main-window .zoom-button::after { margin-left: 13px !important; }
+}
+@media (-moz-platform: windows) {
+  /* Status bar details taken from the IE8 shell: its own zoom magnifier, text one pixel higher, and the size grip two pixels further right and one lower. */
+  html#main-window#main-window .zoom-button { padding-bottom: 2px !important; }
+  html#main-window#main-window .zoom-button::before { background: url('images/zoom-ie8.png') no-repeat 2px 0 !important; position: relative !important; top: 1px !important; }
+  html#main-window#main-window .zoom-button::after { position: relative !important; top: 1px !important; }
+  html#main-window#main-window .corner-icon::before { margin-top: 6px !important; position: relative !important; left: 2px !important; }
+}
+@media (-moz-platform: windows) {
+  html#main-window#main-window .internet-options { box-sizing: border-box !important; height: 20px !important; }
+}
+@media (-moz-platform: windows) {
+  /* Tab borders and highlights use IE8's exact greys; the bottom flares sit one pixel lower. */
+  html#main-window#main-window .tab-background,
+  html#main-window#main-window #tabs-newtab-button,
+  html#main-window#main-window #new-tab-button,
+  html#main-window#main-window #alltabs-button { border-color: #A3A7AC !important; }
+  html#main-window#main-window .tab-background:not([selected]),
+  html#main-window#main-window #tabs-newtab-button,
+  html#main-window#main-window #new-tab-button,
+  html#main-window#main-window #alltabs-button { box-shadow: inset 1px 0 0 #FEFEFE, inset -1px 0 0 #FEFEFE, inset 0 1px 0 #FEFEFE !important; }
+  html#main-window#main-window .tabbrowser-tab:is([visuallyselected], [selected]) .tab-background::before,
+  html#main-window#main-window .tabbrowser-tab:is([visuallyselected], [selected]) .tab-background::after { bottom: -1px !important; }
+}
+
+/* The address bar's dropdown chevron lights up only when the pointer is over the chevron itself (the strip to the right of the text field), as in IE8. */
+@media (-moz-platform: windows) {
+  html#main-window#main-window .urlbar-input-box:hover:has(#urlbar-input:hover)::after { opacity: 0 !important; }
+}
+
+/* Search box dropdown: popup and bottom section measured against IE8 (popup 302px outside, 1px #B4B4B4 border; bottom section 30px: 1px #D6D6D6 line, light gradient, "Find..." box 42x20 five pixels from the right edge, divider 6px left of it). */
+:root #PopupSearchAutoComplete {
+width: 310px !important;
+min-width: 310px !important;
+max-width: 310px !important;
+margin-left: -3px !important;
+--panel-border-color: #B4B4B4 !important;
+}
+:root #PopupSearchAutoComplete::part(content) { padding-bottom: 0 !important; }
+:root #PopupSearchAutoComplete .search-one-offs {
+box-sizing: border-box !important;
+height: 30px !important;
+margin: 0 !important;
+padding: 0 !important;
+border-top: 1px solid #D6D6D6 !important;
+background: linear-gradient(#E8E8E8 0 1px, #EBEBEB 1px 2px, #EEEEEE 2px 3px, #F1F1F1 3px 4px, #F5F5F5 4px 5px, #F8F8F8 5px 6px, #FCFCFC 6px) !important;
+}
+:root #PopupSearchAutoComplete .search-panel-one-offs-container { margin: 0 !important; padding: 0 !important; border: 0 !important; height: 29px !important; align-items: flex-start !important; background: none !important; }
+:root #PopupSearchAutoComplete .search-panel-one-offs { padding: 0 !important; margin: 0 !important; background: none !important; }
+:root #PopupSearchAutoComplete .search-panel-one-offs > .searchbar-engine-one-off-item { height: 22px !important; min-height: 22px !important; margin-top: 4px !important; margin-bottom: 0 !important; align-self: flex-start !important; }
+:root #PopupSearchAutoComplete .search-setting-button.searchbar-engine-one-off-item {
+width: 42px !important; min-width: 42px !important; max-width: 42px !important;
+margin: 5px 5px 0 12px !important;
+align-self: flex-start !important;
+}
+:root #PopupSearchAutoComplete::part(content) { border-color: #B4B4B4 !important; }
+:root #PopupSearchAutoComplete .searchbar-separator { display: none !important; }
+/* Search box dropdown engine icons: 22x22 boxes, first one 4px from the left edge, 5px apart, 5px below the separator line (as IE8). */
+:root #PopupSearchAutoComplete .search-panel-one-offs > .searchbar-engine-one-off-item { width: 22px !important; min-width: 22px !important; max-width: 22px !important; margin: 4px 0 0 5px !important; padding: 0 !important; }
+:root #PopupSearchAutoComplete .search-panel-one-offs > .searchbar-engine-one-off-item:first-child { margin-left: 4px !important; }
+
+/* Cortana: TipTab button looks like an unselected tab button normally, and like the selected tab only while Tip Tab is showing (as in IE8 Quick Tabs); see JS\tiptabHidden.uc.js */
+#TabsToolbar #tiptab_william_wong-BAP {
+  height: 24px !important;
+  margin-top: 1px !important;
+  margin-bottom: 1px !important;
+}
+:root[tiptab-active] #TabsToolbar #tiptab_william_wong-BAP {
+  height: 26px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  background-image: linear-gradient(to bottom, #FCFDFD 0%, #E8F5FC 25%, #CFE7FA 25%, #B9D1FA 100%) !important;
+}
+
+/* Cortana: IE8 tab list dropdown (JS\IE8TabList.uc.js): current tab in bold; chevron centred in its button */
+#ie8tabs-popup { min-width: 194px !important; }
+#ie8tabs-popup > menuitem[data-default] { font-weight: bold !important; }
+#alltabs-button .toolbarbutton-badge-stack { margin-inline: auto !important; transform: translateX(-1px) !important; }
+
+/* ===== IE8 command bar: label modes, large icons, stop/refresh position (Cortana) =====
+   "Show Only Icons" narrows Page/Safety/Tools; "Show All Text Labels" adds labels to Home, Feeds, Read Mail and Print as well;
+   "Use Large Icons" enlarges the command bar icons; the stop/refresh move is done in JS\BeautyFox_commandBar.uc.js. */
+
+/* Show Only Icons */
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="icons"] :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton) {
+  width: 36px !important; min-width: 36px !important; max-width: 36px !important;
+  padding-inline: 4px 0 !important; justify-content: flex-start !important;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="icons"] :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton) > .toolbarbutton-text {
+  display: none !important;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="icons"] :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton) > .toolbarbutton-icon {
+  display: flex !important;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="icons"] :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton):not([disabled="true"])::before {
+  width: 100% !important; background-size: 100% 24px !important;
+}
+
+/* Show All Text Labels: Home, Feeds, Read Mail and Print get a text label; hover frames stretch over icon + text + arrow.
+   (The label text is drawn with ::before because some of these buttons have no label text of their own.) */
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button) {
+  width: auto !important; min-width: 0 !important; max-width: none !important;
+  padding-inline: 6px 2px !important; justify-content: flex-start !important;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button) > .toolbarbutton-text {
+  display: flex !important; align-items: center !important; margin-inline: 4px 0 !important; padding: 0 !important;
+  color: #000 !important; font-family: "Segoe UI", Tahoma, sans-serif !important; font-size: 0 !important;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button) > .toolbarbutton-text::before {
+  font-size: 9pt; white-space: nowrap;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #home-button > .toolbarbutton-text::before { content: 'Home'; }
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP > .toolbarbutton-text::before { content: 'Feeds'; }
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #email-link-button > .toolbarbutton-text::before { content: 'Read Mail'; }
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #print-button > .toolbarbutton-text::before { content: 'Print'; }
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton):not([disabled="true"])::before {
+  left: 0 !important; top: 1px !important; width: 100% !important; height: 24px !important; background-size: 100% 24px !important;
+}
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #home-button:not([disabled="true"])::before,
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP:not([disabled="true"])::before { background: url("images/cmdframe-home.png") 0 0 / 100% 24px no-repeat !important; }
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #print-button:not([disabled="true"])::before { background: url("images/cmdframe-print.png") 0 0 / 100% 24px no-repeat !important; }
+html#main-window#main-window:root[data-rinfox-ie8] :is(#commandBar, #TabsToolbar > .toolbar-items)[commandbaritem="text"] #email-link-button:not([disabled="true"])::before { background: url("images/cmdframe-mail.png") 0 0 / 100% 24px no-repeat !important; }
+
+/* Use Large Icons */
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) {
+  max-height: 30px !important; min-height: 28px !important; height: 28px !important;
+}
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) .toolbarbutton-icon {
+  width: 24px !important; height: 24px !important; min-width: 24px !important; min-height: 24px !important;
+}
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #print-button) { width: 55px !important; }
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar #email-link-button { width: 32px !important; }
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar #cBHelpMenuButton { width: 41px !important; }
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #print-button, #email-link-button, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton):not([disabled="true"])::before {
+  top: 0 !important; height: 28px !important; background-size: 100% 28px !important;
+}
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar :is(#commandBar, .toolbar-items)[commandbaritem="icons"] :is(#cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton) { width: 44px !important; min-width: 44px !important; max-width: 44px !important; }
+html#main-window#main-window[commandbarlarge]:root[data-rinfox-ie8] #TabsToolbar :is(#commandBar, .toolbar-items)[commandbaritem="text"] :is(#home-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #email-link-button, #print-button) { width: auto !important; }
+
+/* Show Stop and Refresh Buttons before Address Bar: IE8 draws them as two glass toolbar buttons after the history arrow and puts a Go arrow
+   button at the right end of the address bar. All pictures were cut from the IE8 shell (alpha recovered against white and black backdrops). */
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button {
+  display: flex !important; flex-direction: row !important; align-items: flex-start !important;
+  width: 62px !important; min-width: 62px !important; height: 26px !important; margin: 0 0 0 -4px !important; padding: 0 !important; gap: 0 !important;
+}
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button::before,
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button::after { content: none !important; display: none !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button) {
+  width: 26px !important; min-width: 26px !important; height: 26px !important; margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-image: none !important; appearance: none !important; background: none !important; box-shadow: none !important;
+  position: relative !important; isolation: isolate !important; justify-content: center !important;
+}
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #reload-button { margin-left: 2px !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #stop-button { margin-left: 3px !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button) > .toolbarbutton-icon { visibility: hidden !important; }
+/* resting picture (::after) and hover / pressed picture (::before); the resting one is switched off once the hover picture has faded in */
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button)::after,
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button)::before {
+  content: '' !important; display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; width: 26px !important; height: 26px !important;
+  background-repeat: no-repeat !important; background-position: 0 0 !important; background-size: 26px 26px !important; pointer-events: none !important;
+  border: 0 !important; transform: none !important; margin: 0 !important; box-shadow: none !important; outline: 0 !important;
+}
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button)::after { z-index: 0 !important; opacity: 1 !important; transition: opacity 0s linear 0s !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button)::before { z-index: 1 !important; opacity: 0 !important; transition: opacity 0.252s steps(4, end) 0.035s !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #reload-button::after { background-image: url('images/ie8-bm-refresh-rest.png') !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #reload-button::before { background-image: url('images/ie8-bm-refresh-hover.png') !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #stop-button::after { background-image: url('images/ie8-bm-stop-rest.png') !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #stop-button::before { background-image: url('images/ie8-bm-stop-hover.png') !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button):hover::before { opacity: 1 !important; transition: opacity 0.252s steps(4, jump-start) 0.077s !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button):hover::after { opacity: 0 !important; transition: opacity 0s linear 0.329s !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #reload-button:active::before { background-image: url('images/ie8-bm-refresh-down.png') !important; opacity: 1 !important; transition: none !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > #stop-button:active::before { background-image: url('images/ie8-bm-stop-down.png') !important; opacity: 1 !important; transition: none !important; }
+html#main-window#main-window[ie8-stopbefore] #stop-reload-button > :is(#stop-button, #reload-button):active::after { opacity: 0 !important; transition: none !important; }
+
+/* the address bar picture ends at the field and its own right edge; the Go button takes the slot the Refresh / Stop buttons had */
+html#main-window#main-window[ie8-stopbefore] #urlbar-background,
+html#main-window#main-window[ie8-stopbefore] #urlbar[breakout][breakout-extend] > #urlbar-background { width: calc(100% - 5px) !important; }
+html#main-window#main-window[ie8-stopbefore] #urlbar-container { position: relative !important; }
+html#main-window#main-window[ie8-stopbefore] #urlbar-container::after {
+  content: '' !important; position: absolute !important; right: 0 !important; top: 0 !important; width: 3px !important; height: 26px !important;
+  background: url('images/urlbar-spritesheet-right.png') 0 0 no-repeat !important; pointer-events: none !important; z-index: 2 !important;
+}
+html#main-window#main-window[ie8-stopbefore] #urlbar-container:hover::after { background-position-y: -26px !important; }
+html#main-window#main-window[ie8-stopbefore] #urlbar-go-button {
+  display: flex !important; visibility: visible !important; order: 1000 !important; position: relative !important; top: 1px !important; isolation: isolate !important;
+  width: 25px !important; min-width: 25px !important; max-width: 25px !important; height: 22px !important; margin: 0 2px 0 0 !important; padding: 0 !important;
+  box-sizing: border-box !important; list-style-image: none !important; appearance: none !important; box-shadow: none !important; fill: transparent !important;
+  border-left: 1px solid transparent !important; border-image: url('images/ie8-bm-div-rest.png') 0 0 0 1 / 0 0 0 1px stretch !important;
+  background: url('images/ie8-bm-go-icon.png') 0 0 no-repeat !important;
+}
+html#main-window#main-window[ie8-stopbefore] #urlbar-go-button > * { display: none !important; }
+html#main-window#main-window[ie8-stopbefore] #urlbar-container:hover #urlbar-go-button { border-image-source: url('images/ie8-bm-div-hover.png') !important; }
+/* <image> elements cannot have pseudo-elements, so the Go hover / pressed picture is drawn by the address bar's own ::after */
+html#main-window#main-window[ie8-stopbefore] #urlbar .urlbar-input-container::after {
+  content: '' !important; display: block !important; position: absolute !important; right: 2px !important; top: 1px !important; width: 25px !important; height: 22px !important;
+  z-index: 3 !important; pointer-events: none !important; background: url('images/ie8-bm-go-hover.png') 0 0 no-repeat !important;
+  opacity: 0 !important; transition: opacity 0.252s steps(4, end) 0.035s !important;
+}
+html#main-window#main-window[ie8-stopbefore] #urlbar .urlbar-input-container:has(#urlbar-go-button:hover)::after { opacity: 1 !important; transition: opacity 0.252s steps(4, jump-start) 0.077s !important; }
+html#main-window#main-window[ie8-stopbefore] #urlbar .urlbar-input-container:has(#urlbar-go-button:active)::after { background-image: url('images/ie8-bm-go-down.png') !important; opacity: 1 !important; transition: none !important; }
+
+/* ===== IE8 address bar: chevron, Refresh and Stop drawn from IE8's own pictures (Cortana) =====
+   Hover and pressed pictures were cut from the IE8 shell at 960x1040; they include the icon, so the icon is covered while they show.
+   IE8 fades each frame in 4 steps (in: ~77ms delay, 252ms; out: ~35ms delay, 252ms). */
+
+/* Refresh and Stop (inside the address bar) */
+html#main-window#main-window #stop-reload-button > :is(#stop-button, #reload-button) {
+  appearance: none !important; box-shadow: none !important;
+  background: none no-repeat !important; background-position: 0 0 !important;
+  position: relative !important; isolation: isolate !important;
+  border-left: 1px solid transparent !important; border-image: url('images/ie8-ab-div-rest.png') 0 0 0 1 / 0 0 0 1px stretch !important;
+}
+html#main-window#main-window #stop-reload-button:hover > :is(#stop-button, #reload-button),
+html#main-window#main-window #urlbar-container:hover ~ #stop-reload-button > :is(#stop-button, #reload-button) { border-image-source: url('images/ie8-ab-div-hover.png') !important; }
+html#main-window#main-window #stop-reload-button > :is(#stop-button, #reload-button)::before {
+  content: '' !important; position: absolute !important; left: -1px !important; top: 0 !important; width: 25px !important; height: 22px !important;
+  z-index: 1 !important; pointer-events: none !important; background-repeat: no-repeat !important; background-position: 0 0 !important;
+  opacity: 0 !important; transition: opacity 0.252s steps(4, end) 0.035s !important;
+}
+html#main-window#main-window #stop-reload-button > #reload-button::before { background-image: url('images/ie8-ab-reload-hover.png') !important; }
+html#main-window#main-window #stop-reload-button > #stop-button::before { background-image: url('images/ie8-ab-stop-hover.png') !important; }
+html#main-window#main-window #stop-reload-button > :is(#stop-button, #reload-button):hover::before {
+  opacity: 1 !important; transition: opacity 0.252s steps(4, jump-start) 0.077s !important;
+}
+html#main-window#main-window #stop-reload-button > #reload-button:active::before { background-image: url('images/ie8-ab-reload-down.png') !important; opacity: 1 !important; transition: none !important; }
+html#main-window#main-window #stop-reload-button > #stop-button:active::before { background-image: url('images/ie8-ab-stop-down.png') !important; opacity: 1 !important; transition: none !important; }
+
+/* rest state: IE8's own Refresh / Stop icons (cut from the IE8 shell, alpha recovered) and its pure black dropdown arrow */
+html#main-window#main-window #stop-reload-button > #reload-button { background-image: url('images/ie8-ab-reload-icon.png') !important; }
+html#main-window#main-window #stop-reload-button > #stop-button { background-image: url('images/ie8-ab-stop-icon.png') !important; }
+html#main-window#main-window #stop-reload-button > :is(#stop-button, #reload-button) > .toolbarbutton-icon { visibility: hidden !important; }
+
+/* the right edge of the address bar uses its hover picture whenever the address bar is hovered, not only the Refresh/Stop area */
+html#main-window#main-window #urlbar-container:hover + #stop-reload-button::after { background-position-y: -26px !important; }
+
+/* ===== IE8 address bar: the lock button and the Extended Validation (green) bar (Cortana) =====
+   JS\urlbar-extendedvalidation.uc.js puts ie8-ev on #urlbar, #urlbar-container and #identity-box for sites with an EV certificate. */
+
+/* In IE8 the lock button has no divider at its left; the divider before Refresh belongs to the Refresh button. */
+html#main-window#main-window #identity-box[pageproxystate] > .identity-box-button,
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button {
+  border-left: 0 !important;
+}
+
+/* green bar */
+html#main-window#main-window #urlbar[ie8-ev] > #urlbar-background { background-image: url('images/urlbar-spritesheet-middle-ev.png') !important; }
+html#main-window#main-window #urlbar[ie8-ev] > #urlbar-background::before { background-image: url('images/urlbar-spritesheet-left-ev.png') !important; }
+html#main-window#main-window #urlbar-container[ie8-ev] + #stop-reload-button::after { background-image: url('images/urlbar-spritesheet-right-ev.png') !important; }
+html#main-window#main-window #urlbar-container[ie8-ev] + #stop-reload-button::before { background-image: url('images/urlbar-spritesheet-buttons-ev.png') !important; }
+html#main-window#main-window #urlbar-container[ie8-ev]:hover + #stop-reload-button::after,
+html#main-window#main-window #urlbar-container[ie8-ev]:hover + #stop-reload-button::before { background-position-y: -26px !important; }
+
+/* owner / issuer text beside the lock */
+#custom-text-label-ev { display: none; }
+html#main-window#main-window #identity-box[ie8-ev] > #identity-icon-box {
+  max-width: 100% !important; width: auto !important; padding-inline: 6px 0 !important;
+}
+html#main-window#main-window #identity-box[ie8-ev] #custom-text-label-ev {
+  display: block !important; font-weight: normal !important; color: black !important;
+  padding-inline-start: 3px !important; padding-inline-end: 1px !important; margin-inline-start: 1px !important;
+}
+html#main-window#main-window #identity-box[ie8-ev] :is(#custom-text-label, #custom-text-label-2, #custom-text-label-3, #custom-text-label-4, #custom-text-label-5) { display: none !important; }
+
+/* red bars (cert error, unsafe site): the buttons share the bar's colour, as in IE8 */
+html#main-window#main-window :is(#urlbar-container.insecure-urlbar, #urlbar-container.insecure-urlbar-2, #urlbar-container.insecure-urlbar-3, #urlbar-container.insecure-urlbar-4, #urlbar-container.insecure-urlbar-5) + #stop-reload-button::before {
+  background-image: url('images/urlbar-spritesheet-buttons-red.png') !important;
+}
+html#main-window#main-window :is(#urlbar-container.insecure-urlbar, #urlbar-container.insecure-urlbar-2, #urlbar-container.insecure-urlbar-3, #urlbar-container.insecure-urlbar-4, #urlbar-container.insecure-urlbar-5):hover + #stop-reload-button::before {
+  background-position-y: -26px !important;
+}
+/* while the address is being edited IE8 draws the whole bar white */
+html#main-window#main-window :is(#urlbar-container.breakout-active[ie8-ev], #urlbar-container.breakout-active.insecure-urlbar, #urlbar-container.breakout-active.insecure-urlbar-2, #urlbar-container.breakout-active.insecure-urlbar-3, #urlbar-container.breakout-active.insecure-urlbar-4, #urlbar-container.breakout-active.insecure-urlbar-5) + #stop-reload-button::before {
+  background-position-y: -52px !important;
+}
+html#main-window#main-window #urlbar-container.breakout-active[ie8-ev] + #stop-reload-button::before { background-image: url('images/urlbar-spritesheet-buttons-ev.png') !important; }
+html#main-window#main-window :is(#urlbar-container.breakout-active.insecure-urlbar, #urlbar-container.breakout-active.insecure-urlbar-2, #urlbar-container.breakout-active.insecure-urlbar-3, #urlbar-container.breakout-active.insecure-urlbar-4, #urlbar-container.breakout-active.insecure-urlbar-5) + #stop-reload-button::before { background-image: url('images/urlbar-spritesheet-buttons-red.png') !important; }
+
+/* IE8 shows only "Certificate Error" / "Unsafe Website": Firefox's own "Not Secure" text stays hidden whenever the theme's label is used */
+html#main-window#main-window #identity-box:is(.certErrorPage, .unknownIdentity, .mixedDisplayContent, .notSecure, .certUserOverridden) #identity-icon-label { display: none !important; }
+
+/* IE8 dims the coloured bar (4th row of the sprites) while the pointer is on the lock button or on Refresh / Stop, or the lock's report is open */
+html#main-window#main-window #urlbar-container[ie8-ev]:has(#identity-icon-box:is(:hover, [open="true"])) #urlbar-background,
+html#main-window#main-window #urlbar-container[ie8-ev]:has(#identity-icon-box:is(:hover, [open="true"])) #urlbar-background::before,
+html#main-window#main-window #urlbar-container[ie8-ev]:has(+ #stop-reload-button:hover) #urlbar-background,
+html#main-window#main-window #urlbar-container[ie8-ev]:has(+ #stop-reload-button:hover) #urlbar-background::before,
+html#main-window#main-window #urlbar-container[ie8-ev]:has(#identity-icon-box:is(:hover, [open="true"])) + #stop-reload-button::before,
+html#main-window#main-window #urlbar-container[ie8-ev]:has(#identity-icon-box:is(:hover, [open="true"])) + #stop-reload-button::after,
+html#main-window#main-window #urlbar-container[ie8-ev]:hover + #stop-reload-button:hover::before,
+html#main-window#main-window #urlbar-container[ie8-ev]:hover + #stop-reload-button:hover::after,
+html#main-window#main-window #urlbar-container[ie8-ev] + #stop-reload-button:hover::before,
+html#main-window#main-window #urlbar-container[ie8-ev] + #stop-reload-button:hover::after {
+  background-position-y: -78px !important;
+}
+

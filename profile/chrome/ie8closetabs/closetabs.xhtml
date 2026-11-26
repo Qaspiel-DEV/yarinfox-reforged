@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<window id="ie8-closetabs"
+        title="Internet Explorer"
+        windowtype="ie8:closetabs"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8closetabs/closetabs.css" />
+  </linkset>
+
+  <!-- Layout and icon taken from IE8's own dialog (ieframe.dll.mui dialog 30976, icon 31065): 212 x 79 dialog units = 318 x 128 px -->
+  <html:div id="app">
+    <html:img id="icon" src="chrome://userchrome/content/ie8closetabs/tabs.png" alt="" />
+    <html:div id="text">Do you want to close all tabs or the<html:br />current tab?</html:div>
+    <html:button id="all" class="def">Close all <html:u>t</html:u>abs</html:button>
+    <html:button id="current">Close <html:u>c</html:u>urrent tab</html:button>
+    <html:div id="sep"></html:div>
+    <html:input id="always" type="checkbox" />
+    <html:label id="alwaystext" for="always"><html:u>A</html:u>lways close all tabs</html:label>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8closetabs/closetabs.js" />
+</window>

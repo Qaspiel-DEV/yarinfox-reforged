@@ -1,0 +1,154 @@
+// ==UserScript==
+// @name			IE8 native tooltips
+// @description 	Shows tooltips in Windows' own tooltip control (tooltips_class32, the one IE8 uses: rounded, with a drop shadow) instead of Firefox's tooltip popup.
+// @author			Cortana
+// @include			main
+// ==/UserScript==
+
+(function () {
+	if (location != "chrome://browser/content/browser.xhtml") return;
+	if (window.__ie8NativeTips) return;
+
+	let ctypes, user32, hTip = null, ownerHwnd = null;
+	let CreateWindowExW, DestroyWindow, SendMessageW, SetWindowPos;
+	let TOOLINFO;
+	const WM_USER = 0x400;
+	const TTM_TRACKACTIVATE = WM_USER + 17, TTM_TRACKPOSITION = WM_USER + 18, TTM_SETMAXTIPWIDTH = WM_USER + 24,
+		TTM_ADDTOOLW = WM_USER + 50, TTM_NEWTOOLRECTW = WM_USER + 52, TTM_UPDATETIPTEXTW = WM_USER + 57, TTM_DELTOOLW = WM_USER + 51;
+	const TTF_ABSOLUTE = 0x80, TTF_TRACK = 0x20;
+	const TOOL_ID = 1;
+	let textBuf = null;
+
+	function init() {
+		try {
+			({ ctypes } = ChromeUtils.importESModule("resource://gre/modules/ctypes.sys.mjs"));
+			user32 = ctypes.open("user32.dll");
+			const comctl = ctypes.open("comctl32.dll");
+			try { comctl.declare("InitCommonControls", ctypes.winapi_abi, ctypes.void_t)(); } catch (e) {}
+			CreateWindowExW = user32.declare("CreateWindowExW", ctypes.winapi_abi, ctypes.voidptr_t,
+				ctypes.uint32_t, ctypes.char16_t.ptr, ctypes.char16_t.ptr, ctypes.uint32_t,
+				ctypes.int32_t, ctypes.int32_t, ctypes.int32_t, ctypes.int32_t,
+				ctypes.voidptr_t, ctypes.voidptr_t, ctypes.voidptr_t, ctypes.voidptr_t);
+			DestroyWindow = user32.declare("DestroyWindow", ctypes.winapi_abi, ctypes.int32_t, ctypes.voidptr_t);
+			SendMessageW = user32.declare("SendMessageW", ctypes.winapi_abi, ctypes.intptr_t,
+				ctypes.voidptr_t, ctypes.uint32_t, ctypes.uintptr_t, ctypes.voidptr_t);
+			SetWindowPos = user32.declare("SetWindowPos", ctypes.winapi_abi, ctypes.int32_t,
+				ctypes.voidptr_t, ctypes.voidptr_t, ctypes.int32_t, ctypes.int32_t, ctypes.int32_t, ctypes.int32_t, ctypes.uint32_t);
+			TOOLINFO = new ctypes.StructType("TOOLINFOW", [
+				{ cbSize: ctypes.uint32_t }, { uFlags: ctypes.uint32_t }, { hwnd: ctypes.voidptr_t }, { uId: ctypes.uintptr_t },
+				{ left: ctypes.int32_t }, { top: ctypes.int32_t }, { right: ctypes.int32_t }, { bottom: ctypes.int32_t },
+				{ hinst: ctypes.voidptr_t }, { lpszText: ctypes.char16_t.ptr }, { lParam: ctypes.intptr_t }, { lpReserved: ctypes.voidptr_t },
+			]);
+			const handle = window.docShell.treeOwner.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIBaseWindow).nativeHandle;
+			ownerHwnd = ctypes.voidptr_t(ctypes.UInt64("0x" + String(handle).replace(/^0x/i, "")));
+			// WS_POPUP | TTS_NOPREFIX | TTS_ALWAYSTIP, WS_EX_TOPMOST
+			hTip = CreateWindowExW(0x8, "tooltips_class32", null, ((0x80000000 | 0x02 | 0x01) >>> 0),
+				-0x80000000, -0x80000000, -0x80000000, -0x80000000, ownerHwnd, null, null, null);
+			if (!hTip || hTip.isNull()) throw new Error("tooltip window not created");
+			SendMessageW(hTip, TTM_SETMAXTIPWIDTH, 0, ctypes.cast(ctypes.intptr_t(600), ctypes.voidptr_t));
+			return true;
+		} catch (e) {
+			console.error("IE8 native tooltips: not available, Firefox tooltips stay", e); window.__ie8NativeTipsErr = String(e) + " @ " + (e && e.stack);
+			hTip = null;
+			return false;
+		}
+	}
+
+	function toolInfo(text) {
+		textBuf = ctypes.char16_t.array()(String(text) + "\0");
+		const ti = new TOOLINFO();
+		ti.cbSize = TOOLINFO.size;
+		ti.uFlags = TTF_TRACK | TTF_ABSOLUTE;
+		ti.hwnd = ownerHwnd;
+		ti.uId = TOOL_ID;
+		ti.lpszText = ctypes.cast(textBuf.address(), ctypes.char16_t.ptr);
+		return ti;
+	}
+
+	let shown = false, trigger = null, autoHide = null, haveTool = false;
+	function show(text, x, y) {
+		if (!hTip) return;
+		const dpr = window.devicePixelRatio || 1;
+		const ti = toolInfo(text);
+		if (!haveTool) { SendMessageW(hTip, TTM_ADDTOOLW, 0, ctypes.cast(ti.address(), ctypes.voidptr_t)); haveTool = true; }
+		else SendMessageW(hTip, TTM_UPDATETIPTEXTW, 0, ctypes.cast(ti.address(), ctypes.voidptr_t));
+		const px = Math.round(x * dpr), py = Math.round((y + 21) * dpr); // IE8 puts the tip 21px under the pointer, left edge at the pointer
+		SendMessageW(hTip, TTM_TRACKPOSITION, 0, ctypes.cast(ctypes.intptr_t(((py & 0xFFFF) << 16) | (px & 0xFFFF)), ctypes.voidptr_t));
+		SendMessageW(hTip, TTM_TRACKACTIVATE, 1, ctypes.cast(ti.address(), ctypes.voidptr_t));
+		shown = true;
+		clearTimeout(autoHide);
+		autoHide = setTimeout(hide, 5000); // as IE8: a tooltip goes away by itself after a few seconds
+	}
+	function hide() {
+		clearTimeout(autoHide);
+		if (!shown || !hTip) { shown = false; trigger = null; return; }
+		try {
+			const ti = toolInfo("");
+			SendMessageW(hTip, TTM_TRACKACTIVATE, 0, ctypes.cast(ti.address(), ctypes.voidptr_t));
+		} catch (e) {}
+		shown = false; trigger = null;
+	}
+
+	// ---- take over Firefox's tooltips -----------------------------------------------------------------------------------
+	let mx = 0, my = 0;
+	window.addEventListener("mousemove", e => {
+		mx = e.screenX; my = e.screenY;
+		if (shown && trigger && !(trigger.contains && trigger.contains(e.target)) && e.target !== trigger) hide();
+	}, true);
+	for (const t of ["mousedown", "keydown", "wheel", "blur", "dragstart"]) window.addEventListener(t, hide, true);
+	document.addEventListener("mouseleave", hide, true);
+
+	function tipText(tt) {
+		let s = tt.label || tt.getAttribute("label") || "";
+		if (s) return s;
+		// tooltips with their own contents (Back / Forward, tab tooltips): one line per label / description that has text
+		const lines = [];
+		for (const n of tt.querySelectorAll("label, description")) {
+			if (n.hidden || n.collapsed) continue;
+			const v = (n.value || n.textContent || "").trim();
+			if (v) lines.push(v);
+		}
+		if (lines.length) return lines.join("\n");
+		return (tt.textContent || "").trim();
+	}
+
+	function onShowing(e) {
+		// Firefox's default tooltip is an anonymous <tooltip>; the event is re-targeted to the window, so use originalTarget
+		const tt = e.originalTarget && e.originalTarget.localName === "tooltip" ? e.originalTarget : e.target;
+		if (!tt || tt.localName !== "tooltip") return;
+		if (!hTip) return;
+		const text = tipText(tt);
+		if (!text) return;
+		e.preventDefault(); // no Firefox tooltip
+		const node = tt.triggerNode || null;
+		if (shown && trigger === node) return;
+		trigger = node;
+		show(text, mx, my);
+	}
+	// some tooltips (the tab tooltip) are not announced by a popupshowing that can be cancelled: close them as soon as they open
+	function onShown(e) {
+		const tt = e.originalTarget;
+		if (!hTip || !tt || tt.localName !== "tooltip") return;
+		const text = tipText(tt);
+		if (!text) return;
+		const node = tt.triggerNode || null;
+		try { tt.hidePopup(); } catch (err) {}
+		if (shown && trigger === node) return;
+		trigger = node;
+		show(text, mx, my);
+	}
+	// bubbling phase: the tooltip's own handlers (the tab and page tooltips fill in their text on popupshowing) have run by then
+	function install() {
+		if (!init()) return;
+		window.__ie8NativeTips = true;
+		window.addEventListener("popupshowing", onShowing, false);
+		window.addEventListener("popupshown", onShown, false);
+	}
+	window.addEventListener("unload", () => {
+		window.removeEventListener("popupshowing", onShowing, false);
+		window.removeEventListener("popupshown", onShown, false);
+		hide();
+		try { if (hTip) DestroyWindow(hTip); } catch (e) {}
+	}, { once: true });
+	install();
+})();

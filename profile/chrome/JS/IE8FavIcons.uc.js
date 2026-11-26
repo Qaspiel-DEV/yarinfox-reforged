@@ -10,6 +10,7 @@
 	window.__ie8FavIcons = true;
 
 	const F = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/fav.sys.mjs");
+	const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
 	const WATCH = ["PlacesToolbar", "bookmarksMenuPopup", "BMB_bookmarksPopup"];
 
 	// ---- the dialogs replace Firefox's bookmark panel for "add this page" ----
@@ -76,7 +77,8 @@
 	function patchSidebar() {
 		try {
 			const doc = document.getElementById("sidebar")?.contentDocument;
-			if (!doc || !String(doc.location.href).endsWith("bookmarksSidebar.xhtml")) return;
+			if (!doc || !/(bookmarks|history)Sidebar\.xhtml$/.test(String(doc.location.href))) return;
+			const isHistory = String(doc.location.href).endsWith("historySidebar.xhtml");
 			const win = doc.defaultView;
 			const proto = win.PlacesTreeView && win.PlacesTreeView.prototype;
 			if (!proto) return;
@@ -86,9 +88,19 @@
 				proto.getImageSrc = function (row, col) {
 					const src = orig.call(this, row, col);
 					try {
-						const g = this._getNodeForRow(row).bookmarkGuid;
+						const node = this._getNodeForRow(row);
+						const g = node.bookmarkGuid;
 						const icon = g && F.iconFor(g);
 						if (icon) return icon;
+						// History: the site's icon from late 2009 / early 2010 (looked up in the background the first time)
+						if (node.uri && /^https?:/.test(node.uri)) {
+							const era = Era.iconFor(node.uri);
+							if (era) return era;
+							if (era === undefined) {
+								const tree = this;
+								Era.lookup(node.uri).then(() => { try { tree._tree?.invalidate(); } catch (e) {} }).catch(() => {});
+							}
+						}
 					} catch (e) { /* default icon */ }
 					return src;
 				};
@@ -111,6 +123,7 @@
 
 	async function init() {
 		await F.ready();
+		await Era.ready();
 		F.installHooks();
 		hookCommand();
 		watch();
