@@ -4008,3 +4008,10 @@ html#main-window#main-window #urlbar-container[ie8-ev] + #stop-reload-button:hov
   background-position-y: -78px !important;
 }
 
+
+/* The bar's own background already runs under Refresh and Stop; a second coloured layer there made them nearly opaque (outline and shadow included). */
+html#main-window#main-window #urlbar-container:is([ie8-ev], [class*="insecure-urlbar"]) + #stop-reload-button::before,
+html#main-window#main-window #urlbar-container.breakout-active:is([ie8-ev], [class*="insecure-urlbar"]) + #stop-reload-button::before,
+html#main-window#main-window #urlbar-container:is([ie8-ev], [class*="insecure-urlbar"]):hover + #stop-reload-button::before {
+  background-image: none !important;
+}
