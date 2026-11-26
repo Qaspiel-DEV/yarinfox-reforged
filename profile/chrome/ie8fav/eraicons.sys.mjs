@@ -75,6 +75,7 @@ export function hostOf(url) {
 function fixedFor(host) {
   if (/^(www\.)?google\.[a-z.]+$/.test(host)) return GOOGLE;
   if (/^(www\.)?bing\.com$/.test(host)) return BING;
+  if (/^(www\.|html\.|lite\.)?duckduckgo\.com$/.test(host)) return fileURL("duckduckgo.com");   // bundled: its 2009/2010 favicon from the Internet Archive
   return null;
 }
 
