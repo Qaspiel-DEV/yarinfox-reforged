@@ -6,7 +6,7 @@
 // ==/UserScript==
 
 (function () {
-	const FLAG = "yarinfox.layoutGuardDone";
+	const FLAG = "yarinfox.layoutGuardDone2";
 	if (window.__ie8LayoutGuard) return;
 	window.__ie8LayoutGuard = true;
 	if (Services.prefs.getBoolPref(FLAG, false)) return;
@@ -30,6 +30,13 @@
 		try {
 			// history dropdown right after the Back/Forward buttons
 			place("nav-bar", ["back-button", "forward-button", "history-panelmenu"]);
+			// search box before the extensions button, if it is registered but not placed
+			try {
+				if (CustomizableUI.getWidget("search-container") && !CustomizableUI.getPlacementOfWidget("search-container")) {
+					const ids = CustomizableUI.getWidgetIdsInArea("nav-bar"), u = ids.indexOf("unified-extensions-button");
+					CustomizableUI.addWidgetToArea("search-container", "nav-bar", u >= 0 ? u : ids.length);
+				}
+			} catch (e) { }
 			// Favorites bar: Favorites button, divider, Add to Favorites Bar, Suggested Sites, then the favorites
 			const bar = "PersonalToolbar";
 			try { if (CustomizableUI.getPlacementOfWidget("import-button")?.area === bar) CustomizableUI.removeWidgetFromArea("import-button"); } catch (e) { }

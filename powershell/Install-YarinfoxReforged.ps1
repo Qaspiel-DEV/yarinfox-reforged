@@ -44,7 +44,7 @@ Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.4/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
+$ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.5/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
 $ExpectedVersion = '140.17.0'
 $LoaderMarker = 'fx-autoconfig loader'
 
@@ -294,6 +294,11 @@ $esc = ($map | ConvertTo-Json -Compress).Replace([string]$bs, [string]$bs + $bs)
 $prefsText = $prefsText.TrimEnd() + "`r`n" + 'user_pref(' + $q + 'extensions.webextensions.uuids' + $q + ', ' + $q + $esc + $q + ');' + "`r`n"
 [IO.File]::WriteAllText($prefsPath, $prefsText.TrimStart(), (New-Object Text.UTF8Encoding $false))
 Note 'prefs.js updated'
+# user.js is read on every start: keeps the search box in the command row even where prefs.js settings get reset
+$uj = Join-Path $ProfileDir 'user.js'
+$ujLine = 'user_pref("browser.search.widget.inNavBar", true);'
+$ujText = if (Test-Path $uj) { Get-Content -LiteralPath $uj -Raw } else { '' }
+if ($ujText -notmatch 'browser\.search\.widget\.inNavBar') { [IO.File]::WriteAllText($uj, $ujText + $ujLine + "`r`n", (New-Object Text.UTF8Encoding $false)); Note 'user.js: search box enabled' }
 # make Nocturne rebuild its startup cache on the next start (same as about:support > Clear startup cache)
 [IO.File]::WriteAllText((Join-Path $ProfileDir '.purgecaches'), '')
 Note 'startup cache will be rebuilt on the next start'
