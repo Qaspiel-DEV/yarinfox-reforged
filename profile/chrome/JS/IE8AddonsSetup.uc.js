@@ -47,7 +47,22 @@
 		await wait(2500);
 	}
 
+
+	// Suggested Sites ships inside the installer (resources\suggestedSites@bruni.com.xpi): install it from disk, no network needed.
+	async function installBundled() {
+		try {
+			if (!Services.prefs.getBoolPref("RinFox.parameter.isFirstRunFinished", false)) return;
+			if (await AddonManager.getAddonByID("suggestedSites@bruni.com")) return;
+			const f = Services.dirsvc.get("UChrm", Ci.nsIFile);
+			f.append("resources"); f.append("suggestedSites@bruni.com.xpi");
+			if (!f.exists()) return;
+			const inst = await AddonManager.getInstallForFile(f, "application/x-xpinstall", { source: "file-url" });
+			await inst.install();
+		} catch (e) { console.error("IE8 bundled add-on", e); }
+	}
+
 	async function run() {
+		installBundled();
 		if (!wizardWasDone || Services.prefs.getBoolPref(DONE, false)) return;
 		for (let attempt = 0; attempt < 12; attempt++) {
 			if (window.closed) return;
