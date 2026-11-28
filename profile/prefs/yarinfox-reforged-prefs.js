@@ -14,3 +14,4 @@ user_pref("browser.tabs.groups.enabled", false);
 user_pref("browser.tabs.groups.smart.enabled", false);
 user_pref("browser.tabs.groups.smart.userEnabled", false);
 user_pref("browser.startup.couldRestoreSession.count", -1);
+user_pref("security.pki.certificate_transparency.mode", 0);
