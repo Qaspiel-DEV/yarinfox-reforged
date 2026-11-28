@@ -9,8 +9,57 @@
 	if (window.__ie8TabDrag) return;
 	window.__ie8TabDrag = true;
 
-	// IE8 cursor resource 641 from ieframe.dll (hot spot 2,2)
-	const CURSOR = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABdElEQVR4nO2XvUoDQRDHZ4bthXSWVrGQCAqCdha+ULARtNRGtPE1BEsLCzs/CkWDhXkCu4CSQrzkRmZzeznv9Hbhdm8b/2TJZXaY+e3s7hwBAGCIKMq+OSoAM0eDIPMQC4KKP2JAUNnQNgT9ZmwTgv6aaAuC6ibbgCCbQ2gIcnEKCaHqJhGxwiLmoBXAalIsjXAVwGryXFfXtzx4GcJo9N4oYaezAL2VLuxsb+bJWFTaY20z9oPDM765e+Lx+JObSmJILImpF11IXFx+lntWlYfnV1jrdcGnHgdDOL+4zM9AufZotkNA1leXwbfMgpTrwUoDnXpV4ytV0FshQyqSZNvSRGkhsUSr7QNlTcCP8sRsB9BVkIcPZkg8AcxB2F6B/t4JHB/14f7NTxcyrXRjESD5cgBAyu7pVH+8SYOQ4xkQ5wn77cPmOCub47wfzEZj4c/YyvXqpFN/72MsXEeCyFKujltLYQDQ5rC7fxr1v+O/ILS+AYlc2Lyql1NRAAAAAElFTkSuQmCC";
+	// IE8's tab-drag cursor is the arrow of the current mouse scheme with a small tab beside it. The small tab is cut from IE8's own
+	// cursor (resource 641 of ieframe.dll); the arrow is read from the cursor file the user's scheme names, so it follows Windows.
+	const TAB_PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABJ0lEQVR4nGNgGAWjYBSMglEwCgYYMBKrcPf+4/8vXbnJ8O7dR4osFBLiZ9DTUWdwdbTEa/d/GACxa1sn/z924sL/L19+/KcUgMwAmQUyE18IQO1mYGBkZGQ4e/EGg5GeOgM1wblLNxnWrN/OwIRDnhFkMdQlDMb6GgzUBjAPsRCr4R+VLEb3MQsetaBQAEcFCINC5Dc0WigB/5AsBplGdAiAwB8G6gC4xf8JOwAcCiDGp///GX5TyQEIh/wnHAJFlb0M3W1FDCefk1Bo4LUUYo6ZJAPD719EOICRCaKJ4S8YUQ2AHcJEZBoAKf7znzohgGwmCBAOAXh5AMEUA0ZUs1mIzTr//iJcTQ03wLIjE8MAAxZiFVop0sYBjIQUlNT0USvkR8HgBABZqKq8x3vC5AAAAABJRU5ErkJggg==";
+	// fallback: IE8's own cursor as it is (classic arrow)
+	let CURSOR = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABdElEQVR4nO2XvUoDQRDHZ4bthXSWVrGQCAqCdha+ULARtNRGtPE1BEsLCzs/CkWDhXkCu4CSQrzkRmZzeznv9Hbhdm8b/2TJZXaY+e3s7hwBAGCIKMq+OSoAM0eDIPMQC4KKP2JAUNnQNgT9ZmwTgv6aaAuC6ibbgCCbQ2gIcnEKCaHqJhGxwiLmoBXAalIsjXAVwGryXFfXtzx4GcJo9N4oYaezAL2VLuxsb+bJWFTaY20z9oPDM765e+Lx+JObSmJILImpF11IXFx+lntWlYfnV1jrdcGnHgdDOL+4zM9AufZotkNA1leXwbfMgpTrwUoDnXpV4ytV0FshQyqSZNvSRGkhsUSr7QNlTcCP8sRsB9BVkIcPZkg8AcxB2F6B/t4JHB/14f7NTxcyrXRjESD5cgBAyu7pVH+8SYOQ4xkQ5wn77cPmOCub47wfzEZj4c/YyvXqpFN/72MsXEeCyFKujltLYQDQ5rC7fxr1v+O/ILS+AYlc2Lyql1NRAAAAAElFTkSuQmCC";
+	let HOT = "2 2";
+
+	async function buildCursor() {
+		try {
+			const key = Cc["@mozilla.org/windows-registry-key;1"].createInstance(Ci.nsIWindowsRegKey);
+			key.open(key.ROOT_KEY_CURRENT_USER, "Control Panel\\Cursors", key.ACCESS_READ);
+			let path = key.readStringValue("Arrow");
+			key.close();
+			path = path.replace(/%([^%]+)%/g, (m, v) => Services.env.get(v) || m);
+			const bytes = await IOUtils.read(path);
+			const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+			const count = dv.getUint16(4, true);
+			let best = null;
+			for (let i = 0; i < count; i++) {
+				const o = 6 + i * 16;
+				const w = dv.getUint8(o) || 256;
+				const e = { w, hx: dv.getUint16(o + 4, true), hy: dv.getUint16(o + 6, true), size: dv.getUint32(o + 8, true), off: dv.getUint32(o + 12, true) };
+				if (!best || Math.abs(w - 32) < Math.abs(best.w - 32)) best = e;
+			}
+			if (!best || best.w > 48) return;
+			// the entry is a 32-bit BMP (BGRA, bottom-up, the AND mask after the pixels is not needed): decode it by hand
+			const o = best.off;
+			const bw = dv.getInt32(o + 4, true), bh = Math.abs(dv.getInt32(o + 8, true)) / 2, bpp = dv.getUint16(o + 14, true), hdr = dv.getUint32(o, true);
+			if (bpp !== 32 || bw !== best.w || bh !== best.w) return;
+			const img = new ImageData(bw, bh);
+			for (let y = 0; y < bh; y++) {
+				for (let x = 0; x < bw; x++) {
+					const src = o + hdr + ((bh - 1 - y) * bw + x) * 4, dst = (y * bw + x) * 4;
+					img.data[dst] = bytes[src + 2]; img.data[dst + 1] = bytes[src + 1]; img.data[dst + 2] = bytes[src]; img.data[dst + 3] = bytes[src + 3];
+				}
+			}
+			const load = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+			const tab = await load(TAB_PNG);
+			const c = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+			c.width = c.height = 32;
+			const g = c.getContext("2d");
+			g.drawImage(tab, 0, 0);
+			const a = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+			a.width = bw; a.height = bh;
+			a.getContext("2d").putImageData(img, 0, 0);
+			g.drawImage(a, 0, 0);
+			CURSOR = c.toDataURL("image/png");
+			HOT = Math.min(best.hx, 31) + " " + Math.min(best.hy, 31);
+		} catch (e) { console.error("IE8 tab drag cursor", e); }
+	}
+	const cursorReady = buildCursor();
 	const THRESHOLD = 5;      // px of movement before a press turns into a drag
 	const TEAR_OFF = 40;      // px beyond the tab strip (up or down) that makes the drop open a new window
 
@@ -25,7 +74,7 @@
 
 	function setSheet(on) {
 		const wu = window.windowUtils;
-		const uri = "data:text/css," + encodeURIComponent("*, *::before, *::after { cursor: url(" + CURSOR + ") 2 2, default !important; }");
+		const uri = "data:text/css," + encodeURIComponent("*, *::before, *::after { cursor: url(" + CURSOR + ") " + HOT + ", default !important; }");
 		try {
 			if (on) wu.loadSheetUsingURIString(uri, wu.USER_SHEET);
 			else wu.removeSheetUsingURIString(uri, wu.USER_SHEET);
