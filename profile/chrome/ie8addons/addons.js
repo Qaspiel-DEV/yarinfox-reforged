@@ -19,8 +19,8 @@ const ACCEL = [
 ];
 const CATEGORIES = ["Blog", "Define", "Email", "Map", "Search", "Share", "Translate"];
 
-// Part of the theme itself, so not listed (and not removable) here: Tip Tab, Feedbro, Suggested Sites
-const THEME_ADDONS = new Set(["tiptab@william.wong", "{a9c2ad37-e940-4892-8dce-cd73c6cbbc0c}", "suggestedSites@bruni.com"]);
+// Part of the theme itself, so not listed (and not removable) here: Tip Tab, Suggested Sites. Feedbro stays an ordinary add-on that can be installed and removed.
+const THEME_ADDONS = new Set(["tiptab@william.wong", "suggestedSites@bruni.com"]);
 
 const SHOW = ["All add-ons", "Currently loaded add-ons", "Run without permission", "Downloaded controls"];
 
