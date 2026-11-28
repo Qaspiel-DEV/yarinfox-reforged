@@ -10,7 +10,8 @@ function getReopenTabsMode() {
 		const mode = Services.prefs.getIntPref(REOPEN_TABS_MODE_PREF);
 		return mode >= 0 && mode <= 2 ? mode : 0;
 	} catch (_error) {
-		return 0;
+		// IE8's "Reopen closed tabs" lists the tabs closed in this browsing session
+		return 1;
 	}
 }
 
