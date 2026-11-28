@@ -4048,3 +4048,6 @@ html#main-window#main-window #identity-box[class][pageproxystate] > #identity-ic
   left: -1px !important;
   top: 1px !important;
 }
+
+/* IE8's address bar has a security report, Compatibility View (the page icon, here the Reader view button), Refresh and Stop: nothing else. */
+html#main-window#main-window :is(#translations-button, #picture-in-picture-button) { display: none !important; }
