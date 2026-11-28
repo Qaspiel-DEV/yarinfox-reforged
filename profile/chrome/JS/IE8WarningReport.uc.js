@@ -11,6 +11,8 @@
 	window.__ie8warn = true;
 
 	const HTML = "http://www.w3.org/1999/xhtml";
+	// a press on the lock while its report is down closes it (the panel does not close itself on a press of its own anchor)
+	if (!window.__ie8lockToggle) window.__ie8lockToggle = () => { let was = false; for (const id of ["ie8-siteid", "ie8-warn"]) { const q = document.getElementById(id); if (q && (q.state === "open" || q.state === "showing")) { q.hidePopup(); was = true; } } return was || Date.now() - (window.__ie8lockHide || 0) < 350; };
 	const IMG = "chrome://userchrome/content/images/";
 	const W = 280, SH = 5;
 	const TRUST = "https://support.mozilla.org/kb/how-do-i-tell-if-my-connection-is-secure-firefox";
@@ -127,6 +129,7 @@
 		["sh-r", "sh-b", "sh-c", "sh-bl"].forEach(c => mk("div", "sh " + c, wrap));
 		els.link.addEventListener("click", () => { panel.hidePopup(); openTrustedLinkIn(els.url, "tab"); });
 		els.cert.addEventListener("click", () => { panel.hidePopup(); showCerts(); });
+		panel.addEventListener("popuphiding", e => { if (e.target === panel) window.__ie8lockHide = Date.now(); });
 		panel.addEventListener("popuphidden", e => { if (e.target === panel) document.getElementById("identity-icon-box")?.removeAttribute("open"); });
 		document.getElementById("mainPopupSet").appendChild(panel);
 	}
@@ -179,6 +182,7 @@
 		h.__ie8warn = true;
 		const orig = h._openPopup.bind(h);
 		h._openPopup = function (event) {
+			if (window.__ie8lockToggle && window.__ie8lockToggle()) return;
 			if (open()) return;
 			return orig(event);
 		};

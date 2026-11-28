@@ -115,6 +115,8 @@
 			def.fill(p);
 			btn.setAttribute("open", "true");
 		});
+		// pressing the arrow while its menu is down: the press rolls the menu up first, and the click that follows must not reopen it
+		p.addEventListener("popuphiding", e => { if (e.target === p) p._hideAt = Date.now(); });
 		p.addEventListener("popuphidden", e => {
 			if (e.target !== p) return;
 			btn.removeAttribute("open");
@@ -135,6 +137,7 @@
 		const def = MENUS[btn.id];
 		const p = ensurePopup(btn, def);
 		if (p.state === "open" || p.state === "showing") { p.hidePopup(); return; }
+		if (Date.now() - (p._hideAt || 0) < 350) { p._hideAt = 0; return; }
 		p.openPopup(btn, "after_start");
 	}
 
