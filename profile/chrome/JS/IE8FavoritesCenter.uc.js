@@ -8,6 +8,7 @@
 (function () {
 	const HTML = "http://www.w3.org/1999/xhtml";
 	const FEEDS_ID = "viewIE8FeedsSidebar";
+	const PINNED_PREF = "yarinfox.explorerBar.pinned";
 	const FEEDS_URL = "chrome://userchrome/content/ie8sidebar/feeds.xhtml";
 	const SHEET = "chrome://userchrome/content/ie8sidebar/ie8fc.css";
 	const TABS = [
@@ -174,6 +175,36 @@
 			if (open && !wasOpen) { setFloating(!pinNext); pinNext = false; }
 			else if (!open) setFloating(false);
 			wasOpen = open;
+			// A pinned pane is remembered so that it is still there after a restart; closing it (not quitting) forgets it.
+			if (open && !box.hasAttribute("ie8fc-float") && TABS.some(t => t.id === current)) Services.prefs.setStringPref(PINNED_PREF, current);
+			else if (!open && !quitting) Services.prefs.clearUserPref(PINNED_PREF);
+		}
+
+		// The "Explorer Bars" menu entries (View menu, Tools menu of the command bar) open the pane pinned, not floating like the
+		// Favorites button on the tab row does. Choosing the entry of the pane that is already showing closes it.
+		window.ie8fcExplorerBar = async function (id) {
+			if (id === FEEDS_ID) registerFeedsSidebar();
+			if (SidebarController.isOpen && SidebarController.currentID === id) { SidebarController.hide(); return; }
+			if (SidebarController.isOpen) setFloating(false);
+			else pinNext = true;
+			try { await SidebarController.show(id); } catch (e) { pinNext = false; }
+		};
+
+		let quitting = false;
+		window.addEventListener("unload", ev => { if (ev.target === document) quitting = true; }, true);
+		Services.obs.addObserver({ observe() { quitting = true; } }, "quit-application-granted");
+		// first window of a start: bring back the pane that was pinned when the browser was closed
+		const lastPinned = Services.prefs.getStringPref(PINNED_PREF, "");
+		if (Array.from(Services.wm.getEnumerator("navigator:browser")).length === 1) {
+			if (lastPinned && TABS.some(t => t.id === lastPinned)) {
+				pinNext = true;
+				if (lastPinned === FEEDS_ID) registerFeedsSidebar();
+				if (!SidebarController.isOpen || SidebarController.currentID !== lastPinned) {
+					SidebarController.show(lastPinned).catch(() => { pinNext = false; });
+				}
+			} else if (SidebarController.isOpen) {
+				SidebarController.hide(); // a floating pane does not come back after a restart
+			}
 		}
 
 		async function syncFeeds() {

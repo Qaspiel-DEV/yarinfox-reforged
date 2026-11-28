@@ -32,3 +32,9 @@ toolbar .toolbarbutton-1 {
 /* This is a fallback if you disable the broken padding which makes it so stuff looks proper I guess! */
   padding: 3px !important;
 }
+
+/* While a tab is dragged Firefox adds 15px of padding below the strip (for the drag-out-of-window area), which pushes the tabs down and partly out of view in this theme. */
+#tabbrowser-tabs[movingtab] {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}

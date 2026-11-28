@@ -39,7 +39,7 @@
 		{ key: "cut", label: "Cut", type: T.simple, tip: "Cut", cmd: () => goDoCommand("cmd_cut") },
 		{ key: "copy", label: "Copy", type: T.simple, tip: "Copy", cmd: () => goDoCommand("cmd_copy") },
 		{ key: "paste", label: "Paste", type: T.simple, tip: "Paste", cmd: () => goDoCommand("cmd_paste") },
-		{ key: "fullscreen", label: "Full Screen", type: T.simple, tip: "Full Screen", cmd: () => BrowserFullScreen() },
+		{ key: "fullscreen", label: "Full Screen", type: T.simple, tip: "Full Screen", cmd: () => (window.BrowserCommands?.fullScreen ? BrowserCommands.fullScreen() : BrowserFullScreen()) },
 		{ key: "devtools", label: "Developer Tools", type: T.simple, tip: "Developer Tools (F12)", cmd: () => window.cbDevTools && window.cbDevTools() },
 		{ key: "printpreview", label: "Print Preview...", type: T.simple, tip: "Print Preview", cmd: () => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")) },
 		{ key: "pagesetup", label: "Page Setup...", type: T.simple, tip: "Page Setup", cmd: () => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")) },
@@ -220,8 +220,11 @@
 	}
 	function refreshExt() {
 		extIds = new Set();
-		for (const area of CustomizableUI.areas) {
-			for (const id of CustomizableUI.getWidgetIdsInArea(area)) {
+		// Buttons placed in an area, plus extension buttons that are in no area at all (after "Remove" they are only in the palette).
+		const unused = [];
+		try { for (const w of CustomizableUI.getUnusedWidgets(gNavToolbox.palette)) unused.push(w.id); } catch (e) { }
+		for (const ids of [...Array.from(CustomizableUI.areas, a => CustomizableUI.getWidgetIdsInArea(a)), unused]) {
+			for (const id of ids) {
 				if (!EXT_RE.test(id) || id === TIPTAB || id === FEEDS_WIDGET || byId.has(id)) { if (byId.get(id)?.ext) extIds.add(id); continue; }
 				let label = id; try { label = CustomizableUI.getWidget(id).label || id; } catch (e) { }
 				const it = { key: "ext:" + id, id, label, existing: true, ext: true };

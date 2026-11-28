@@ -182,7 +182,7 @@
 			item.id = "cBTools_feeds";
 			item.setAttribute("class", "menuitem-iconic");
 			item.setAttribute("label", "Feeds");
-			item.addEventListener("command", () => SidebarController.toggle("viewIE8FeedsSidebar"));
+			item.addEventListener("command", () => (window.ie8fcExplorerBar ? ie8fcExplorerBar("viewIE8FeedsSidebar") : SidebarController.toggle("viewIE8FeedsSidebar")));
 			const hist = document.getElementById("cBTools_history");
 			pop.insertBefore(item, hist ? hist.nextSibling : null);
 		}

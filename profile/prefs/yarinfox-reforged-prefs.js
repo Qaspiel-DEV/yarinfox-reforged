@@ -10,3 +10,6 @@ user_pref("sidebar.old-sidebar.has-used", true);
 user_pref("nocturne.drag-space.enabled", false);
 user_pref("browser.startup.blankWindow", false);
 user_pref("userChromeJS.firstRunShown", true);
+user_pref("browser.tabs.groups.enabled", false);
+user_pref("browser.tabs.groups.smart.enabled", false);
+user_pref("browser.tabs.groups.smart.userEnabled", false);

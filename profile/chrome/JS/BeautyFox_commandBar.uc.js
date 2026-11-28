@@ -322,7 +322,7 @@ const cBToolsMenu = createMenu({
         { type: 'app', id: 'cBTools_manageAddOns', name: 'Manage add-ons', image: 'chrome://devtools/skin/images/debugging-addons.svg', command: () => (window.ie8OpenAddons ? window.ie8OpenAddons() : _ucUtils.loadURI(window, { url: 'about:addons', where: 'tab' })) },
         { type: 'separator' },
         { type: 'app', id: 'cBTools_compatibilityViewSettings', name: 'Compatibility View settings', disabled: true },
-        { type: 'app', id: 'cBTools_fullScreen', name: 'Full screen', image: 'chrome://browser/skin/fullscreen.svg', accelText: 'F11', command: () => BrowserFullScreen() },
+        { type: 'app', id: 'cBTools_fullScreen', name: 'Full screen', image: 'chrome://browser/skin/fullscreen.svg', accelText: 'F11', command: () => (window.BrowserCommands?.fullScreen ? BrowserCommands.fullScreen() : BrowserFullScreen()) },
         {
             type: 'subdir',
             id: 'cBTools_toolbars',
@@ -345,8 +345,8 @@ const cBToolsMenu = createMenu({
             id: 'cBTools_explorerBars',
             name: 'Explorer bars',
             items: [
-                { type: 'app', id: 'cBTools_favorites', name: 'Favorites', command: () => SidebarController.toggle('viewBookmarksSidebar') },
-                { type: 'app', id: 'cBTools_history', name: 'History', command: () => SidebarController.toggle('viewHistorySidebar') },
+                { type: 'app', id: 'cBTools_favorites', name: 'Favorites', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewBookmarksSidebar') : SidebarController.toggle('viewBookmarksSidebar')) },
+                { type: 'app', id: 'cBTools_history', name: 'History', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewHistorySidebar') : SidebarController.toggle('viewHistorySidebar')) },
             ]
         },
         { type: 'separator' },

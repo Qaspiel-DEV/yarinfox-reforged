@@ -64,28 +64,14 @@
 	z-index: 1;
 }
 
-/* Firefox collapses every toolbar that is not marked fullscreentoolbar while in
-   fullscreen, which emptied the status bar and left only its background. Keep
-   the bar and all of its contents visible. */
+/* Full screen (F11, Tools > Full Screen) hides the status bar, as it does in IE8. Firefox collapses
+   toolbars that are not marked fullscreentoolbar, but the bar's own display rule would still win. */
 :root[inFullscreen] #addonbar,
-:root[inFullscreen] #addonbar > *,
-:root[inFullscreen] #addonbar toolbarbutton,
-:root[inFullscreen] #addonbar toolbarpaletteitem {
-	visibility: visible !important;
-}
-
-:root[inFullscreen] #addonbar {
-	display: flex !important;
-	opacity: 1 !important;
-	transform: translateZ(0) !important;
-}
-
-/* Page fullscreen (e.g. a fullscreen video): hide the bar entirely and give the
-   space back to the page. */
 :root[inDOMFullscreen] #addonbar {
 	display: none !important;
 }
 
+:root[inFullscreen] #browser,
 :root[inDOMFullscreen] #browser {
 	padding-bottom: 0 !important;
 }

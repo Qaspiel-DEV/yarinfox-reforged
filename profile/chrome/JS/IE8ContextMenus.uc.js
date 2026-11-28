@@ -220,13 +220,51 @@
 		return !!t && (["PersonalToolbar", "PlacesToolbar", "PlacesToolbarItems", "personal-bookmarks"].includes(t.id) || t.localName === "toolbarspring" || (t.closest && !t.closest("toolbarbutton, .bookmark-item, #PlacesChevron, menuitem") && t.closest("#PersonalToolbar") && !t._placesNode));
 	}
 
+	// Status bar: the plain toolbar menu; on an extension button pinned there, with Move Left / Move Right added.
+	function pinnedWidgetId(node) {
+		for (let n = node; n && n.id !== "addonbar"; n = n.parentNode) {
+			if (n.id && /-browser-action$/.test(n.id)) return n.id;
+			const w = n.getAttribute && n.getAttribute("widget-id");
+			if (w && /-browser-action$/.test(w)) return w;
+		}
+		return null;
+	}
+	function statusBarMenu(t) {
+		const nodes = toolbarMenu();
+		const wid = pinnedWidgetId(t);
+		const ids = CustomizableUI.getWidgetIdsInArea("addonbar");
+		const i = wid ? ids.indexOf(wid) : -1;
+		if (i >= 0) {
+			// CustomizableUI inserts before the widget at the given position of the list as it was, so moving right needs one more
+			nodes.push(sep(),
+				item("Move Left", () => CustomizableUI.moveWidgetWithinArea(wid, i - 1), { disabled: i <= 0 }),
+				item("Move Right", () => CustomizableUI.moveWidgetWithinArea(wid, i + 2), { disabled: i >= ids.length - 1 }));
+		}
+		return nodes;
+	}
+
+	// Firefox adds its extension entries (Manage / Remove / Report Extension, Pin to ...) to the menu after this runs: hide those too.
+	function hideStrays(p) {
+		const hide = () => {
+			const s = p._ie8swap;
+			if (!s) return;
+			for (const c of Array.from(p.children)) if (!c.hidden && !s.mine.includes(c)) { c.hidden = true; s.hidden.push(c); }
+		};
+		setTimeout(hide, 0);
+		p.addEventListener("popupshown", hide, { once: true });
+	}
+
 	function onShowing(e) {
 		const p = e.target;
 		if (!p || p.localName !== "menupopup" || p._ie8swap) return;
 		try {
-			if (p.id === "toolbar-context-menu") {
+			if (p.id === "unified-extensions-context-menu") {
+				// extension buttons pinned to the status bar get the same plain toolbar menu (plus Move Left / Move Right)
 				const t = p.triggerNode;
-				if (t && t.closest && t.closest("#addonbar")) return; // IE8 has no menu on the status bar: leave it
+				if (t && t.closest && t.closest("#addonbar")) { swap(p, statusBarMenu(t)); hideStrays(p); }
+			} else if (p.id === "toolbar-context-menu") {
+				const t = p.triggerNode;
+				if (t && t.closest && t.closest("#addonbar")) { swap(p, statusBarMenu(t)); hideStrays(p); return; }
 				// the tab menu only on a tab itself; the empty part of the tab row gets the toolbar menu, as in IE8
 				if (t && t.closest && t.closest(".tabbrowser-tab")) { swap(p, tabMenu()); return; }
 				swap(p, toolbarMenu());

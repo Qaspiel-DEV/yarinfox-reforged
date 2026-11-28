@@ -88,6 +88,7 @@ const S = {
   show: 1,
   sortKey: {}, sortDir: {},
   selected: {},
+  loaded: new Set(),
   items: [],
 };
 
@@ -125,8 +126,10 @@ async function loadItems() {
   const v = S.view;
   if (v === "ext") {
     const all = (await AddonManager.getAddonsByTypes(["extension"])).filter(a => !a.hidden);
+    // An add-on disabled from this window stays listed (as Disabled) until the window is closed, like IE8, which only unloads it at restart.
+    for (const a of all) if (a.isActive) S.loaded.add(a.id);
     const keep = a => {
-      if (S.show === 1) return a.isActive;
+      if (S.show === 1) return a.isActive || S.loaded.has(a.id);
       if (S.show === 2) return a.isBuiltin || a.isSystem;
       if (S.show === 3) return !a.isBuiltin && !a.isSystem;
       return true;

@@ -182,7 +182,7 @@
 		});
 		const sidebarItem = (label, key, accel, sid) => ({
 			label, key, accel, check: true,
-			run: () => SidebarController.toggle(sid),
+			run: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar(sid) : SidebarController.toggle(sid)),
 			onshow: el => el.toggleAttribute("checked", SidebarController.isOpen && SidebarController.currentID === sid),
 		});
 		return makeMenu("ie8-view-menu", "View", "V", [
