@@ -217,6 +217,8 @@ const cBPageMenu = createMenu({
             id: 'cBPage_style',
             name: 'Style',
             items: [
+                { type: 'app', id: 'cBPage_clientEdge', name: 'Client Edge', itemType: 'checkbox', checked: true, command: () => Services.prefs.setBoolPref('yarinfox.pageClientEdge', !Services.prefs.getBoolPref('yarinfox.pageClientEdge', true)) },
+                { type: 'separator' },
                 { type: 'app', id: 'cBPage_noStyle', name: 'No style', itemType: 'radio', group: 'cBPageStyle', command: () => gPageStyleMenu.disableStyle() },
                 { type: 'app', id: 'cBPage_defaultStyle', name: 'Default style', itemType: 'radio', group: 'cBPageStyle', checked: true, command: () => gPageStyleMenu.switchStyleSheet(null) },
             ],
@@ -254,11 +256,20 @@ cBPageMenu._externalAppPopup.addEventListener('popupshowing', (e) => {
         document.getElementById(id)?.toggleAttribute('disabled', !cbCommandEnabled(cmd));
     }
     try { document.getElementById('cBPage_zoom')?.setAttribute('label', 'Zoom (' + Math.round(ZoomManager.zoom * 100) + '%)'); } catch (err) { }
+    document.getElementById('cBPage_clientEdge')?.toggleAttribute('checked', Services.prefs.getBoolPref('yarinfox.pageClientEdge', true));
     const ts = cbGetTextSize();
     for (const [n, f] of CB_TEXT_SIZES) {
         document.getElementById('cBPage_textSize' + n)?.toggleAttribute('checked', Math.abs(f - ts) < 0.01);
     }
 });
+
+// Page > Style > Client Edge: the 2px sunken grey edge around the page area (Windows' "client edge"); on by default
+function cbApplyClientEdge() {
+    document.documentElement.toggleAttribute('yf-noedge', !Services.prefs.getBoolPref('yarinfox.pageClientEdge', true));
+}
+Services.prefs.addObserver('yarinfox.pageClientEdge', cbApplyClientEdge);
+window.addEventListener('unload', () => Services.prefs.removeObserver('yarinfox.pageClientEdge', cbApplyClientEdge), { once: true });
+cbApplyClientEdge();
 
 const cBSafetyMenu = createMenu({
     id: 'cBSafetyMenu',

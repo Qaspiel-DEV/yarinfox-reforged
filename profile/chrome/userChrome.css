@@ -4051,3 +4051,6 @@ html#main-window#main-window #identity-box[class][pageproxystate] > #identity-ic
 
 /* IE8's address bar has a security report, Compatibility View (the page icon, here the Reader view button), Refresh and Stop: nothing else. */
 html#main-window#main-window :is(#translations-button, #picture-in-picture-button) { display: none !important; }
+
+/* Page > Style > Client Edge unticked: no sunken edge around the page area */
+html#main-window#main-window[yf-noedge] .browserContainer { padding: 0 !important; box-shadow: none !important; }
