@@ -4015,3 +4015,36 @@ html#main-window#main-window #urlbar-container.breakout-active:is([ie8-ev], [cla
 html#main-window#main-window #urlbar-container:is([ie8-ev], [class*="insecure-urlbar"]):hover + #stop-reload-button::before {
   background-image: none !important;
 }
+
+/* Lock button, pixel-matched to IE8 (captured from the IE8 shell): 27px wide with a 1px blue left edge that shows on hover; pressing it or
+   leaving its report open looks exactly like hovering; the lock sits 5px from the left of the highlight and 5px below its top. */
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button {
+  border-left: 1px solid transparent !important;
+  min-width: 27px !important;
+}
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button::after {
+  left: -1px !important;
+  background: none !important;
+  box-shadow: none !important;
+  border-style: solid !important;
+  border-width: 0 1px 0 2px !important;
+  border-color: transparent !important;
+  border-image: url("images/ie8-lock-hover.png") 0 1 0 2 fill / 0 1px 0 2px stretch !important;
+}
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button:is(:hover, :active, [open="true"])::after {
+  opacity: 1 !important;
+}
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button:is(:active, :focus, :focus-within, [open="true"]) {
+  border-color: transparent !important;
+  border-left-color: transparent !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button:is(:active, :focus, :focus-within, [open="true"]) > * {
+  transform: none !important;
+}
+html#main-window#main-window #identity-box[class][pageproxystate] > #identity-icon-box.identity-box-button > #identity-icon {
+  position: relative !important;
+  left: -1px !important;
+  top: 1px !important;
+}
