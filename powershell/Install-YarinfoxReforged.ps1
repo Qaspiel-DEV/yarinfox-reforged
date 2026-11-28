@@ -240,6 +240,36 @@ if ($needs) {
 # ---- 3. the theme -----------------------------------------------------------------------------------------------
 Step 'Theme (chrome folder)'
 $chrome = Join-Path $ProfileDir 'chrome'
+# Other Firefox themes (Geckium, Lepton, Cascade, ShyFox, ...) leave files and preferences that clash with this theme.
+# Names of other themes are looked for in the existing chrome folder; their files go aside with the chrome folder below,
+# and their preferences are removed in the Preferences step.
+$OtherThemes = 'geckium|lepton|cascade|shyfox|edge-?frfox|waterfall|firefox-?csshacks|fluent-?(fox|reveal)|safari-?style|arcfox|sweetfox|potatofox|floorp|textfox|simplefox|oneline'
+$ForeignPrefPattern = '^user_pref\("(geckium\.|userChrome\.|uc\.|shyfox\.|lepton\.|cascade\.|textfox\.|extensions\.(geckium|lepton|shyfox)[^"]*")'
+$foundThemes = @()
+if (Test-Path $chrome) {
+  foreach ($it in Get-ChildItem -LiteralPath $chrome -Force -ErrorAction SilentlyContinue) {
+    if ($it.Name -match $OtherThemes) { $foundThemes += $it.Name }
+  }
+  foreach ($f in Get-ChildItem -LiteralPath $chrome -Force -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.css','.js' -and $_.Length -lt 3MB }) {
+    $head = (Get-Content -LiteralPath $f.FullName -TotalCount 40 -ErrorAction SilentlyContinue) -join "`n"
+    if ($head -match $OtherThemes) { $foundThemes += $f.Name }
+  }
+}
+foreach ($t in @('prefs.js','user.js')) {
+  $pp = Join-Path $ProfileDir $t
+  if (Test-Path $pp) {
+    $hit = Select-String -LiteralPath $pp -Pattern 'user_pref\("(geckium|lepton|shyfox|cascade|textfox|uc)\.' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($hit) { $foundThemes += "settings in $t" }
+  }
+}
+$foundThemes = @($foundThemes | Select-Object -Unique)
+if ($foundThemes.Count -gt 0) {
+  Write-Host ''
+  Write-Host 'Another Firefox theme was found in this profile:' -ForegroundColor Yellow
+  foreach ($t in $foundThemes) { Write-Host "    $t" -ForegroundColor Yellow }
+  Write-Host '  Two themes in one profile break each other. Its files are moved aside with your old chrome folder and its settings are removed (prefs.js and user.js are copied first).' -ForegroundColor Yellow
+  Write-Host ''
+}
 if (Test-Path $chrome) {
   $keep = Join-Path $ProfileDir ('chrome-before-yarinfox-reforged-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
   Rename-Item -LiteralPath $chrome -NewName (Split-Path $keep -Leaf)
@@ -253,6 +283,19 @@ Step 'Preferences'
 $prefsPath = Join-Path $ProfileDir 'prefs.js'
 $prefsText = if (Test-Path $prefsPath) { Get-Content -LiteralPath $prefsPath -Raw } else { '' }
 if (Test-Path $prefsPath) { Copy-Item -LiteralPath $prefsPath -Destination "$prefsPath.before-yarinfox-reforged" -Force }
+# remove other themes' settings (prefs.js was copied above; user.js is copied here)
+$ujPath = Join-Path $ProfileDir 'user.js'
+foreach ($pp in @($prefsPath, $ujPath)) {
+  if (-not (Test-Path $pp)) { continue }
+  $lines = @(Get-Content -LiteralPath $pp)
+  $kept = @($lines | Where-Object { $_ -notmatch $ForeignPrefPattern })
+  if ($kept.Count -lt $lines.Count) {
+    if ($pp -eq $ujPath) { Copy-Item -LiteralPath $pp -Destination "$pp.before-yarinfox-reforged" -Force }
+    [IO.File]::WriteAllText($pp, (($kept -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding $false))
+    Note "$(Split-Path $pp -Leaf): removed $($lines.Count - $kept.Count) setting(s) of other themes"
+  }
+}
+$prefsText = if (Test-Path $prefsPath) { Get-Content -LiteralPath $prefsPath -Raw } else { '' }
 function Set-Prefs($file, [bool]$overwrite) {
   foreach ($line in Get-Content -LiteralPath $file) {
     $m = [regex]::Match($line, '^\s*user_pref\("([^"]+)"')
