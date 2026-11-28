@@ -245,6 +245,10 @@
 			},
 			{
 				label: "Style", key: "y", sub: [
+					{ label: "Client Edge", key: "E", check: true,
+						run: () => Services.prefs.setBoolPref("yarinfox.pageClientEdge", !Services.prefs.getBoolPref("yarinfox.pageClientEdge", true)),
+						onshow: el => el.toggleAttribute("checked", Services.prefs.getBoolPref("yarinfox.pageClientEdge", true)) },
+					"-",
 					{ label: "No Style", key: "N", orig: "menu_pageStyleNoStyle" },
 					{ label: "Basic Page Style", key: "B", orig: "menu_pageStylePersistentOnly" },
 				],

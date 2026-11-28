@@ -15,6 +15,9 @@ Yarinfox Reforged stands on the work of many people. Thank you to:
 - **ephemeralViolette** - the Firefox native-controls work that the Windows theme code in `xul.dll` builds on.
 - **raytek-cafe** - [Nocturne](https://github.com/raytek-cafe/Nocturne), the browser this runs on, and the
   LibreWolf and Mozilla Firefox projects beneath it.
+- **William Wong** - [Tip Tab](https://addons.mozilla.org/firefox/addon/tip-tab/) (GPL-3.0-only), bundled unmodified in
+  `profile/chrome/resources`.
+- **bruni** - Suggested Sites, made for BeautyFox and carried over to Yarinfox.
 - **Mozilla** - Firefox; the patch in `source-patches/` modifies Mozilla Public License 2.0 source.
 
 Additions in this project (Favorites Center, Favorites dialogs and context menus, Manage Add-ons window, Feeds,

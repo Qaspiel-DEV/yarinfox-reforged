@@ -16,5 +16,11 @@ in `CREDITS.md`; if their authors object, open an issue.
 share alike. The patch under `source-patches/` is a modification of Mozilla Public License 2.0 code
 (`LICENSES/MPL-2.0.txt`).
 
+**Bundled add-ons.** `profile/chrome/resources` carries two add-ons, installed from disk on first run. *Tip Tab* by William Wong
+is an unmodified copy of the signed package from addons.mozilla.org, licensed GPL-3.0-only (`LICENSES/Tip-Tab-GPL-3.0.txt`); the
+package contains its full source, and it is separate from the theme's own licence. *Suggested Sites* (`suggestedSites@bruni.com`)
+was written for BeautyFox and carried over to Yarinfox, and it is shared on the same terms as Yarinfox. *Feedbro* is All Rights
+Reserved by its author and is not included: it is installed from Mozilla's site.
+
 **Use at your own risk.** The installer replaces program files in your Nocturne install (backups are kept) and edits
 your profile's `prefs.js` (a copy is kept). Back up your profile first if it matters to you.

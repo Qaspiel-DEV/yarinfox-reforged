@@ -322,6 +322,6 @@ if ($freshProfile) {
 
 Write-Host ''
 Write-Host 'Done. Start Nocturne: the RinFox setup wizard appears on first start - choose Internet Explorer 8 and' -ForegroundColor Green
-Write-Host 'restart when asked. After that restart, Mozilla''s install prompts for Tip Tab and Feedbro open once; accept' -ForegroundColor Green
+Write-Host 'restart when asked. After that restart, Mozilla''s install prompt for Feedbro opens once; accept' -ForegroundColor Green
 Write-Host 'both and they take their places on the tab strip and command bar by themselves.' -ForegroundColor Green
 Write-Host "Originals of every replaced file are in: $BackupDir" -ForegroundColor Green

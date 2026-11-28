@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name			IE8 add-ons setup
-// @description 	Once, after the RinFox setup wizard has finished and Nocturne has restarted, opens Mozilla's own install prompts for Tip Tab and Feedbro (skipping any that are installed). Their buttons take their places from the saved layout and from JS\IE8CommandItems.uc.js (Tip Tab first on the tab row, Feedbro on the command bar after Home).
+// @description 	Once, after the RinFox setup wizard has finished and Nocturne has restarted, installs Tip Tab and Suggested Sites from the files shipped with the theme and opens Mozilla's own install prompt for Feedbro (skipping any that are installed). Their buttons take their places from the saved layout and from JS\IE8CommandItems.uc.js (Tip Tab first on the tab row, Feedbro on the command bar after Home).
 // @author			Cortana
 // @include			main
 // ==/UserScript==
@@ -13,7 +13,6 @@
 	const DONE = "yarinfox.addonsOffered";
 	const AMO = "https://addons.mozilla.org/";
 	const ADDONS = [
-		{ id: "tiptab@william.wong", url: AMO + "firefox/downloads/latest/tip-tab/latest.xpi" },
 		{ id: "{a9c2ad37-e940-4892-8dce-cd73c6cbbc0c}", url: AMO + "firefox/downloads/latest/feedbroreader/latest.xpi" },
 	];
 	const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -48,17 +47,20 @@
 	}
 
 
-	// Suggested Sites ships inside the installer (resources\suggestedSites@bruni.com.xpi): install it from disk, no network needed.
-	async function installBundled() {
+	// Tip Tab and Suggested Sites ship inside the installer (resources\*.xpi): install them from disk, no network needed.
+	async function installBundledOne(id) {
 		try {
-			if (!Services.prefs.getBoolPref("RinFox.parameter.isFirstRunFinished", false)) return;
-			if (await AddonManager.getAddonByID("suggestedSites@bruni.com")) return;
+			if (await AddonManager.getAddonByID(id)) return;
 			const f = Services.dirsvc.get("UChrm", Ci.nsIFile);
-			f.append("resources"); f.append("suggestedSites@bruni.com.xpi");
+			f.append("resources"); f.append(id + ".xpi");
 			if (!f.exists()) return;
 			const inst = await AddonManager.getInstallForFile(f, "application/x-xpinstall", { source: "file-url" });
 			await inst.install();
-		} catch (e) { console.error("IE8 bundled add-on", e); }
+		} catch (e) { console.error("IE8 bundled add-on", id, e); }
+	}
+	async function installBundled() {
+		if (!Services.prefs.getBoolPref("RinFox.parameter.isFirstRunFinished", false)) return;
+		for (const id of ["tiptab@william.wong", "suggestedSites@bruni.com"]) await installBundledOne(id);
 	}
 
 	async function run() {

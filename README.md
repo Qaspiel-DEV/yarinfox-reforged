@@ -40,19 +40,20 @@ Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more
 
 ## Add-ons from Mozilla
 
-Two add-ons come from [addons.mozilla.org](https://addons.mozilla.org/) and the theme builds on them:
+Two add-ons the theme builds on, Feedbro and Tip Tab:
 
 - **Feedbro** (required for feeds): https://addons.mozilla.org/firefox/addon/feedbroreader/
   It powers the Feeds tab of the Favorites Center, the feed subscribe and view pages, and the Feeds button. It is
   pinned to the command bar, right after Home, where IE8's Feeds button is.
-- **Tip Tab** (`tiptab@william.wong`): https://addons.mozilla.org/firefox/addon/tip-tab/
-  It is IE8's Quick Tabs. Its button is pinned at the left end of the tab row, always in that position, and the theme
+- **Tip Tab** (`tiptab@william.wong`, GPL-3.0-only, included with the theme and installed by itself):
+  https://addons.mozilla.org/firefox/addon/tip-tab/ - it is IE8's Quick Tabs. Its button is pinned at the left end of the tab row, always in that position, and the theme
   hides its tab automatically.
 
-You do not have to hunt for them: the first time Nocturne starts after the setup wizard, it opens Mozilla's own install
-prompt for each one (skipping any you already have). Accept both and they take their places by themselves. A brand-new
-profile cannot always reach addons.mozilla.org in its first minutes, so the prompts can take a little while to appear;
-if you decline or miss them, use the links above.
+Tip Tab and Suggested Sites are installed from files shipped with the theme the first time Nocturne starts after the setup
+wizard; you do not see them in Manage Add-ons. Feedbro cannot be shipped (its author reserves all rights), so Nocturne opens
+Mozilla's own install prompt for it (skipping it if you already have it). Accept it and it takes its place by itself. A
+brand-new profile cannot always reach addons.mozilla.org in its first minutes, so the prompt can take a little while to
+appear; if you decline or miss it, use the link above.
 
 Optional, from the YarinFox project rather than Mozilla (the theme styles it if present, and works without it):
 
@@ -75,7 +76,7 @@ program folder, this does the same for you in one step.
    profile, copies the theme and the patched program files, and needs no further download.
 4. Start Nocturne, choose **Internet Explorer 8** in the RinFox setup wizard, and restart when it asks. (The installer has
    already told Nocturne to rebuild its caches, so there is nothing to clear by hand.)
-5. After that restart, accept the Tip Tab and Feedbro install prompts.
+5. After that restart, accept the Feedbro install prompt.
 
 Why administrator: the patched files go into the program folder, which is under Program Files.
 
