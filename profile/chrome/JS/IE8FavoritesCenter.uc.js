@@ -195,16 +195,22 @@
 		Services.obs.addObserver({ observe() { quitting = true; } }, "quit-application-granted");
 		// first window of a start: bring back the pane that was pinned when the browser was closed
 		const lastPinned = Services.prefs.getStringPref(PINNED_PREF, "");
-		if (Array.from(Services.wm.getEnumerator("navigator:browser")).length === 1) {
-			if (lastPinned && TABS.some(t => t.id === lastPinned)) {
-				pinNext = true;
-				if (lastPinned === FEEDS_ID) registerFeedsSidebar();
-				if (!SidebarController.isOpen || SidebarController.currentID !== lastPinned) {
-					SidebarController.show(lastPinned).catch(() => { pinNext = false; });
-				}
-			} else if (SidebarController.isOpen) {
-				SidebarController.hide(); // a floating pane does not come back after a restart
+		const firstWindow = Array.from(Services.wm.getEnumerator("navigator:browser")).length === 1;
+		if (firstWindow && lastPinned && TABS.some(t => t.id === lastPinned)) {
+			pinNext = true;
+			if (lastPinned === FEEDS_ID) registerFeedsSidebar();
+			if (!SidebarController.isOpen || SidebarController.currentID !== lastPinned) {
+				SidebarController.show(lastPinned).catch(() => { pinNext = false; });
 			}
+		} else if (SidebarController.isOpen) {
+			// only a pinned pane is remembered: a floating one never comes back, after a restart or in a new or restored window
+			SidebarController.hide();
+		}
+		// the window's saved sidebar state can be applied a moment after this runs: look again while the window is starting
+		for (const ms of [800, 2000, 4000]) {
+			setTimeout(() => {
+				if (SidebarController.isOpen && box.hasAttribute("ie8fc-float")) SidebarController.hide();
+			}, ms);
 		}
 
 		async function syncFeeds() {
