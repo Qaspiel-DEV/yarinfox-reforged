@@ -117,7 +117,7 @@
 		panel.setAttribute("consumeoutsideclicks", "never");
 		const wrap = mk("div", "wrap", panel);
 		els.box = mk("div", "box", wrap);
-		const xb = mk("img", "x", els.box); xb.src = IMG + "ie8-siteid-x.png"; xb.alt = ""; xb.addEventListener("click", () => panel.hidePopup());
+		const xb = mk("img", "x", els.box); xb.src = IMG + "ie8-warn-x.png"; xb.alt = ""; xb.addEventListener("click", () => panel.hidePopup());
 		const sh = els.shield = mk("img", "shield", els.box); sh.src = IMG + "ie8-warn-error.png"; sh.alt = "";
 		els.title = mk("div", "title", els.box);
 		els.body = mk("div", "body", els.box);
