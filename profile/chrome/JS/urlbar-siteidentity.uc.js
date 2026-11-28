@@ -19,7 +19,8 @@
 	const css = `
 #ie8-siteid { appearance: none !important; -moz-window-shadow: none !important; background: transparent !important; border: 0 !important; margin: 0 !important; padding: 0 !important; --panel-background: transparent; --panel-border-color: transparent; --panel-shadow: none; --panel-padding: 0; --panel-border-radius: 0; }
 #ie8-siteid .wrap { position: relative; width: ${G.w + G.shadow}px; font: 12px "Segoe UI", Tahoma, sans-serif; color: #3b3b3b; cursor: default; -moz-user-select: none; user-select: none; }
-#ie8-siteid .box { position: relative; box-sizing: border-box; width: ${G.w}px; border: 1px solid #646464; background: linear-gradient(to bottom, #e3fede 0, #fefefe 214px, #fefefe 100%); overflow: hidden; }
+#ie8-siteid .box { position: relative; box-sizing: border-box; width: ${G.w}px; border: 1px solid #646464; background: #fff; overflow: hidden; }
+#ie8-siteid .box.ev { background: linear-gradient(to bottom, #e4fedf 0, #fefefe 214px, #fefefe 100%); }
 #ie8-siteid .box > * { position: absolute; margin: 0; white-space: nowrap; }
 #ie8-siteid .chk { left: 18px; top: 14px; width: 35px; height: 35px; }
 #ie8-siteid .title { left: 56.5px; font-size: 15.33px; line-height: 20px; margin-top: -2px; color: #4565a2; font-weight: normal; }
@@ -58,8 +59,8 @@
 		panel.setAttribute("consumeoutsideclicks", "never");
 		const wrap = mk("div", "wrap", panel);
 		const box = els.box = mk("div", "box", wrap);
-		const xb = mk("img", "x", box); xb.src = IMG + "ie8-siteid-x.png"; xb.alt = ""; xb.addEventListener("click", () => panel.hidePopup());
-		const chk = mk("img", "chk", box); chk.src = IMG + "ie8-siteid-check.png"; chk.alt = "";
+		const xb = mk("img", "x", box); xb.src = IMG + "ie8-warn-x.png"; xb.alt = ""; xb.addEventListener("click", () => panel.hidePopup());
+		const chk = els.chk = mk("img", "chk", box); chk.src = IMG + "ie8-siteid-check.png"; chk.alt = "";
 		els.title = mk("div", "title", box, "Website Identification");
 		els.ca = mk("div", "t", box); els.has = mk("div", "t grey", box, "has identified this site as:");
 		els.owner = [mk("div", "t", box), mk("div", "t", box), mk("div", "t", box)];
@@ -94,6 +95,9 @@
 
 	function fill() {
 		const si = secInfo(), h = window.gIdentityHandler, ev = !!h._isEV;
+		// IE8: only an Extended Validation site gets the green report with the tick; an ordinary verified site gets a white one with a question mark
+		els.box.classList.toggle("ev", ev);
+		els.chk.src = IMG + (ev ? "ie8-siteid-check.png" : "ie8-siteid-q.png");
 		let ca = "";
 		try { const ch = si.succeededCertChain; if (ch && ch.length) ca = ch[ch.length - 1].commonName || ch[ch.length - 1].organization || ""; } catch (e) { }
 		if (!ca) ca = h.getIdentityData().caOrg || "";
