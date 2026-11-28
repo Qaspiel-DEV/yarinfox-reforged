@@ -3676,7 +3676,7 @@ margin-bottom: 0 !important;
     padding-left: 0 !important;
   }
   #search-container { max-width: 306px !important; }
-  .browserContainer { padding: 0 !important; box-shadow: none !important; }
+  /* the page area keeps IE8's 2px sunken grey edge (rule in _misc.css, as in the base Yarinfox) */
 }
 @media (-moz-platform: windows) {
   html:root:root #toolbar-menubar[inactive="true"]:not([customizing="true"]) { border-bottom: 0 !important; }
