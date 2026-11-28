@@ -50,11 +50,13 @@
 	// Tip Tab and Suggested Sites ship inside the installer (resources\*.xpi): install them from disk, no network needed.
 	async function installBundledOne(id) {
 		try {
-			if (await AddonManager.getAddonByID(id)) return;
 			const f = Services.dirsvc.get("UChrm", Ci.nsIFile);
 			f.append("resources"); f.append(id + ".xpi");
 			if (!f.exists()) return;
 			const inst = await AddonManager.getInstallForFile(f, "application/x-xpinstall", { source: "file-url" });
+			// installed already: only replace it with a newer bundled version
+			const have = await AddonManager.getAddonByID(id);
+			if (have && Services.vc.compare(have.version, inst.version) >= 0) return;
 			await inst.install();
 		} catch (e) { console.error("IE8 bundled add-on", id, e); }
 	}
