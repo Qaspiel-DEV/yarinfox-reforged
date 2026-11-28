@@ -225,7 +225,7 @@
 		try { for (const w of CustomizableUI.getUnusedWidgets(gNavToolbox.palette)) unused.push(w.id); } catch (e) { }
 		for (const ids of [...Array.from(CustomizableUI.areas, a => CustomizableUI.getWidgetIdsInArea(a)), unused]) {
 			for (const id of ids) {
-				if (!EXT_RE.test(id) || id === TIPTAB || id === FEEDS_WIDGET || byId.has(id)) { if (byId.get(id)?.ext) extIds.add(id); continue; }
+				if (!EXT_RE.test(id) || id === TIPTAB || id === FEEDS_WIDGET || id === "suggestedsites_bruni_com-browser-action" || byId.has(id)) { if (byId.get(id)?.ext) extIds.add(id); continue; }
 				let label = id; try { label = CustomizableUI.getWidget(id).label || id; } catch (e) { }
 				const it = { key: "ext:" + id, id, label, existing: true, ext: true };
 				ITEMS.push(it); byId.set(id, it); byKey.set(it.key, it); cmdIds.add(id); extIds.add(id);
