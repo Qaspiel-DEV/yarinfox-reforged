@@ -106,7 +106,10 @@ function widgetFor(addon) {
     const { ExtensionCommon } = ChromeUtils.importESModule("resource://gre/modules/ExtensionCommon.sys.mjs");
     const id = ExtensionCommon.makeWidgetId(addon.id) + "-browser-action";
     const place = w.CustomizableUI.getPlacementOfWidget(id);
-    if (!place) return null;
+    if (!place) {
+      // unpinned from everywhere (e.g. removed in Add or Remove Commands): the button still exists, so it can be pinned again
+      return w.CustomizableUI.getWidget(id) ? { id, pinned: false, CUI: w.CustomizableUI } : null;
+    }
     return { id, pinned: place.area !== w.CustomizableUI.AREA_ADDONS, CUI: w.CustomizableUI };
   } catch (e) {
     return null;
