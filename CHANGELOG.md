@@ -1,0 +1,79 @@
+# Changelog
+
+Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
+
+## v1.0.12
+* Error-page address bar button is IE8's red shield
+* Settings in Manage Add-ons opens the extension's own options page
+- Gear icon on extension pages
+
+## v1.0.11
++ Icons for addons.mozilla.org and translate.google.com
+* Certificate transparency off
+* Installer downloads binaries from v1.0.10
+
+## v1.0.10
++ Suggested Sites: 510 sites in 64 groups, with bundled icons
+* Security report uses IE8's wording and icons from ieframe.dll
+* Certificate error text follows the actual error
+* Website Identification: white report for ordinary sites, green only for Extended Validation
+* Pressing a button while its menu or report is down closes it
+* Bundled add-ons update from disk when newer
+
+## v1.0.9
++ Tip Tab bundled (GPL-3.0-only, unmodified)
++ Client Edge item in View > Style
++ Installer detects and clears other themes' settings
+* New tab page: Reopen closed tabs lists this session's closed tabs
+* Address bar arrow opens and closes the address list, with IE8's grey border when lit
+* Floating Explorer bar is no longer restored in new windows
+* Disabled checked menu items no longer draw a doubled tick
+
+## v1.0.8
++ IE8-style security warning report
++ Sunken 2px page edge, and Page > Style > Client Edge tick box
++ Pin an unpinned add-on again from Manage Add-ons
+* Tab dragging, add-on lists, full screen, status bar menu and Explorer bars fixed
+* Tab drag cursor is IE8's own Aero cursor and follows the mouse scheme
+* Lock button matches IE8 pixel for pixel
+* Reader view in plain 2009 Microsoft style
+* Only IE8's address bar buttons remain
+* Tip Tab, Feedbro and Suggested Sites hidden from Manage Add-ons and Add or Remove Commands (Feedbro stays listed)
+- Tab groups
+- Session restore suggestion bar
+
+## v1.0.7
++ DuckDuckGo era icon
+
+## v1.0.6
+* Installer fix
+
+## v1.0.5
+* Installer and first-run layout fixes
+
+## v1.0.4
+* Installer fix
+
+## v1.0.3
++ Suggested Sites bundled, with first-run layout
+* Installer fix
+
+## v1.0.2
+* Default toolbar layout
+* Installer fix
+
+## v1.0.1
+* Address bar button style fix
+* Installer fix
+
+## v1.0.0
++ Patched xul.dll built from Nocturne 3.6.0 source, with Aero button fades
++ Installer with Nocturne detection, plus Install.cmd and Uninstall.cmd
++ Favorites Center, Favorites bar with chevron and right-click menus, Add a Favorite and Properties windows
++ Manage Add-ons window: Toolbars and Extensions, Search Providers, Accelerators, InPrivate Filtering
++ IE8 command bar, status bar zone panel, Website Identification report
++ Green (EV) and red (unsafe) address bar, with the lock showing the owner
++ Feeds subscribe and view pages through Feedbro
++ IE8-style error pages
++ Autoscroll cursor and restored-session balloon
+* Downloads panel replaced: View downloads opens the Downloads folder

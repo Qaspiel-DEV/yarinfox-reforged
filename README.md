@@ -1,7 +1,7 @@
 # Yarinfox Reforged
 
-An Internet Explorer 7 / 8 look and feel for **Nocturne 3.6.0** (Firefox 140 ESR based), built on the RinFox / YarinFox
-themes and rebuilt for a modern Firefox. It restyles the browser and adds the behaviour of IE8's own interface:
+An Internet Explorer 7 / 8 look and feel for **Nocturne 3.6.0** (Firefox 140 ESR based), a continuation of
+YarinFox (itself a fork of RinFox), which was already made for Nocturne 3.x. It restyles the browser and adds the behaviour of IE8's own interface:
 Favorites Center, Favorites bar with its chevron and right-click menus, command bar, status bar, Manage Add-ons window,
 Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more.
 
