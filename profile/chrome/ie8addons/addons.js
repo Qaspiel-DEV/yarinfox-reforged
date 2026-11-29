@@ -312,6 +312,10 @@ function renderDetails() {
         renderDetails();
       }));
     }
+    // the same Options the normal add-ons page offers, for add-ons that have them
+    if (a.optionsURL) {
+      box.append(btn("Settings", () => browserWin()?.openTrustedLinkIn(a.optionsURL, "tab"), !a.isActive));
+    }
     if (a.permissions & AddonManager.PERM_CAN_UNINSTALL) {
       box.append(btn("Remove", async () => {
         if (!Services.prompt.confirm(window, "Manage Add-ons", `Are you sure you want to remove ${a.name}?`)) return;

@@ -4056,3 +4056,6 @@ html#main-window#main-window :is(#translations-button, #picture-in-picture-butto
 
 /* Page > Style > Client Edge unticked: no sunken edge around the page area */
 html#main-window#main-window[yf-noedge] .browserContainer { padding: 0 !important; box-shadow: none !important; }
+
+/* Extension pages (Tip Tab, add-on options, ...): no add-on icon button in the address bar; the add-on's Settings are in Manage Add-ons. */
+html#main-window#main-window #identity-box[pageproxystate="valid"].extensionPage { display: none !important; }
