@@ -1,0 +1,10 @@
+# Releasing
+
+Releases are hosted on Codeberg (https://codeberg.org/qaspiel/yarinfox-reforged). GitHub is not used.
+
+1. Add a section for the new version at the top of `CHANGELOG.md`. Use `+` for added, `-` for removed, `*` for changed.
+2. Commit, tag `vX.Y.Z` and push `main` and the tag to the `codeberg` remote.
+3. Create the Codeberg release. Start its description with `Changes:` and that version's changelog section, then the SHA-256 of the files.
+4. Attach `yarinfox-reforged-installer-nocturne-3.6.0.zip` (the repository plus `release/yarinfox-reforged-binaries-nocturne-3.6.0.zip`).
+5. Binaries: only the newest binaries zip is kept on Codeberg (currently on v1.0.10). Attach it to a release only when the binaries change, then delete the older one and point `$ReleaseUrl` in `powershell/Install-YarinfoxReforged.ps1` at the new release. Releases that do not change the binaries do not carry one.
+6. Every release must have a changelog in its description.
