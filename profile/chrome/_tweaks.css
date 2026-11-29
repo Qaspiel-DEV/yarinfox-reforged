@@ -1306,6 +1306,11 @@ html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarb
   content: url('ie8feeds/rss.png') !important;
 }
 
+/* Feeds button: its dropdown arrow sat about 3px left of where Home's sits inside the hover frame (Home's arrow is centred in the right part). */
+html:root[data-rinfox-ie8]:not([commandbarlarge]) :is(#commandBar, #TabsToolbar > .toolbar-items):is(:not([commandbaritem]), [commandbaritem="selective"]) #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP::after {
+  margin-left: 11px !important;
+}
+
 /* Feeds button with no feed on the page (IE8: grey icon and arrow, no hover or pressed frame, nothing opens). */
 html:root[data-rinfox-ie8] #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP[ie8feeds="none"][ie8feeds="none"][ie8feeds="none"][ie8feeds="none"][ie8feeds="none"][ie8feeds="none"]::before {
   opacity: 0 !important;

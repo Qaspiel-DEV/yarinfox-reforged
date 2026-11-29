@@ -7,9 +7,10 @@ const top_ = () => window.browsingContext.topChromeWindow;
 const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
 
 // Same icon rule as the History list: the site's late 2009 icon when there was one, otherwise its current icon.
+// Pages without an icon of their own get the same picture as their tab (Era.tabIcon).
 function applyIcon(img, url, current) {
 	const era = Era.iconFor(url);
-	img.src = era || current || FALLBACK_ICON;
+	img.src = era || Era.tabIcon(current);
 	img.addEventListener("error", () => { img.src = FALLBACK_ICON; }, { once: true });
 	if (era === undefined) {
 		Era.lookup(url).then(() => {

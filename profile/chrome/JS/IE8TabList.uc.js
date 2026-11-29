@@ -10,7 +10,7 @@
 	window.__ie8TabList = true;
 
 	const POPUP_ID = "ie8tabs-popup";
-	const DEFAULT_ICON = "chrome://userchrome/content/images/ie_page.png";
+	const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
 	const MAX_LEN = 40;
 
 	function fill(popup) {
@@ -22,7 +22,7 @@
 			const mi = document.createXULElement("menuitem");
 			mi.setAttribute("class", "menuitem-iconic");
 			mi.setAttribute("label", title);
-			mi.setAttribute("image", tab.image || DEFAULT_ICON);
+			mi.setAttribute("image", Era.tabIcon(tab.image));
 			if (tab === (window.rinfoxDisplayTab ? window.rinfoxDisplayTab() : gBrowser.selectedTab)) mi.setAttribute("data-default", "true");
 			mi.addEventListener("command", () => { gBrowser.selectedTab = tab; });
 			popup.appendChild(mi);

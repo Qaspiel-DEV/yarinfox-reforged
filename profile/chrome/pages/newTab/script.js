@@ -4,7 +4,6 @@ const { NewTabUtils } = ChromeUtils.importESModule("resource://gre/modules/NewTa
 const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
 const REOPEN_TABS_MODE_PREF = "rinfox.newtab.reopenTabs.mode";
 const FALLBACK_ICON = "chrome://userchrome/content/images/blank-page.png";
-
 function getReopenTabsMode() {
 	try {
 		const mode = Services.prefs.getIntPref(REOPEN_TABS_MODE_PREF);
@@ -27,7 +26,8 @@ function makeTabItem({ title, url, favicon, onOpen }) {
 	icon.alt = "";
 	// Same icons as the History list: the site's icon from late 2009 / early 2010 when there was one.
 	const era = Era.iconFor(url);
-	icon.src = era || favicon || FALLBACK_ICON;
+	// Pages without an icon of their own (New Tab, Troubleshooting Information) get the same picture as their tab.
+	icon.src = era || Era.tabIcon(favicon);
 	icon.addEventListener("error", () => {
 		icon.src = FALLBACK_ICON;
 	}, { once: true });

@@ -79,6 +79,24 @@ function fixedFor(host) {
   return null;
 }
 
+// The icon the tab strip shows for a page's own icon (same mapping as the .tab-icon-image rules in _tabs.css and userChrome.css), so lists
+// (Reopen closed tabs, the tab list) show the same picture as the tab: no icon or Firefox's default / branding icon -> IE8's page icon,
+// Firefox's info / warning icon (error pages) -> the error page icon, anything else -> the page's own icon.
+const BLANK_PAGE = "chrome://userchrome/content/images/blank-page.png";
+const ERROR_PAGE = "chrome://userchrome/content/images/ie_page.png";
+const DEFAULT_FAVICONS = new Set([
+  "chrome://branding/content/icon32.png",
+  "chrome://branding/content/favicon.ico",
+  "chrome://global/skin/icons/defaultFavicon.svg",
+  "chrome://browser/skin/defaultFavicon.svg",
+  "chrome://mozapps/skin/places/defaultFavicon.svg",
+]);
+export function tabIcon(favicon) {
+  if (!favicon || DEFAULT_FAVICONS.has(favicon)) return BLANK_PAGE;
+  if (/^chrome:\/\/global\/skin\/icons\/(info|warning)\.svg$/.test(favicon)) return ERROR_PAGE;
+  return favicon;
+}
+
 // Synchronous. Returns the era icon for a page or site, null when it should keep its own icon,
 // and undefined when it has not been looked up yet (call lookup()).
 export function iconFor(url) {

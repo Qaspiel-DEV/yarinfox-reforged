@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.13
+* Feeds button: dropdown arrow is centred in its hover frame, as on Home and Print
+* Reopen closed tabs, the home page list and the tab list show the same icon as the tab for pages without an icon (New Tab, Troubleshooting Information)
+
 ## v1.0.12
 * Error-page address bar button is IE8's red shield
 * Settings in Manage Add-ons opens the extension's own options page
