@@ -44,6 +44,13 @@
 			if (Services.prefs.getBoolPref(PREF, false)) return closeAll(event);
 
 			const args = { result: null, always: false, viaKeyboard: lastKey > lastMouse && Date.now() - lastKey < 1500, viaAlt: lastAlt > lastMouse && Date.now() - lastAlt < 1500 };
+			// A minimized window reports a position of -32000,-32000 and its dialog is placed there, off the screen. That is why closing all windows at once
+			// from the taskbar showed a dialog for only one window. Bring the window back first so its dialog is on the screen.
+			if (window.windowState === window.STATE_MINIMIZED) {
+				window.restore();
+				const t0 = Date.now();
+				Services.tm.spinEventLoopUntil("ie8closetabs:restore", () => window.windowState !== window.STATE_MINIMIZED || Date.now() - t0 > 1500);
+			}
 			window.openDialog(URL, "_blank", "chrome,dialog=yes,modal,dependent,titlebar,close,resizable=no", args);
 			if (args.result === "all") {
 				if (args.always) Services.prefs.setBoolPref(PREF, true);

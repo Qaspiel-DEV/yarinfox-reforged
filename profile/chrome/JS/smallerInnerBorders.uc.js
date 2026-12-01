@@ -19,7 +19,10 @@ function applySmallBorderHack() {
 		if (root.getAttribute('sizemode') === 'maximized') {
 			root.removeAttribute('chromemargin');
 		} else {
-			root.setAttribute('chromemargin', '2,2,2,2');
+			// Only the top margin is set (-1 leaves a side or the bottom as the normal frame). Setting 2 on every side made the visible frame stick 2px outside the
+			// window rectangle, so those edges could not be grabbed to resize and clicks fell through to the windows behind. The top is what makes the glass
+			// area draggable like IE8's; the layout is the same as before.
+			root.setAttribute('chromemargin', '2,-1,-1,-1');
 		}
 	}
 

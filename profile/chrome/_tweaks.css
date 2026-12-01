@@ -1347,3 +1347,27 @@ menupopup[ie8ctx2] { min-width: 150px !important; }
 }
 #main-window menupopup[ie8ctx2]::part(content) { padding: 0 !important; }
 #main-window menupopup[ie8ctx2] > :is(menuitem, menu) > .menu-iconic-text { margin-inline-start: -3px !important; }
+
+/* ===== Tab drag insertion marker: IE8 shows two black arrows, one above the tab row pointing down and one below pointing up ===== */
+.tab-drop-indicator {
+  background-color: transparent !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 4h7L3.5 0z' fill='%23000'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: center top, center bottom !important;
+  background-size: 7px 4px, 7px 4px !important;
+  margin-bottom: -2px !important;
+}
+
+/* ===== Keyboard focus on a tab: IE8 draws the plain Windows dotted focus rectangle (1px, black) just inside the tab, not Firefox's blue ring ===== */
+#tabbrowser-tabs[tablist-has-focus] .tabbrowser-tab.tablist-keyboard-focus > .tab-stack > .tab-background {
+  outline: 1px dotted #000 !important;
+  outline-offset: -3px !important;
+}
+
+/* A tab that is pressed while already selected gets the dotted focus rectangle, as in IE8 (set by IE8TabDrag.uc.js) */
+.tabbrowser-tab[ie8focus] > .tab-stack > .tab-background {
+  outline: 1px dotted #000 !important;
+  outline-offset: -3px !important;
+}

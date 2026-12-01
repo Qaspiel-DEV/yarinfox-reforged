@@ -419,33 +419,33 @@ notification-message[message-bar-type="infobar"]::before {
 @media (-moz-platform: windows-win8), (-moz-windows-glass), (-moz-windows-default-theme) {
   @media not (-moz-windows-classic: 1) {
     @media not (-moz-windows-compositor: 0) {
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar]) #nav-bar
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar]) #nav-bar
       {
         padding-left: 2px !important;
         padding-right: 2px !important;
         padding-top: calc(var(--titlebar-height) + 10px) !important;
       }
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar], [sizemode="maximized"]) #nav-bar {
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar], [sizemode="maximized"]) #nav-bar {
         padding-top: 3px !important;
       }
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar], [sizemode="fullscreen"], [sizemode="maximized"]) .titlebar-buttonbox-container,
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar], [sizemode="fullscreen"], [sizemode="maximized"]) .titlebar-buttonbox {
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar], [sizemode="fullscreen"], [sizemode="maximized"]) .titlebar-buttonbox-container,
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar], [sizemode="fullscreen"], [sizemode="maximized"]) .titlebar-buttonbox {
         top: calc(var(--titlebar-height) * -1 + 2px) !important;
       }
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar]) .titlebar-buttonbox-container,
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar]) .titlebar-buttonbox {
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar]) .titlebar-buttonbox-container,
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar]) .titlebar-buttonbox {
         display: flex !important;
       }
       :root[tabsintitlebar][sizemode="maximized"] #nav-bar,
-      :root[chromemargin="2,2,2,2"][sizemode="maximized"] #nav-bar {
+      :root[chromemargin="2,-1,-1,-1"][sizemode="maximized"] #nav-bar {
         padding-right: 0 !important;
         padding-top: calc(var(--titlebar-height) + 14px) !important;
       }
-      :root[chromemargin="2,2,2,2"][sizemode="maximized"] #titlebar::after {
+      :root[chromemargin="2,-1,-1,-1"][sizemode="maximized"] #titlebar::after {
         height: calc(100% - 64px) !important;
         top: 62px !important;
       }
-      :root[chromemargin="2,2,2,2"]:not([tabsintitlebar], [sizemode="maximized"]) #titlebar::after {
+      :root[chromemargin="2,-1,-1,-1"]:not([tabsintitlebar], [sizemode="maximized"]) #titlebar::after {
         height: calc(100% - 34px) !important;
         top: 32px !important;
       }

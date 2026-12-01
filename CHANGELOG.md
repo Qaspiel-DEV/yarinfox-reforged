@@ -2,6 +2,14 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.14
++ Dragging a tab shows IE8's two black arrows where it will land, using IE8's own rules for where they appear; the tab moves when you let go
++ A tab can be dropped onto another window's tab strip
++ Pressing a tab that is already selected, or focusing it with the keyboard, shows IE8's dotted focus rectangle
+* While dragging, the pointer is IE8's own tab-drag cursor over the tab strip and its red circle elsewhere (original cursors from ieframe.dll)
+* Smaller Inner Borders: only the top 2 pixels of the frame sit outside the window; the sides and bottom can be grabbed to resize again
+* Closing several windows at once from the taskbar: a minimized window is restored so its "close all tabs" question can be seen
+
 ## v1.0.13
 * Feeds button: dropdown arrow is centred in its hover frame, as on Home and Print
 * Reopen closed tabs, the home page list and the tab list show the same icon as the tab for pages without an icon (New Tab, Troubleshooting Information)
