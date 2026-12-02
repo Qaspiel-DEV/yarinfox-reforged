@@ -40,12 +40,14 @@
 
 	// Pressing the button shows the dotted focus rectangle. It stays when the press ends elsewhere (no tab opens, the button keeps the focus)
 	// and goes when the focus moves on: a click anywhere else, or the new tab being selected after a click.
-	function clear() { for (const id of IDS) document.getElementById(id)?.removeAttribute("ie8focus"); }
+	function clear() { for (const id of IDS) { const b = document.getElementById(id); b?.removeAttribute("ie8focus"); b?.removeAttribute("ie8pressed"); } }
 	window.addEventListener("mousedown", e => {
 		const b = buttonOf(e);
-		if (b && e.button === 0) { clear(); b.setAttribute("ie8focus", "true"); }
+		if (b && e.button === 0) { clear(); b.setAttribute("ie8focus", "true"); b.setAttribute("ie8pressed", "true"); }
 		else if (!b) clear();
 	}, true);
+	// the pressed look lasts as long as the mouse button is held, wherever the pointer goes
+	window.addEventListener("mouseup", () => { for (const id of IDS) document.getElementById(id)?.removeAttribute("ie8pressed"); }, true);
 	window.addEventListener("TabSelect", clear);
 	window.addEventListener("blur", clear);
 })();

@@ -136,8 +136,23 @@
 			Services.obs.addObserver({ observe() { if (S.installing) launchHelper(); } }, "quit-application");
 		}
 		// quitting goes through every window's own close prompt; if it is cancelled the browser stays open and nothing is installed
+		// Closing is not finished when quit() returns, so a cancelled close prompt is noticed on each window's close handler instead
+		const wrapped = [];
+		for (const w of Services.wm.getEnumerator("navigator:browser")) {
+			const orig = w.onclose;
+			w.onclose = function (event) {
+				const result = typeof orig === "function" ? orig.call(w, event) : true;
+				if (result === false) S.installing = false;
+				return result;
+			};
+			wrapped.push([w, orig]);
+		}
+		// a vetoed quit leaves nothing running: undo the wrapping and the flag after a while at the latest
+		setTimeout(() => {
+			for (const [w, orig] of wrapped) { try { w.onclose = orig; } catch (e) { /* window gone */ } }
+			S.installing = false;
+		}, 10 * 60 * 1000);
 		Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
-		if (!Services.startup.shuttingDown) S.installing = false;
 	}
 
 	function launchHelper() {

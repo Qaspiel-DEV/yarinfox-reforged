@@ -1372,18 +1372,30 @@ menupopup[ie8ctx2] { min-width: 150px !important; }
   outline-offset: -3px !important;
 }
 
-/* ===== New Tab button, as measured in the IE8 shell: pressed (and while it keeps the focus after a press that opened no tab) it shows its icon,
-   the hover background (also while the press has moved off the button) and the dotted focus rectangle ===== */
-#tabs-newtab-button:is(:active, [ie8focus]),
-#new-tab-button:is(:active, [ie8focus]) {
+/* ===== New Tab button, as measured pixel by pixel in the IE8 shell: the hover blue starts one row higher than the tabs' (so it begins 1px lower here), while pressed
+   it has the hover background (also when the press has moved off the button), and from the press on it shows its icon and a dotted focus rectangle (1px dots,
+   3px inside the border, 2px above the tab strip line; set by IE8NewTabButton.uc.js). The rectangle stays when the press ends off the button and goes
+   when the focus moves on ===== */
+#TabsToolbar :is(#tabs-newtab-button, #new-tab-button):hover {
+  background-image: linear-gradient(to bottom, rgb(160, 199, 248), rgb(239, 244, 251)) !important;
+}
+#TabsToolbar :is(#tabs-newtab-button, #new-tab-button)[ie8focus] {
   list-style-image: url('images/newtab.png') !important;
+  background-image:
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 2px),
+    none !important;
+  background-size: calc(100% - 4px) 1px, calc(100% - 4px) 1px, 1px calc(100% - 4px), 1px calc(100% - 4px), auto !important;
+  background-position: left 2px top 2px, left 2px bottom 1px, left 2px top 2px, right 2px top 2px, 0 0 !important;
+  background-repeat: no-repeat !important;
 }
-#tabs-newtab-button:active,
-#new-tab-button:active {
-  background-image: linear-gradient(to bottom, rgb(163, 201, 248), rgb(242, 246, 251)) !important;
-}
-#tabs-newtab-button:is(:active, [ie8focus]),
-#new-tab-button:is(:active, [ie8focus]) {
-  outline: 1px dotted #000 !important;
-  outline-offset: -3px !important;
+#TabsToolbar :is(#tabs-newtab-button, #new-tab-button)[ie8focus]:is(:hover, [ie8pressed]) {
+  background-image:
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(90deg, #000 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 2px),
+    repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 2px),
+    linear-gradient(to bottom, rgb(160, 199, 248), rgb(239, 244, 251)) !important;
 }
