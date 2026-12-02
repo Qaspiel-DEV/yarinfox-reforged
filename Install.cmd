@@ -6,4 +6,4 @@ if %errorlevel% neq 0 (
   exit /b
 )
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0powershell\Install-YarinfoxReforged.ps1"
-pause
+if /i not "%~1"=="/auto" pause

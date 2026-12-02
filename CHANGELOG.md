@@ -4,6 +4,7 @@ Key: + added, - removed, * changed. The first entry is measured against YarinFox
 
 ## v1.0.15
 * Smaller Inner Borders: the top edge now uses the system frame like the sides and bottom, so it can be grabbed to resize, also when snapped, instead of the pointer falling through to the desktop
++ Update check: on every start the browser looks for a newer release on Codeberg. If there is one, a balloon drops from the Help button (which is shown at the right end of the command bar for the moment if it is hidden), "What's New in Internet Explorer 8" becomes "Update Available for Internet Explorer 8", and the update downloads in the background. Choosing it closes the browser (with its close prompt), runs Install.cmd, and starts the browser again with the caches cleared on the release's changelog
 
 ## v1.0.14
 + Dragging a tab shows IE8's two black arrows where it will land, using IE8's own rules for where they appear; the tab moves when you let go

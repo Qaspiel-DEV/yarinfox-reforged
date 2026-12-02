@@ -3,6 +3,7 @@
 Releases are hosted on Codeberg (https://codeberg.org/qaspiel/yarinfox-reforged). GitHub is not used.
 
 1. Add a section for the new version at the top of `CHANGELOG.md`. Use `+` for added, `-` for removed, `*` for changed.
+   Also set the version in `profile/chrome/yarinfox-version.txt` to the new version (no `v`): the update check in the browser compares it with the latest Codeberg release, and the release must carry the installer zip and its SHA-256 in the description.
 2. Commit, tag `vX.Y.Z` and push `main` and the tag to the `codeberg` remote.
 3. Create the Codeberg release. Start its description with `Changes:` and that version's changelog section, then the SHA-256 of the files.
 4. Attach `yarinfox-reforged-installer-nocturne-3.6.0.zip` (the repository plus `release/yarinfox-reforged-binaries-nocturne-3.6.0.zip`).

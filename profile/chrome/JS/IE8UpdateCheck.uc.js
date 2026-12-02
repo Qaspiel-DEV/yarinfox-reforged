@@ -1,0 +1,273 @@
+// ==UserScript==
+// @name			IE8 Update Check
+// @description 	On every start, looks for a newer Yarinfox Reforged release on Codeberg. When there is one: a balloon drops from the Help button, "What's New in Internet Explorer 8" becomes "Update Available for Internet Explorer 8", the update downloads in the background, and choosing the item closes the browser, runs Install.cmd, and starts the browser again (startup cache cleared) on the release's changelog.
+// @author			Cortana
+// @include			main
+// ==/UserScript==
+
+(function () {
+	if (location != "chrome://browser/content/browser.xhtml") return;
+	if (window.__ie8UpdateCheck) return;
+	window.__ie8UpdateCheck = true;
+
+	const API = "https://codeberg.org/api/v1/repos/qaspiel/yarinfox-reforged/releases/latest";
+	const RELEASE_PAGE = "https://codeberg.org/qaspiel/yarinfox-reforged/releases/tag/";
+	const BUTTON = "cBHelpMenuButton";
+	const TITLE = "Update Available for Internet Explorer 8";
+	// Prefs for testing: RinFox.Update.Check (false = never look), RinFox.Update.TestFromVersion (pretend this version is installed),
+	// RinFox.Update.DryRun (everything except the install: closes, restarts, opens the changelog)
+	const PREF = "RinFox.Update.";
+
+	// one state for all windows
+	const { XPCOMUtils } = ChromeUtils.importESModule("resource://gre/modules/XPCOMUtils.sys.mjs");
+	const S = (XPCOMUtils._yfrUpdate ||= { started: false, latest: null, ready: false, downloading: false, wantInstall: false, installing: false, observer: false });
+
+	const parse = v => String(v).replace(/^v/i, "").split(".").map(n => parseInt(n, 10) || 0);
+	function newer(a, b) {
+		const x = parse(a), y = parse(b);
+		for (let i = 0; i < Math.max(x.length, y.length); i++) {
+			const d = (x[i] || 0) - (y[i] || 0);
+			if (d) return d > 0;
+		}
+		return false;
+	}
+
+	async function localVersion() {
+		const test = Services.prefs.getStringPref(PREF + "TestFromVersion", "");
+		if (test) return test;
+		try { return (await IOUtils.readUTF8(PathUtils.join(PathUtils.profileDir, "chrome", "yarinfox-version.txt"))).trim(); } catch (e) { return ""; }
+	}
+
+	// ---- menu items: "What's New in Internet Explorer 8" turns into the update item ---------------------------------------------
+	function swapItems(root) {
+		if (!S.latest) return;
+		for (const el of root.querySelectorAll("#cBHelp_whatsNewInIE, menuitem[label^=\"What's New in Internet Explorer\"]")) {
+			if (el.hasAttribute("ie8update")) continue;
+			el.setAttribute("ie8update", "true");
+			el.removeAttribute("locale");
+			el.setAttribute("label", TITLE);
+			el.setAttribute("accesskey", "U");
+		}
+	}
+	document.addEventListener("popupshowing", e => { if (S.latest && e.target.localName === "menupopup") swapItems(e.target); });
+	window.addEventListener("command", e => {
+		const t = e.target;
+		if (t && t.getAttribute && t.getAttribute("ie8update") === "true") {
+			e.stopImmediatePropagation();
+			e.preventDefault();
+			startInstall();
+		}
+	}, true);
+
+	// ---- the check and the download ----------------------------------------------------------------------------------------------
+	async function check() {
+		const ctl = new AbortController();
+		const timer = setTimeout(() => ctl.abort(), 20000);
+		let rel;
+		try {
+			const r = await fetch(API, { signal: ctl.signal, cache: "no-store", headers: { Accept: "application/json" } });
+			if (!r.ok) return;
+			rel = await r.json();
+		} finally { clearTimeout(timer); }
+		const local = await localVersion();
+		if (!rel || !rel.tag_name || !local || !newer(rel.tag_name, local)) return;
+		const asset = (rel.assets || []).find(a => /installer.*\.zip$/i.test(a.name));
+		if (!asset) return;
+		S.tag = rel.tag_name;
+		S.latest = rel.tag_name.replace(/^v/i, "");
+		S.url = asset.browser_download_url;
+		S.shas = ((rel.body || "").match(/\b[0-9A-Fa-f]{64}\b/g) || []).map(h => h.toUpperCase());
+		S.dir = PathUtils.join(PathUtils.tempDir, "yarinfox-reforged-update");
+		S.zip = PathUtils.join(S.dir, "installer-" + S.latest + ".zip");
+		for (const w of Services.wm.getEnumerator("navigator:browser")) {
+			try { w.document.querySelectorAll("#cBHelpMenuButton menupopup, #ie8-help-menuPopup").forEach(p => w.__ie8UpdateSwap?.(p)); } catch (e) { /* ignore */ }
+		}
+		showBalloon();
+		download();
+	}
+	window.__ie8UpdateSwap = swapItems;
+
+	async function sha256(path) {
+		const bytes = await IOUtils.read(path);
+		const d = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+		return Array.from(d, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+	}
+
+	async function download() {
+		if (S.downloading || S.ready) return;
+		S.downloading = true;
+		try {
+			await IOUtils.makeDirectory(S.dir, { ignoreExisting: true });
+			let ok = false;
+			if (await IOUtils.exists(S.zip)) ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
+			if (!ok) {
+				const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
+				await Downloads.fetch(S.url, S.zip);
+				ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
+			}
+			if (!ok) { await IOUtils.remove(S.zip, { ignoreAbsent: true }); throw new Error("checksum does not match"); }
+			await IOUtils.writeUTF8(PathUtils.join(S.dir, "update.ps1"), HELPER);
+			S.ready = true;
+		} catch (e) {
+			console.error("IE8 update download", e);
+		}
+		S.downloading = false;
+		if (S.ready && S.wantInstall) startInstall();
+	}
+
+	// ---- choosing the update: ask, close the browser (with its own close prompt), install, start again ------------------------
+	async function startInstall() {
+		if (S.installing) return;
+		if (!S.ready) {
+			S.wantInstall = true; // asked as soon as the download is done
+			if (!S.downloading) download();
+			return;
+		}
+		S.wantInstall = false;
+		const win = Services.wm.getMostRecentWindow("navigator:browser") || window;
+		const p = Services.prompt;
+		const flags = p.BUTTON_TITLE_IS_STRING * p.BUTTON_POS_0 + p.BUTTON_TITLE_IS_STRING * p.BUTTON_POS_1 + p.BUTTON_POS_0_DEFAULT;
+		const answer = p.confirmEx(win, "", "Install the update for Internet Explorer 8?", flags,
+			"Close and install the update\nInternet Explorer 8 closes, installs version " + S.latest + " and starts again.", "Not now", null, null, {});
+		if (answer !== 0) return;
+		S.installing = true;
+		if (!S.observer) {
+			S.observer = true;
+			Services.obs.addObserver({ observe() { if (S.installing) launchHelper(); } }, "quit-application");
+		}
+		// quitting goes through every window's own close prompt; if it is cancelled the browser stays open and nothing is installed
+		Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
+		if (!Services.startup.shuttingDown) S.installing = false;
+	}
+
+	function launchHelper() {
+		try {
+			S.installing = false;
+			const ps = Services.dirsvc.get("SysD", Ci.nsIFile);
+			ps.append("WindowsPowerShell"); ps.append("v1.0"); ps.append("powershell.exe");
+			const exe = Services.dirsvc.get("XREExeF", Ci.nsIFile).path;
+			const args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", PathUtils.join(S.dir, "update.ps1"),
+				"-ProcId", String(Services.appinfo.processID), "-Zip", S.zip, "-Exe", exe, "-Version", S.latest,
+				"-VersionFile", PathUtils.join(PathUtils.profileDir, "chrome", "yarinfox-version.txt"), "-Url", RELEASE_PAGE + S.tag];
+			if (Services.prefs.getBoolPref(PREF + "DryRun", false)) args.push("-DryRun");
+			const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+			proc.init(ps);
+			proc.run(false, args, args.length);
+		} catch (e) {
+			console.error("IE8 update helper", e);
+		}
+	}
+
+	// Runs after the browser has closed: waits for it, installs, starts it again with the caches cleared on the changelog page.
+	const HELPER = [
+		"param([int]$ProcId,[string]$Zip,[string]$Exe,[string]$Version,[string]$VersionFile,[string]$Url,[switch]$DryRun)",
+		"$dir = Split-Path -Parent $Zip",
+		"$log = Join-Path $dir 'update.log'",
+		"function Log($m) { Add-Content -LiteralPath $log -Value ((Get-Date -Format s) + ' ' + $m) }",
+		"try {",
+		"  try { Wait-Process -Id $ProcId -Timeout 90 -ErrorAction SilentlyContinue } catch { }",
+		"  $name = [IO.Path]::GetFileNameWithoutExtension($Exe)",
+		"  $t = 0; while ((Get-Process -Name $name -ErrorAction SilentlyContinue) -and $t -lt 60) { Start-Sleep -Seconds 1; $t++ }",
+		"  if (-not $DryRun) {",
+		"    $dest = Join-Path $dir 'extracted'",
+		"    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }",
+		"    Expand-Archive -LiteralPath $Zip -DestinationPath $dest -Force",
+		"    $cmd = Get-ChildItem -LiteralPath $dest -Recurse -Filter Install.cmd | Select-Object -First 1",
+		"    if (-not $cmd) { throw 'Install.cmd not found in the update' }",
+		"    $q = [string][char]34",
+		"    Start-Process -FilePath cmd.exe -ArgumentList ('/c ' + $q + $q + $cmd.FullName + $q + ' /auto' + $q) -Verb RunAs -Wait",
+		"  }",
+		"} catch { Log $_.Exception.Message }",
+		"$ok = $DryRun.IsPresent",
+		"try { if ((Get-Content -LiteralPath $VersionFile -Raw).Trim() -eq $Version) { $ok = $true } } catch { }",
+		"$a = @('-purgecaches')",
+		"if ($ok) { $a += @('-new-tab', $Url) }",
+		"Start-Process -FilePath $Exe -ArgumentList $a",
+		"try { Remove-Item -LiteralPath (Join-Path $dir 'extracted') -Recurse -Force -ErrorAction SilentlyContinue } catch { }",
+	].join("\r\n");
+
+	// ---- the balloon from the Help button ------------------------------------------------------------------------------------------
+	async function showBalloon() {
+		try {
+			let btn = document.getElementById(BUTTON);
+			let temp = false;
+			if (!btn) {
+				// the button is in "Add or remove commands": put it at the right end of the command bar until the balloon is gone
+				btn = gNavToolbox.palette && gNavToolbox.palette.querySelector("#" + BUTTON);
+				const target = document.getElementById("TabsToolbar-customization-target");
+				if (!btn || !target) return;
+				target.appendChild(btn);
+				temp = true;
+			}
+			const putBack = () => {
+				if (!temp) return;
+				temp = false;
+				const move = () => { try { gNavToolbox.palette.appendChild(btn); } catch (e) { /* ignore */ } };
+				if (btn.open) btn.addEventListener("popuphidden", () => setTimeout(move, 0), { once: true });
+				else move();
+			};
+			await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+			const rect = btn.getBoundingClientRect();
+			if (!rect.width) { putBack(); return; }
+
+			const NS = "http://www.w3.org/1999/xhtml";
+			const W = 300;
+			const tipX = rect.left + rect.width / 2;
+			const left = Math.max(4, Math.min(window.innerWidth - W - 4, tipX - (W - 40)));
+			const tail = Math.max(14, Math.min(W - 26, tipX - left));
+			document.getElementById("ie8-update-balloon")?.remove();
+			const box = document.createElementNS(NS, "div");
+			box.id = "ie8-update-balloon";
+			box.style.cssText = "position:fixed;z-index:2147483000;box-sizing:border-box;width:" + W + "px;left:" + Math.round(left) + "px;top:" + Math.round(rect.bottom + 6) + "px;" +
+				"padding:9px 28px 10px 12px;background:#ffffe1;border:1px solid #767676;border-radius:6px;box-shadow:2px 3px 4px rgba(0,0,0,.35);" +
+				"font:12px 'Segoe UI',Tahoma,sans-serif;color:#000;opacity:0;transition:opacity .15s linear;cursor:default;-moz-user-select:none;user-select:none;";
+			const arrow = document.createElementNS(NS, "div");
+			arrow.style.cssText = "position:absolute;top:-6px;left:" + Math.round(tail - 5) + "px;width:10px;height:10px;background:#ffffe1;border-left:1px solid #767676;border-top:1px solid #767676;transform:rotate(45deg);";
+			const title = document.createElementNS(NS, "div");
+			title.textContent = TITLE;
+			title.style.cssText = "font-weight:bold;margin-bottom:3px;";
+			const text = document.createElementNS(NS, "div");
+			text.textContent = "Version " + S.latest + " is available. Click here to install it.";
+			const x = document.createElementNS(NS, "div");
+			x.textContent = "×";
+			x.style.cssText = "position:absolute;right:7px;top:3px;font-size:17px;line-height:17px;color:#444;cursor:default;";
+			box.append(arrow, title, text, x);
+			document.documentElement.appendChild(box);
+			requestAnimationFrame(() => requestAnimationFrame(() => { box.style.opacity = "1"; }));
+
+			let closed = false;
+			const close = () => {
+				if (closed) return;
+				closed = true;
+				box.style.opacity = "0";
+				setTimeout(() => { box.remove(); putBack(); }, 200);
+			};
+			x.addEventListener("click", e => { e.stopPropagation(); close(); });
+			box.addEventListener("click", () => { close(); startInstall(); });
+			setTimeout(close, 12000);
+		} catch (e) {
+			console.error("IE8 update balloon", e);
+		}
+	}
+
+	// ---- start: once per launch, a few seconds after the first window is up ----------------------------------------------
+	function go() {
+		if (S.started) return;
+		S.started = true;
+		if (!Services.prefs.getBoolPref(PREF + "Check", true)) return;
+		setTimeout(() => check().catch(e => console.error("IE8 update check", e)), 4000);
+	}
+	if (window.gBrowserInit && gBrowserInit.delayedStartupFinished) {
+		go();
+	} else {
+		const obs = {
+			observe(subject, topic) {
+				if (subject === window) {
+					Services.obs.removeObserver(obs, topic);
+					go();
+				}
+			},
+		};
+		Services.obs.addObserver(obs, "browser-delayed-startup-finished");
+	}
+})();
