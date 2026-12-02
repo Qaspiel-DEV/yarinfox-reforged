@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.16
+* Tooltips: a tooltip over a web page no longer keeps its old text when the pointer moves on, and no longer stays over empty space; a tooltip that opens after the pointer has already left its element is not shown
+
 ## v1.0.15
 + Update check: on every start the browser looks for a newer release on Codeberg. When there is one:
 + A balloon drops from the Help button. If that button is hidden in "Add or remove commands", it shows at the right end of the command bar until the balloon is gone, then goes back

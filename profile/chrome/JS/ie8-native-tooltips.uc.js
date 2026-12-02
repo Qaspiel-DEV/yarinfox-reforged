@@ -65,7 +65,7 @@
 		return ti;
 	}
 
-	let shown = false, trigger = null, autoHide = null, haveTool = false;
+	let shown = false, trigger = null, autoHide = null, haveTool = false, lastText = null, sx = 0, sy = 0;
 	function show(text, x, y) {
 		if (!hTip) return;
 		const dpr = window.devicePixelRatio || 1;
@@ -76,24 +76,28 @@
 		SendMessageW(hTip, TTM_TRACKPOSITION, 0, ctypes.cast(ctypes.intptr_t(((py & 0xFFFF) << 16) | (px & 0xFFFF)), ctypes.voidptr_t));
 		SendMessageW(hTip, TTM_TRACKACTIVATE, 1, ctypes.cast(ti.address(), ctypes.voidptr_t));
 		shown = true;
+		lastText = text; sx = x; sy = y;
 		clearTimeout(autoHide);
 		autoHide = setTimeout(hide, 5000); // as IE8: a tooltip goes away by itself after a few seconds
 	}
 	function hide() {
 		clearTimeout(autoHide);
-		if (!shown || !hTip) { shown = false; trigger = null; return; }
+		if (!shown || !hTip) { shown = false; trigger = null; lastText = null; return; }
 		try {
 			const ti = toolInfo("");
 			SendMessageW(hTip, TTM_TRACKACTIVATE, 0, ctypes.cast(ti.address(), ctypes.voidptr_t));
 		} catch (e) {}
-		shown = false; trigger = null;
+		shown = false; trigger = null; lastText = null;
 	}
 
 	// ---- take over Firefox's tooltips -----------------------------------------------------------------------------------
 	let mx = 0, my = 0;
 	window.addEventListener("mousemove", e => {
 		mx = e.screenX; my = e.screenY;
-		if (shown && trigger && !(trigger.contains && trigger.contains(e.target)) && e.target !== trigger) hide();
+		if (!shown) return;
+		if (trigger) { if (!(trigger.contains && trigger.contains(e.target)) && e.target !== trigger) hide(); }
+		// a page's tooltip has no trigger element: it goes when the pointer has moved away from where it was shown
+		else if (Math.hypot(e.screenX - sx, e.screenY - sy) > 6) hide();
 	}, true);
 	for (const t of ["mousedown", "keydown", "wheel", "blur", "dragstart"]) window.addEventListener(t, hide, true);
 	document.addEventListener("mouseleave", hide, true);
@@ -112,6 +116,16 @@
 		return (tt.textContent || "").trim();
 	}
 
+	// a tooltip that opens after the pointer has already left its element (it was waiting to appear) must not show: its text would sit over empty space
+	function pointerOver(node) {
+		if (!node || !node.getBoundingClientRect) return true;
+		try {
+			const r = node.getBoundingClientRect();
+			const x = mx - window.mozInnerScreenX, y = my - window.mozInnerScreenY;
+			return x >= r.left - 2 && x <= r.right + 2 && y >= r.top - 2 && y <= r.bottom + 2;
+		} catch (err) { return true; }
+	}
+
 	function onShowing(e) {
 		// Firefox's default tooltip is an anonymous <tooltip>; the event is re-targeted to the window, so use originalTarget
 		const tt = e.originalTarget && e.originalTarget.localName === "tooltip" ? e.originalTarget : e.target;
@@ -121,7 +135,8 @@
 		if (!text) return;
 		e.preventDefault(); // no Firefox tooltip
 		const node = tt.triggerNode || null;
-		if (shown && trigger === node) return;
+		if (!pointerOver(node)) return;
+		if (node && shown && trigger === node && text === lastText) return;
 		trigger = node;
 		show(text, mx, my);
 	}
@@ -133,7 +148,8 @@
 		if (!text) return;
 		const node = tt.triggerNode || null;
 		try { tt.hidePopup(); } catch (err) {}
-		if (shown && trigger === node) return;
+		if (!pointerOver(node)) return;
+		if (node && shown && trigger === node && text === lastText) return;
 		trigger = node;
 		show(text, mx, my);
 	}
