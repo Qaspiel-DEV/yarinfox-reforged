@@ -138,6 +138,9 @@
 	// Which tooltips may show: one for an element the pointer is still over, or a web page's own tooltip (no trigger element) while the pointer is over the page.
 	// Anything else is a leftover (a tab tooltip whose tab has since gone, for example) and its text would be about something the pointer is not on.
 	function acceptable(tt, node) {
+		// an element inside a page (the Welcome page, New Tab page) has coordinates of its own document, so they cannot be compared with the pointer here;
+		// Firefox has decided about those itself and a tooltip it refused never gets this far
+		if (node && node.ownerDocument && node.ownerDocument !== document) return true;
 		if (node) return pointerOver(node);
 		if (tt.id === "remoteBrowserTooltip" || tt.id === "aHTMLTooltip") return pointerOver(window.gBrowser && gBrowser.selectedBrowser);
 		return false;
