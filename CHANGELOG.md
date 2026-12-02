@@ -3,9 +3,15 @@
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
 ## v1.0.15
-* Smaller Inner Borders: the top edge now uses the system frame like the sides and bottom, so it can be grabbed to resize, also when snapped, instead of the pointer falling through to the desktop
-+ Update check: on every start the browser looks for a newer release on Codeberg. If there is one, a balloon drops from the Help button (which is shown at the right end of the command bar for the moment if it is hidden), "What's New in Internet Explorer 8" becomes "Update Available for Internet Explorer 8", and the update downloads in the background. Choosing it closes the browser (with its close prompt), runs Install.cmd, and starts the browser again with the caches cleared on the release's changelog
-* New Tab button behaves like IE8's (measured in the IE8 shell): the dotted focus rectangle shows while it is pressed and stays if the press ends off the button; holding it or right-clicking it shows no containers menu; the middle button does nothing
++ Update check: on every start the browser looks for a newer release on Codeberg. When there is one:
++ A balloon drops from the Help button. If that button is hidden in "Add or remove commands", it shows at the right end of the command bar until the balloon is gone, then goes back
++ "What's New in Internet Explorer 8" becomes "Update Available for Internet Explorer 8", in the Help button's menu and in the menu bar. Without a newer release it stays as it was
++ The update downloads in the background and is checked against the SHA-256 in the release. Choosing the item asks first, then closes the browser (with its normal close prompt), runs Install.cmd, and starts the browser again with the caches cleared on the new release's changelog
+* New Tab button behaves like IE8's, measured pixel by pixel in the IE8 shell: pressing it shows its icon, the hover background (even if the pointer moves off while held) and the dotted focus rectangle; if the press ends off the button, no tab opens and the rectangle stays
+- New Tab button: holding it or right-clicking it no longer shows the containers menu, and the middle button no longer opens a tab (IE8 does neither)
+* The dotted focus rectangle (on a pressed tab or the New Tab button) goes as soon as the focus moves anywhere else: a press on another part of the window or the page, or another window or program, as in Windows
+* Smaller Inner Borders: the top edge now uses the system frame like the sides and bottom, so it can be grabbed to resize, also when the window is snapped, instead of the pointer falling through to the desktop
+* Install.cmd takes /auto (no "press any key" at the end), used by the updater
 
 ## v1.0.14
 + Dragging a tab shows IE8's two black arrows where it will land, using IE8's own rules for where they appear; the tab moves when you let go
