@@ -66,6 +66,15 @@
 	}
 
 	let shown = false, trigger = null, autoHide = null, haveTool = false, lastText = null, sx = 0, sy = 0;
+	// Diagnostics, off unless the pref RinFox.Tooltips.Log is true: every tooltip is noted in %TEMP%\ie8tips.log (what it says, which element it belongs to, where the pointer is)
+	function logTip(text, via) {
+		try {
+			if (!Services.prefs.getBoolPref("RinFox.Tooltips.Log", false)) return;
+			const n = window.__ie8TipCtx || {};
+			const d = n.node ? (n.node.localName + "#" + (n.node.id || "") + "." + (n.node.className || "")).slice(0, 80) : "none";
+			IOUtils.writeUTF8(PathUtils.join(PathUtils.tempDir, "ie8tips.log"), new Date().toISOString() + " " + via + " tt=" + (n.tt ? n.tt.id : "?") + " node=" + d + " over=" + n.over + " ptr=" + mx + "," + my + " text=" + JSON.stringify(String(text).slice(0, 80)) + String.fromCharCode(10), { mode: "appendOrCreate" });
+		} catch (e) { /* ignore */ }
+	}
 	function show(text, x, y) {
 		if (!hTip) return;
 		const dpr = window.devicePixelRatio || 1;
@@ -139,13 +148,17 @@
 		const tt = e.originalTarget && e.originalTarget.localName === "tooltip" ? e.originalTarget : e.target;
 		if (!tt || tt.localName !== "tooltip") return;
 		if (!hTip) return;
+		// Firefox's own handler already refused it (the hovered thing has no tooltip text): the label it leaves behind is old text from an earlier tooltip
+		if (e.defaultPrevented) return;
 		const text = tipText(tt);
 		if (!text) return;
 		e.preventDefault(); // no Firefox tooltip
 		const node = tt.triggerNode || null;
-		if (!acceptable(tt, node)) return;
+		window.__ie8TipCtx = { tt, node, over: acceptable(tt, node) };
+		if (!acceptable(tt, node)) { logTip(text, "BLOCKED"); return; }
 		if (node && shown && trigger === node && text === lastText) return;
 		trigger = node;
+		logTip(text, "show");
 		show(text, mx, my);
 	}
 	// some tooltips (the tab tooltip) are not announced by a popupshowing that can be cancelled: close them as soon as they open
@@ -156,9 +169,11 @@
 		if (!text) return;
 		const node = tt.triggerNode || null;
 		try { tt.hidePopup(); } catch (err) {}
-		if (!acceptable(tt, node)) return;
+		window.__ie8TipCtx = { tt, node, over: acceptable(tt, node) };
+		if (!acceptable(tt, node)) { logTip(text, "BLOCKED"); return; }
 		if (node && shown && trigger === node && text === lastText) return;
 		trigger = node;
+		logTip(text, "show");
 		show(text, mx, my);
 	}
 	// bubbling phase: the tooltip's own handlers (the tab and page tooltips fill in their text on popupshowing) have run by then
