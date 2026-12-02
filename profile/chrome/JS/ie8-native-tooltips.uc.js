@@ -146,6 +146,22 @@
 		return false;
 	}
 
+	// Firefox sets a page tooltip's label right before it opens it. A label that was set a while ago and not touched since is left over from an earlier tooltip
+	// (hover an item with a tooltip, then something without one, and the old text is still in the label).
+	const PAGE_TIPS = new Set(["aHTMLTooltip", "remoteBrowserTooltip"]);
+	const watched = new WeakSet();
+	function watchLabel(tt) {
+		if (watched.has(tt)) return;
+		watched.add(tt);
+		try { new MutationObserver(() => { tt._ie8LabelStamp = Date.now(); }).observe(tt, { attributes: true, attributeFilter: ["label"] }); } catch (err) { /* ignore */ }
+	}
+	for (const id of PAGE_TIPS) { const el = document.getElementById(id); if (el) watchLabel(el); }
+	function staleLabel(tt) {
+		if (!PAGE_TIPS.has(tt.id)) return false;
+		watchLabel(tt);
+		return !!tt._ie8LabelStamp && Date.now() - tt._ie8LabelStamp > 1500;
+	}
+
 	function onShowing(e) {
 		// Firefox's default tooltip is an anonymous <tooltip>; the event is re-targeted to the window, so use originalTarget
 		const tt = e.originalTarget && e.originalTarget.localName === "tooltip" ? e.originalTarget : e.target;
@@ -153,6 +169,7 @@
 		if (!hTip) return;
 		// Firefox's own handler already refused it (the hovered thing has no tooltip text): the label it leaves behind is old text from an earlier tooltip
 		if (e.defaultPrevented) return;
+		if (staleLabel(tt)) { e.preventDefault(); return; }
 		const text = tipText(tt);
 		if (!text) return;
 		e.preventDefault(); // no Firefox tooltip
@@ -168,6 +185,7 @@
 	function onShown(e) {
 		const tt = e.originalTarget;
 		if (!hTip || !tt || tt.localName !== "tooltip") return;
+		if (staleLabel(tt)) { try { tt.hidePopup(); } catch (err) {} return; }
 		const text = tipText(tt);
 		if (!text) return;
 		const node = tt.triggerNode || null;
