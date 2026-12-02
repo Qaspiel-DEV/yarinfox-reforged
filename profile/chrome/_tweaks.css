@@ -1373,15 +1373,14 @@ menupopup[ie8ctx2] { min-width: 150px !important; }
 }
 
 /* ===== New Tab button, as measured in the IE8 shell: pressed (and while it keeps the focus after a press that opened no tab) it shows its icon,
-   a flat light background and the dotted focus rectangle ===== */
+   the hover background (also while the press has moved off the button) and the dotted focus rectangle ===== */
 #tabs-newtab-button:is(:active, [ie8focus]),
 #new-tab-button:is(:active, [ie8focus]) {
   list-style-image: url('images/newtab.png') !important;
 }
 #tabs-newtab-button:active,
 #new-tab-button:active {
-  background-image: none !important;
-  background-color: rgb(227, 238, 251) !important;
+  background-image: linear-gradient(to bottom, rgb(163, 201, 248), rgb(242, 246, 251)) !important;
 }
 #tabs-newtab-button:is(:active, [ie8focus]),
 #new-tab-button:is(:active, [ie8focus]) {
