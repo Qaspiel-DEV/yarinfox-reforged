@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.15
+* Smaller Inner Borders: a window snapped or placed against the top of the screen can have its top edge grabbed to resize again, instead of the pointer falling through to the desktop
+
 ## v1.0.14
 + Dragging a tab shows IE8's two black arrows where it will land, using IE8's own rules for where they appear; the tab moves when you let go
 + A tab can be dropped onto another window's tab strip
