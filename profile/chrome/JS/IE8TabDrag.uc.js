@@ -214,9 +214,13 @@
 	window.addEventListener("mousedown", e => {
 		if (e.button !== 0) return;
 		const t = tabOf(e);
-		if (!t || (e.target.closest && e.target.closest(".tab-close-button"))) return;
+		if (!t) { clearFocusRect(); return; } // pressing anywhere but a tab takes the focus away from it, as in Windows
+		if (e.target.closest && e.target.closest(".tab-close-button")) return;
 		if (t === gBrowser.selectedTab) t.setAttribute("ie8focus", "true");
 	}, true);
+	// the focus also moves away without a press in the chrome: the page being clicked, another window or program being used
+	window.addEventListener("blur", clearFocusRect);
+	window.addEventListener("focus", e => { if (!(e.target && e.target.closest && e.target.closest(".tabbrowser-tab"))) clearFocusRect(); }, true);
 	window.addEventListener("TabSelect", clearFocusRect);
 	window.addEventListener("mousedown", onDown, true);
 	window.addEventListener("mousemove", onMove, true);

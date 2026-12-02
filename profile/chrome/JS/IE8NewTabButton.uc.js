@@ -50,4 +50,6 @@
 	window.addEventListener("mouseup", () => { for (const id of IDS) document.getElementById(id)?.removeAttribute("ie8pressed"); }, true);
 	window.addEventListener("TabSelect", clear);
 	window.addEventListener("blur", clear);
+	// the page (or any other part of the window) being clicked moves the focus away without a press reaching this window
+	window.addEventListener("focus", e => { if (!buttonOf(e)) clear(); }, true);
 })();
