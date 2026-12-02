@@ -146,20 +146,14 @@
 		return false;
 	}
 
-	// Firefox sets a page tooltip's label right before it opens it. A label that was set a while ago and not touched since is left over from an earlier tooltip
-	// (hover an item with a tooltip, then something without one, and the old text is still in the label).
-	const PAGE_TIPS = new Set(["aHTMLTooltip", "remoteBrowserTooltip"]);
-	const watched = new WeakSet();
-	function watchLabel(tt) {
-		if (watched.has(tt)) return;
-		watched.add(tt);
-		try { new MutationObserver(() => { tt._ie8LabelStamp = Date.now(); }).observe(tt, { attributes: true, attributeFilter: ["label"] }); } catch (err) { /* ignore */ }
-	}
-	for (const id of PAGE_TIPS) { const el = document.getElementById(id); if (el) watchLabel(el); }
-	function staleLabel(tt) {
-		if (!PAGE_TIPS.has(tt.id)) return false;
-		watchLabel(tt);
-		return !!tt._ie8LabelStamp && Date.now() - tt._ie8LabelStamp > 1500;
+	// The page tooltip (aHTMLTooltip) keeps the text of the last tooltip it showed in its label, and Firefox opens it again for things that have no tooltip at all
+	// (blank page space) or without updating it (moving from one item to the next). So its text is not trusted: for an element inside a page, the text is the
+	// element's own title (or its nearest parent's), and for the page itself (no element) there is no tooltip. Returns null for every other kind of tooltip.
+	function pageTipText(tt, node) {
+		if (tt.id !== "aHTMLTooltip") return null;
+		if (!node || node.localName === "browser" || !node.ownerDocument || node.ownerDocument === document) return node && node.localName !== "browser" ? null : "";
+		const t = node.closest && node.closest("[title]");
+		return t ? (t.getAttribute("title") || "").trim() : "";
 	}
 
 	function onShowing(e) {
@@ -169,11 +163,12 @@
 		if (!hTip) return;
 		// Firefox's own handler already refused it (the hovered thing has no tooltip text): the label it leaves behind is old text from an earlier tooltip
 		if (e.defaultPrevented) return;
-		if (staleLabel(tt)) { e.preventDefault(); return; }
-		const text = tipText(tt);
+		const node = tt.triggerNode || null;
+		const own = pageTipText(tt, node);
+		let text = own !== null ? own : tipText(tt);
+		if (own !== null && !own) { e.preventDefault(); logTip(tipText(tt), "NO-TITLE"); return; } // nothing to say here, and no Firefox tooltip either
 		if (!text) return;
 		e.preventDefault(); // no Firefox tooltip
-		const node = tt.triggerNode || null;
 		window.__ie8TipCtx = { tt, node, over: acceptable(tt, node) };
 		if (!acceptable(tt, node)) { logTip(text, "BLOCKED"); return; }
 		if (node && shown && trigger === node && text === lastText) return;
@@ -185,11 +180,12 @@
 	function onShown(e) {
 		const tt = e.originalTarget;
 		if (!hTip || !tt || tt.localName !== "tooltip") return;
-		if (staleLabel(tt)) { try { tt.hidePopup(); } catch (err) {} return; }
-		const text = tipText(tt);
-		if (!text) return;
 		const node = tt.triggerNode || null;
+		const own = pageTipText(tt, node);
+		const text = own !== null ? own : tipText(tt);
+		if (!text && own === null) return;
 		try { tt.hidePopup(); } catch (err) {}
+		if (!text) return;
 		window.__ie8TipCtx = { tt, node, over: acceptable(tt, node) };
 		if (!acceptable(tt, node)) { logTip(text, "BLOCKED"); return; }
 		if (node && shown && trigger === node && text === lastText) return;

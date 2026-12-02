@@ -3,7 +3,8 @@
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
 ## v1.0.16
-* Tooltips: a tooltip that Firefox itself had refused (the hovered thing has no tooltip text) no longer shows the text of an old tooltip, such as a bookmark's address, over a page or empty space; a tooltip also only shows while the pointer is still on the thing it belongs to, a page tooltip updates and hides when the pointer moves, and the tooltip is always switched off when hidden
+* Tooltips: the old address of a bookmark or site (for example from "Your frequent sites") no longer follows the pointer over blank page space, headings or other pages. Items on the Welcome and New Tab pages show their own tooltip, each one its own, and nothing else on a page shows one
+* Tooltips: one for something the pointer has already left (a closed tab's, for example) is not shown, a tooltip over a web page updates and hides when the pointer moves, and the tooltip is always switched off when it hides
 
 ## v1.0.15
 + Update check: on every start the browser looks for a newer release on Codeberg. When there is one:
