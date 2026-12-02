@@ -82,7 +82,7 @@
 	}
 	function hide() {
 		clearTimeout(autoHide);
-		if (!shown || !hTip) { shown = false; trigger = null; lastText = null; return; }
+		if (!hTip || !haveTool) { shown = false; trigger = null; lastText = null; return; } // always switched off, whatever `shown` says
 		try {
 			const ti = toolInfo("");
 			SendMessageW(hTip, TTM_TRACKACTIVATE, 0, ctypes.cast(ti.address(), ctypes.voidptr_t));
@@ -126,6 +126,14 @@
 		} catch (err) { return true; }
 	}
 
+	// Which tooltips may show: one for an element the pointer is still over, or a web page's own tooltip (no trigger element) while the pointer is over the page.
+	// Anything else is a leftover (a tab tooltip whose tab has since gone, for example) and its text would be about something the pointer is not on.
+	function acceptable(tt, node) {
+		if (node) return pointerOver(node);
+		if (tt.id === "remoteBrowserTooltip" || tt.id === "aHTMLTooltip") return pointerOver(window.gBrowser && gBrowser.selectedBrowser);
+		return false;
+	}
+
 	function onShowing(e) {
 		// Firefox's default tooltip is an anonymous <tooltip>; the event is re-targeted to the window, so use originalTarget
 		const tt = e.originalTarget && e.originalTarget.localName === "tooltip" ? e.originalTarget : e.target;
@@ -135,7 +143,7 @@
 		if (!text) return;
 		e.preventDefault(); // no Firefox tooltip
 		const node = tt.triggerNode || null;
-		if (!pointerOver(node)) return;
+		if (!acceptable(tt, node)) return;
 		if (node && shown && trigger === node && text === lastText) return;
 		trigger = node;
 		show(text, mx, my);
@@ -148,7 +156,7 @@
 		if (!text) return;
 		const node = tt.triggerNode || null;
 		try { tt.hidePopup(); } catch (err) {}
-		if (!pointerOver(node)) return;
+		if (!acceptable(tt, node)) return;
 		if (node && shown && trigger === node && text === lastText) return;
 		trigger = node;
 		show(text, mx, my);

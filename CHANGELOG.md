@@ -3,7 +3,7 @@
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
 ## v1.0.16
-* Tooltips: a tooltip over a web page no longer keeps its old text when the pointer moves on, and no longer stays over empty space; a tooltip that opens after the pointer has already left its element is not shown
+* Tooltips: a leftover tooltip (for example for a tab that has been closed, or a page tooltip with old text) no longer appears over empty space or a different page: a tooltip only shows while the pointer is still on the thing it belongs to, a page tooltip updates and hides when the pointer moves, and the tooltip is always switched off when hidden
 
 ## v1.0.15
 + Update check: on every start the browser looks for a newer release on Codeberg. When there is one:
