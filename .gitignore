@@ -2,4 +2,7 @@ release-staging/
 *.backup
 *.backup[0-9]*
 MsDelta.cs
+optional-upgrade/**/*-patched.user.js
+optional-upgrade/**/server.log
+optional-upgrade/**/__pycache__/
 

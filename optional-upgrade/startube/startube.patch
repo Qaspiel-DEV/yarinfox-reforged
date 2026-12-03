@@ -1,0 +1,988 @@
+--- upstream
++++ custom
+@@ -1,4 +1,256 @@
+ 
++// StarTube: Late 2009 embedded player style (runs only on youtube.com/embed/*, reads the option saved by the settings window)
++(function(){
++try{
++if(!/^\/embed\//.test(location.pathname)){ if(/(^|\.)youtube\.com$/.test(location.hostname)){ try{ var ls=JSON.parse(localStorage.getItem("ST_SETTINGS")); if(ls&&ls.radioSettings&&ls.radioSettings.embedStyle){ GM_setValue("ST_EMBED_STYLE",ls.radioSettings.embedStyle.visValue); } }catch(e2){} } return; }
++var v=(typeof GM_getValue==="function")?GM_getValue("ST_EMBED_STYLE","off"):"off";
++if(v!=="flash2009"){return;}
++var s=document.createElement("style");
++s.id="st-embed-2009";
++s.textContent=String.raw`/* StarTube: Dec 2009 embedded player. YouTube's own control layer is hidden and replaced by a control bar built to the 2009 design; it drives the real player object. */
++#player-control-overlay, cued-overlay, player-fullscreen-controls, #bottom-sheet-wrapper { display: none !important; }
++#st09 { position: fixed; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; z-index: 2147483000; font-family: Arial, Helvetica, sans-serif; color: #000; }
++#st09, #st09 * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
++body:has(#movie_player.ytp-embed-error) #st09 { display: none; }
++
++#st09-click { position: absolute; left: 0; top: 0; right: 0; bottom: 25px; pointer-events: auto; cursor: pointer; }
++
++/* ---- the bar ---- */
++#st09-bar {
++  position: absolute; left: 0; right: 0; bottom: 0; height: 25px; display: flex; align-items: stretch; pointer-events: auto;
++  background: linear-gradient(to bottom, #fcfcfc 0, #f5f5f5 14%, #efefef 28%, #e4e4e4 50%, #d6d6d6 76%, #cfcfcf 100%);
++  border-top: 1px solid #b1b1b1;
++}
++.st09-btn { position: relative; flex: 0 0 auto; width: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
++.st09-btn svg { width: 16px; height: 16px; fill: #2b2b2b; display: block; pointer-events: none; }
++.st09-btn:hover svg { fill: #000; }
++#st09-play { width: 29px; border-right: 1px solid #b1b1b1; box-shadow: 1px 0 0 #eee; }
++#st09-vol, #st09-opt, #st09-fs { border-left: 1px solid #b1b1b1; box-shadow: inset 1px 0 0 #eee; }
++#st09-fs i { display: block; width: 22px; height: 15px; border-radius: 3px; background: linear-gradient(to bottom, #6a6a6a 0, #3c3c3c 50%, #2a2a2a 100%); border: 1px solid #1c1c1c; position: relative; }
++#st09-fs i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 9px; height: 6px; border-radius: 1px; background: linear-gradient(to bottom, #f2f2f2 0, #b5b5b5 100%); border: 1px solid #8a8a8a; }
++#st09-fs:hover i { background: linear-gradient(to bottom, #7c7c7c 0, #4a4a4a 50%, #333 100%); }
++#st09-vol { width: 30px; }
++#st09-opt, #st09-fs { width: 34px; }
++#st09-opt i { display: block; width: 22px; height: 15px; border-radius: 3px; background: linear-gradient(to bottom, #6a6a6a 0, #3c3c3c 50%, #2a2a2a 100%); border: 1px solid #1c1c1c; position: relative; }
++#st09-opt i::after { content: ""; position: absolute; left: 50%; top: 50%; margin: -4px 0 0 -5px; border-bottom: 7px solid #f2f2f2; border-left: 5px solid transparent; border-right: 5px solid transparent; }
++#st09-opt:hover i { background: linear-gradient(to bottom, #7c7c7c 0, #4a4a4a 50%, #333 100%); }
++
++/* ---- seek bar ---- */
++#st09-seek { position: relative; flex: 1 1 auto; margin: 0 8px; height: 100%; cursor: pointer; }
++#st09-track { position: absolute; left: 0; right: 0; top: 7px; height: 8px; background: linear-gradient(to bottom, #b3b3b3 0, #bcbcbc 30%, #c5c5c5 55%, #cacaca 100%); border-top: 1px solid #bdbdbd; box-shadow: 0 1px 0 #ebebeb; }
++#st09-loaded, #st09-played { position: absolute; left: 0; top: 0; bottom: 0; width: 0; }
++#st09-loaded { background: linear-gradient(to bottom, #8a8a8a 0, #9b9b9b 100%); }
++#st09-played { background: linear-gradient(to bottom, #c23a3a 0, #a12525 100%); }
++.st09-knob {
++  position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2px solid #5c5c5c; pointer-events: none;
++  background: radial-gradient(circle at 50% 50%, #3b3b3b 0, #3b3b3b 22%, #d4d4d4 26%, #f2f2f2 60%, #bdbdbd 100%); box-shadow: 0 0 0 1px rgba(255, 255, 255, .6);
++}
++#st09-knob { top: 11px; left: 0; }
++
++/* ---- time ---- */
++#st09-time { flex: 0 0 auto; padding: 0 8px; font-size: 12px; line-height: 24px; white-space: nowrap; color: #000; }
++#st09-time span { color: #555; }
++
++/* ---- volume pop-up (above the speaker, on hover) ---- */
++#st09-volpop {
++  display: none; position: absolute; left: -1px; bottom: 24px; width: 30px; height: 84px;
++  background: linear-gradient(to bottom, #fcfcfc 0, #e4e4e4 50%, #cfcfcf 100%); border: 1px solid #b1b1b1; border-bottom: 0;
++}
++#st09-vol:hover #st09-volpop { display: block; }
++#st09-volrail { position: absolute; left: 10px; top: 9px; width: 8px; height: 66px; background: linear-gradient(to right, #b3b3b3, #cacaca); border: 1px solid #9a9a9a; cursor: pointer; }
++#st09-volfill { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(to right, #5a5a5a, #3a3a3a); }
++#st09-volknob { left: 50%; top: 0; margin: -7px 0 0 -7px; width: 14px; height: 14px; border-width: 2px; }
++
++/* ---- big play pill (before playback and after the end) ---- */
++#st09-pill {
++  position: absolute; left: 50%; top: calc(50% - 12px); width: 68px; height: 48px; margin: -24px 0 0 -34px; display: none; pointer-events: auto; cursor: pointer;
++  border: 3px solid #dcdcdc; border-radius: 9px; background: linear-gradient(to bottom, #bdbdbd 0, #8f8f8f 50%, #7b7b7b 100%);
++  box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 2px 5px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .55); opacity: .92;
++}
++#st09-pill:hover { opacity: 1; }
++#st09-pill::after { content: ""; position: absolute; left: 50%; top: 50%; margin: -12px 0 0 -8px; border-left: 22px solid #3c3c3c; border-top: 12px solid transparent; border-bottom: 12px solid transparent; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .45)); }
++#st09.st-pill #st09-pill { display: block; }
++
++/* ---- logo (links to the video) ---- */
++#st09-logo { position: absolute; right: 8px; bottom: 33px; width: 80px; height: 32px; display: block; pointer-events: auto; cursor: pointer; opacity: .8; background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAAA/CAYAAABn/8O7AAAcP0lEQVR42u19e3Bc1Znn7zvn3n5KLckG25Jsy8bGbCQGcKhZDGHzINkhJDYzkFhVTs1W4q3EHZkEL0WRSW1mRurdVCWzVI2TNQgrEEztTKpCG09qasMARcCwIQTzmPCSAwYCdkCWDLbe3fd1zrd/cE/ndqtbD2wZDDpVtyx397333HN/93v9vu+7hIVRc3R3dwsAyOVyGgD2799vvfnmmykAOHbsmJVMJv9cCBFj5hZmFkREAFqFEEJrDQAEgIloBTOvJaIiMy8G0EREipmJiBiAYObl4f6nZfC7J38TgGZmEkKAmTWAtwBoAAKAz8xPAVAAIISA1loLId4EQFrrYWY+IaVMSilfjcfjRwqFAjU1NU10dnaq6DqaNawctACzmuCzcrlcAAB33HHHpUKIz7uuu5GIVgEgZiYADUREtm2X9ov+bYZSCiEgwczQWoOIwMylf833p3MIIUrnBwAighCi7DfVrsf3/dJ1KaVYCEHMXATghD95lYie1Fr/a1dX14MAkM/nZRSUCwCcZpjF2rVr16WpVOpGrfW1qVSKHMcpA4pSpfWMokdXkTZkpFsI3KmS4DRKv6gUrDKPys+qPRkigh+KghkApJSwbRuFQgEAHnQc57/t2LHjYDUQLgCwOli4t7d3m2VZu+LxeCxcyICIRBRA4YJ/1NeQjakRkaQcqnaZSqXIdd2hIAj++/bt2++sVMdiAXLlki8EX3d9fX0fM8cKhUJARCAiC4CgyFgAX5kQi66LAGARERUKBUVES+vr63/a29v7d7lcThvbeuHprWLz7d69+6/T6fQ/FQoFX2ttvR+q8UOoVbQQQkspLaXUhmw2e8BIwoXF/ZOXxrfccstK27b3SylX+b7PRLSgIU4hCGOxmPB9/+V4PH7R1q1bHWZ+16apts3WXnqv+34Q10hKeX0ymVzteZ6uBB8zn5Jtnm/yaT3fnPQ0kfA8L0in0+e5rrsdAHp6eiSdrLH+YZKCzc3Nv7dte20YZhBRZ+NUauL5CLnUmuP7Ed6Z7tJt2ybP814aHBy8IJfLBVZvb2+T7/sl1zidTnM8HqcTJ064O3bscKe5YL7lllvqlFJT1NT1118/fqaAMwwg66VLl7YT0Tm+74vKG+v7PoIgOGVAicfjpxx8teYYj8fxQTFjmZmUUgRg+dKlS+sBDFtE9FQikTjbBEd93w8SiYSVSCR+AOCH+/fvtz7zmc8ElVHtXbt2rZNS/sayrHjof7OUkpRSI7feemsHgIkzQUr29PQIAFoIcXksFrMcx1FEJIF343yZTAb79u3D/fffDyllNPY3Z5AwM5YtW4abbroJlmWdEhU53RyllLjpppuwYsUKeJ73vgORiEgppRKJRJ3jOJsA/B/BzPfV1dVliCgjhMgIIRYppTLM/Jfd3d0iCj4AaGlpkQAQi8U+mU6nzyKieillhogaEolEhoj+cN11103WCGp+4EZLSwuFc20Mo/66mnRxHAeFQgGO47ynrVgslv6dD/VbbY6FQuEDZQcaNRyLxUgI0QYAQkp59+TkpEdEWinFzKwdx2EA5y9fvryxMnrf1NRkbtAlAFhr7Yf7KaUUhBB3ExF3d3dbZ4IKNtfDzGsj/G1V+0pKWfp7rpthCiqprlNtA0bnKKX8QJs+ACAGBgYeV0odsSxLGGJca61jsVhaa73JeCtmx87OTpXP5yWAyz3PIyKSRERCCOk4jq+UemgaCucDNww1xMyrQtVVE4DVtum83VpA/Ch6wZEhPM8DM3+mu7tbiJ6eHgZwZywWM9kQJTHJzOdE1ZSJYA8PD5+rtT43vGGCmZVt2yCiJ7u6ul4B/pRB8kGn3QCgr68vBeBcpdQUTtaoN6116d/oNh0Yor8zCQnzoYLPpEFEFK7b0o6ODssiIt69e/eDjuP0EJEd/kg6jgMA/2XPnj0/2Lp1qwOAQvtPA7gsmUzKYrFoDHZt27bwff8BANTX12dls1n/DFuYRVprE14qgS8IAjQ3N+O8886DbdtTQHf48GFMTk5OOd7KlSuRyWRKvyciKKWwbNkyhKlPH1muXWsNIcRZY2NjcQsAvvnNbz596623PptKpf6j4zgqVMNg5qUTExNpAA4zY+/evTpMRfpPoSrhcHFt13VBRE8C4IidiA+4B0wAWAjRprW2KkEhhECxWMSGDRuwYcOGMi/SgPP73/8+Jicny9KaAODaa6/F+vXrUSwWy9SuASIWmBErmUxaoru722JmklL+sxBCExGHYjJIp9MJ27a/FN4su7OzU/X19VkA/rPrugAgAWjLshAEwSvj4+P/DwA2b96sZ0liv69xgY6ODgpDGWuFEIkwP49q2VaV6nc6NVzrt6cqnngmq+DwAWwYHR3dYPX09Cgi4p07d/4TgH8goqTWmsMnWgD4i3w+/9P+/n4dSoW1WuslYdyQmFnFYjERBMHDN954Y3Hz5s2SiFQttqGlpUVms9nASE9mptDJ0TPZjWb/ys+rqfu+vr4pmZQDAwMqeo7+/n6To9ckpUQQBKUY4DzegJoJqNGcuiiQKyXze3VmTKzX7BvavLOOD5oHsdIJix57lsfSlmUJz/NWWETE+Xxe9vf3jyUSiQeSyeRfFYtFxcwy9FYu37t3L/L5vMrlclBKXZ1MJu1isRjg3ZQb4fs+iOh+AGhvb6daxj4RaeMd9/X12du2bQtCzzuozEKuNkLwzEq9z8YGPXr0qEmmXGxZFlzX5dOgemBZFpLJ5JTvisUigiAou4npdHpKOEUpNSdnxgAnlUpBKQXHcSCEKP1/NkFqrTUsy0IsFivtEwQBLMuClBKpVAqu68LzvBnDP8zMlmXB87xFVujVilwu5992223/BuAvIyfVlmU1fe5zn7uUiB4LP/5UeEEUsh/C9/3hkZGR/aGqVrlcrkxqhcDDnXfeeZnW+vNBEFzMzKt37949cvvttx9n5vuVUvd2dXW9Ua1+wHzW29u7PpFIXO26LjMzhWyC6zjOzpA2JAD84x//OJ5IJG4gonio8nQmkxGTk5OPZLPZR83xLr744lI4MGrTzjf4BgcHceDAgSnfX3LJJVi2bFkJhESERx55BG+//XYJIMyMs88+Gxs2bJiVI6O1hm3bYGb87ne/w2OPPYa33noL8XgcK1aswJVXXonW1tYSKGvNO5VKYWRkBM8//zwOHDiAd955B4VCAel0Gul0Gh0dHbjooouwfPlyjI+PTwtoIuJQ2r8LwG3btgXZbBaFQmEfEf2jEKJOKcVaa1VXVxcbGxu7AsBje/bsaXRd9/wIWa9jsZh0HOeZ7373u2OV7Ie50bfccsvaWCz2Q6XUtclkkkw4IxKg3eh53vd6e3v/dvv27XcaIFWkgGshxGWZTKanUCiAiGBZFiYnJ5FIJG4D4HZ3d1Mul+NEIpGQUv4gnU4jCAJorVFfX4+JiYn/BeDRiDdvFtg5TYY3bNvG4OAgfvnLX075vq2tDStWrECoUUoAfP3118t+t3r1alx66aUzApCZkUwmMTQ0hLvuugsHDx6c4sE/99xz+M53voOWlpaqktDM+dlnn8Xdd9+No0ePVj3XCy+8gIcffhhf+MIX8IlPfGJWjhYzByIKmrGxsREAz1mWZQLJwvd9CCEuBADXdTdYlrUiEi+j0Cb4FwBl7AczUy6X07fffvta27bvS6VSXwqCAOPj44HjOMrzPO26ri4Wi6pQKCgAzWHWbHd4rGqPY2F8fNyfnJx0JiYmvPHxcT8IguMhc1MajuNwEATHx8fH/YmJCa9QKBTGx8d9IpqotAnDP8+pFgOcTykopYSUcsrflaAyKti2bdi2DSkl0un0rM5lWRbefPNN7Ny5EwcPHixjZMwDPD4+jp/97GdVAaO1RjqdxvPPP48f/ehHOHr06JRjCCFK27Fjx3DXXXfhgQceQDwenzETh4gsETXac7mcZuZHw2wNDUC4rouQF44x88WJRALM7DMzCyGE4zi+1vpXUfbDxNL6+vpspdS/xuPxtWNjY36YsW0BkEIIEebcSSKSSildKBT8+vr6nt27d28NU7etKvSNXWWrNqb8ztA/FTYlAKw0McDTJQnDirKyrZpEM0Hs6DbbFCulFPbs2VMCTiVbEgQBhBB46aWX8NRTTyGZTJZV78ViMbzxxhvYs2dPyUmKOiLGmYpW+kkpcc899+D5558vO16lvxVq0UtEFY7334rFoi+EkCaTNZFIUHNz8zVEdH54QBEGn6uyH6FXy8z818lksr1YLAZCiBJQEolE6eIjT73QWsvQvvt+X19fKpfLBfMNilDSpj+MgeGosxIFT6VHDQCDg4MlW9EMKSV+8YtfYHx83NQEl7E8oaYs7RM9/n333VfysmukZYGI2qwIJ6rDify2ubn5mJSyVWvNIZAkM28mog2e5xkABrXYj1wuF4Q3tkspxdF4n2VZuPfee/H444+jqakJnZ2daG1tNXaP8H1fx+PxFt/3rwKwL8pDz0MxDbe0tEit9aJaMcAzON4GZkZdXR2uuOIKrF+/HsPDw8jn8xgcHCzjsQGgUCiUnB9j9x05cgQvvPBCCVxmeRYvXoyNGzeira0Nw8PD+PnPf45jx46BiEqS8KWXXsKLL76ICy+8EI7j1ARiVCVxPp+XITf8YKiGFQDpui6EEF8iotZwkhSyH1TJfhiJtWrVqgyA/xAEARlmJZlM4tFHH8U999yDgYEB9Pf3Y/fu3QjtzNKDG4vFmJkvAP7EQ8/zzdLAhzLoi6997WvYsmULli9fjksuuQRf/epXq1KB0ZpnrTVisRgOHTpU0lRRtbtx40Z88YtfREtLCy699FJs2bJlSjzTODmWZU1rMpTZRMPDwyYj5kDYumFKLCkSSKzKfuzdu1eEF/TnQog6k+IkhIDneXjmmWdKtoIQAkePHsUf/vCHKM8qPM8jAJ/N5/Mym836n/70p7Ew5m5nCiGwdOlSTExMwPM8jI2Noa2tDUuXLi1Tv6GDWZJeZgwODpZl9WitkUgksH79ehw/fhxKKYyOjmLdunVoamoqAykAvP3221PimtMCcNu2bUH4BNxdLBYnhRBWter5sMIJAKLsB0fZBQCtlmURM6sod+o4ThkTQEQ4evRoyZ4I2RUw86Lh4WEBAIcOHaLTkZv2YRxGuxjPVUqJxsbGMjUNAO+88w48zyv91vM8DA8Pl9l4oa8Ay7LKWA/bttHS0jLlmAMDAwi1Z+3uINXaMgwNDY1WhGOmVDjVYj8i7EJTuD9HPbqwy0DZk1ot9kREdRMTE9Z8SohQUieJaFnohdKHUQ1jFsVLlW1HKlPHzD6NjY1Vw0XVnLjJycmqjohJySKiFlGNQ60SjimjUYQQwvf94eHh4RL7Yb437AIzNxp2oTKLZDbpOgCafN+Pnab79JGv/612X2p9NltfbRZ89dRfVAvHVKDbqN+q7EdkouokF0Qlk0k+TYvPWBizBmo0+BxV7+9lWFVS1GuFYyjaziPKflRLIDhZdXa61GGxWKR4PC4XOnDMzmQ5fPgwdu7cWaZyiQiHDx+uqYrnBEATjtm8ebPu6+t7IB6P/9cgCJT5bch+eMz8qzOp9qOWerFt22PmESKqCyXhAhKnAeDExAT6+/un/d0cHmZdVUmbcAwR/a7i4CosXfz3M6n2Y7rx8Y9/3CeikfksFvqwqWDDXUe3KD8c3WqlY4WxxYGqXubAwAADgFKqEKYzUYUReqJKxsoZOQ4dOkTMLBegNTceezbS0nRSnTYxdSYvpUa/EevDAL4FJ2Tu1F46nUZjY+O07Iape2lubp5SKzMbG3DGG7Nwwz66AGxra8O3v/3tGTNyDBMzg2kjrIWlBT5M0vx0jGr87ly6cIUZ0aSUOiE+6qALM3iOhEbxAhDfYweGZDKJdDqNVCqFVCqFdDpdte6lIgoxf1TXyarp06Hm+/r67Gw26xPR07ZtX+U4jsa7paYLY5ZANKr5wIEDGBsbK6lcrTUymQwuuOCCalSr8YIPzyfXKk92/2KxeFpiclrrYAFOc4sHVjoc+Xwex48fL/tu8eLFOP/886dwx0TEYROlV0+5CjYhHCI6YeosoievpuUqDdXwiRlpamp6T+09EokEzVHayg/izT2dFsFMXLCZy+joaKloChWNMIUQZXHBWTTiTIh5XEw3Ur5Z8opSqVTp4ozhmk6no+lZRjwPDwwMeHM558GDB6m7u1s4juPMhsp75plnzDlHarVmO115ewAwMjICKWUpXa0yRf5UtQOulhzS0NBQOp8pnMpkMjWPV00SVnaBqDV3k3CitR4V89BvxVzxc77vO+/WHhErpZBOp9HW1lbypMwTc/bZZ5fSdox9QEQDhmNet24dh5KyWm4iFYtF6uvrs9vb2ymXy+lYLPY3tm3XK6V4ujT75uZmDhd1uDLg/n6FOpRSCIIAmUwGhw4dwmuvvTZjLG26YR74IAjAzPA8DwMDA1NAVKmFpJSoq6ubcrwTJ06gUCgg7CRRAmy1Bk22bVcNw4QNyyGEeEXMl3fpuu6/h60uhDFWlVK46KKLEFbFQ2uNDRs24JxzzkHY3MhkWzOA3xpH4ZFHHjFPn6x44nQsFqtraGi4IpvN+rlcLrj99ts3xWKxnFJKz6I3jLkDbwVBwO+XKjbPiOM4aGhoQFNTE1588UXccccdCGtw5gxAI5GefvppAEAmk8HixYtx4MABDA8PTwF1Y2NjWfcvIQSWLVs2RVJ7nof77rsPqVQKmUwGixYtwoEDBzAyMlL2/jsiwqpVq5BIJKoxJyYfsGjNx2Lm83k5PDysmfmhWCy2Key7bDmOg46ODnzve9/Db37zGzQ0NODyyy+vLIi2wlqT3wLvpocNDAyYJNcR05Mm8nooAnDz7t27L2DmPxNCfCkIAqW1FjMVGZkyAmZ+Wms9IYSYUWrOh71lbvr+/ftBRDh+/Dgeeuihsmqz92pP7tu3D7///e/R3t6O8fFx/PrXv646FwPAQqEAIQTMvQoL+stMpocffhiFQgGrVq3CiRMn8Nhjj1W9nvXr11dNNg4r7BwhxBvWfMbXent7/4fW+mrzORGR7/tYuXIl1qxZU3rqTd2A1lolk0npOM5rhULh1wAoBImR1O8EQcCR/wvf92Hb9ppkMtnjeR5c12XLsuRcbtr4+HjQ0NCgToek01qjsbGxrJl4tIbi7rvvnuKgneyrFg4ePDilK0K1VnSVTTlbWlrwyU9+Evfee2/ZfIkITzzxBJ544omq4GJmLFmyBOeee261lHwWQpDWeqKpqelVMV9tb7u7u8X27dufcRznJ3V1dRYzK1Po5HkeJiYmMDExYWw/ZuYgrCFxmfmbN954YzGfzwsiYiOplFLPMvNE+HuO1JrosbGxou/7sCyLfN+/mZnfCQ16nkkSrV692gXwdhga4Pm28RYtWoR0Oj0lY8R0KzDNfa6++mq0t7fPNrsY1V7RsHbt2pJNZ/pHV0orIQRWr15d5t0SERzHwWc/+1ksWbIESqnSvKI0WzQZ1cyRmXHVVVchk8lMUb+RvjCDAJSYIaWaq9BUPBsPs6enh/P5vBwaGuqanJz8v+l02pJSUpg/6BOR2QIAlEwmLdu2heu6123fvv1X+/fvt0z/5mitCjO/HIZZPGb2w85aIp1OJ6WUx3zf/4uurq6/ARAP7RGehm4zhVQBMw8ZJ+hkwxeYoVg8lUph+fLlZTfSeL9BEEAphU2bNuHLX/7ySXnBSils3boVl112WamjQmU6FTNj3bp16OjoKJNW5mFpaGjAjh07So5ird7X0Z6ImzZtwuWXX47JyckpDw4zcwjkNzo7Oz0xUxdLKSURkQxRKyMgmpHJ6Ozs1D09PZzNZq92HOfviOioZVmivr7erq+vtzOZjJ1KpSwhhFJK7SsUCp/o6ur6aXd3t1X5eohI16zrfN8famhoiNfX19upVMqSUmrHcfZNTk5+qqur68He3t7GsP0HwvYflhCCqtV+mBoYIcRDYanBnPSdaTg5lxgeEeErX/kKli5dWgKGubmtra3YsWMHrrnmGjiOU/o82gyzmkqO9umLzs33fWSzWWzcuBFSyimtPlpbW7Fly5YSGCvn6boumpubccMNN+Cyyy5D2Eu8aquQNWvW4Prrr8c111wzXTmmNjmlNcMO5gUzP/nJT1Yzc7sQwtNakxCCtdYxInpl27Zth2aTExh9Wc3NN9+crquru0pK2RFZTNe27Ye/8Y1vPDnTK8Ai7/I9T0q5hZm5cv+w1yG1trZ+MuwHw1prFkLEALyUzWZfi57D0HF9fX1/n06nc2ETI3u2MbZXXnllymKbrBGjgqoZ4vF4HENDQ+jv78fQ0BBs28batWvR3t6OeDxe6iZw5MiRqhRXW1tbWcxucHAQg4ODJdaBmSGlxNq1a0uNjf74xz/i0KFDGBoaQiwWw4oVK3DhhRciHo9P2yPQFKqb87z66qsYGhqC4ziwbRuJRAIrV67Exz72McRisZqdEMJr9zOZjD06Ovr327dv/5/WdDzstm3bXgfw+slkkZhjdXd3i5tuumkSwD3hNgVcPT09NF2XgvD9I2L79u0vA+iptn/kjdwPz4ZnNsyN1vqI7/t6LhVyQghccMEFqFWPW1noXSlZzjrrLFx55ZUlVRwEAVzXLesrvWbNmjLpZFSjSfaMNlJfsWLFFClmwl2u66K1tRXnnHNO6XymWeVMDSqFEPB9H57nYfHixWhuboZlWQjfC1O63sq512KdwpDbqzMGXpmZTKeD6Ojv7+f3kopvjmcKzmu1zsUsGgpFW/VW2z98l8mUsEuldDXScNeuXYstyzoihEiFLYrpZF48OBunIdptwsTPqthMVVVjNak6E805m/PNJRMmGkucy7GISEsp27/+9a+/vFCAE5oRe/bsSbiue8iyrOUVoZ6FcepoRxWLxYTneS8vXrz4/M7OTrWwyGFpafgulH+Mx+MUeWHPwjjFKXq2bROAfwhDddaCBIw01NyzZ0/cdd1nbds+z3VdZXokLgycipQ3Fb7c6KCU8qJsNhsw84KaiTg3tHXrVoeIvhoGxaVprLQwTl71xuNx6Xneccuyrslms353dzcRES9IwArHpbOzU916661fTCQS/8LMMd/3/bCt8MJazR14DEAlEglLKXXc9/0vdHV1Pbl582a5d+9etdCUB1MpxHw+L6+77rp7JyYmPgXg1fr6ejtsxq4MnRgdkVAUf1RBVmUoAIFlWVRXV2cFQfBisVj8fFdX15P5fL4EPiw81TXDPFYulwvC10v8rdZ6SyKRiBmSvjLDOxKKiQJS17A1aTZ9cOYjI6cazVgj6K9rzFFE2pcQgKovpTGZ0I7jHGfmHw4MDPzvXC7nRSXfAgBnqY4B4LbbbjtXCPE5IcTngyD4MyFEYyTInDCvN5NSkrkhId2ESm62WtywMnvYZM2cypR8E6erPE+12F2tuRtWJ7wOg+dRkxwSll84tm3vD4Lg8WKx+LMbbrhhpIJKxQIA5xDw7ujoiLIr6OvrS6VSKatQKFAqlWLXdVcqpdYqpYpEtEgI0RS+SX65EEJEUv2ZiFYAWAPAj9CBAkArEQmTmRKq+kVCiIZTAcIQ0KNEdIKIZOQ8GsBbAHREOvvM/FTYH7xUwxsEwSiAE0IIm5lPCCFGmJknJyefXLJkSXDixAksWrQIo6Oj+lvf+tZEhTZRtUyU/w/QhYkaRmE4ogAAAABJRU5ErkJggg==) center / contain no-repeat; }
++#st09-logo:hover { opacity: 1; }
++
++/* ---- options menu ---- */
++#st09-menu { display: none; position: absolute; right: 0; bottom: 25px; min-width: 150px; pointer-events: auto; background: linear-gradient(to bottom, #fcfcfc 0, #e4e4e4 100%); border: 1px solid #b1b1b1; border-bottom: 0; box-shadow: 0 -2px 6px rgba(0, 0, 0, .35); padding: 2px 0; }
++#st09-menu.st-open { display: block; }
++#st09-menu > div { padding: 5px 12px; font-size: 11px; line-height: 14px; color: #000; cursor: pointer; white-space: nowrap; }
++#st09-menu > div:hover { background: #3a6ea5; color: #fff; }
++#st09-menu > div.st-off { color: #888; cursor: default; }
++#st09-menu > div.st-off:hover { background: transparent; color: #888; }
++
++/* the bar sits below the video, as in the 2009 player */
++#movie_player { height: calc(100% - 25px) !important; }
++video-cover { height: calc(100% - 25px) !important; }
++#player { background: #000; }
++`;
++(document.head||document.documentElement).appendChild(s);
++function stBuild() {
++  if (document.getElementById("st09") || !document.body) { return; }
++  var NS = "http://www.w3.org/2000/svg";
++  var ICON = {
++    play: "M3 1.5v13l11-6.5z",
++    pause: "M3 2h4v12H3zM9 2h4v12H9z",
++    vol: "M1 6h2.6L8 2.5v11L3.6 10H1z|M10.2 6.2v3.6M12 5v6M13.8 3.7v8.6",
++    mute: "M1 6h2.6L8 2.5v11L3.6 10H1z|M10.5 6l4 4M14.5 6l-4 4",
++    fs: "M1 1h5L4.3 2.7 7 5.4 5.4 7 2.7 4.3 1 6zM15 1v5l-1.7-1.7L10.6 7 9 5.4l2.7-2.7L10 1zM1 15v-5l1.7 1.7L5.4 9 7 10.6l-2.7 2.7L6 15zM15 15h-5l1.7-1.7L9 10.6 10.6 9l2.7 2.7L15 10z"
++  };
++  function el(tag, id, cls) { var e = document.createElement(tag); if (id) { e.id = id; } if (cls) { e.className = cls; } return e; }
++  function svgIcon(d) {
++    var s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 16 16");
++    var parts = d.split("|");
++    for (var k = 0; k < parts.length; k++) {
++      var p = document.createElementNS(NS, "path"); p.setAttribute("d", parts[k]);
++      if (k > 0) { p.setAttribute("fill", "none"); p.setAttribute("stroke", "#2b2b2b"); p.setAttribute("stroke-width", "1.3"); }
++      s.appendChild(p);
++    }
++    return s;
++  }  function setIcon(btn, d) { while (btn.firstChild) { btn.removeChild(btn.firstChild); } btn.appendChild(svgIcon(d)); }
++
++  var root = el("div", "st09");
++  var click = el("div", "st09-click");
++  var bar = el("div", "st09-bar");
++  var bPlay = el("div", "st09-play", "st09-btn"); bPlay.title = "Play";
++  var seek = el("div", "st09-seek"), track = el("div", "st09-track"), loaded = el("div", "st09-loaded"), played = el("div", "st09-played"), knob = el("div", "st09-knob", "st09-knob");
++  track.appendChild(loaded); track.appendChild(played); seek.appendChild(track); seek.appendChild(knob);
++  var time = el("div", "st09-time"), tCur = document.createTextNode("0:00"), tSep = el("span"), tDur = document.createTextNode("0:00");
++  tSep.textContent = " / "; time.appendChild(tCur); time.appendChild(tSep); time.appendChild(tDur);
++  var bVol = el("div", "st09-vol", "st09-btn"); bVol.title = "Mute";
++  var volPop = el("div", "st09-volpop"), rail = el("div", "st09-volrail"), fill = el("div", "st09-volfill"), vknob = el("div", "st09-volknob", "st09-knob");
++  rail.appendChild(fill); rail.appendChild(vknob); volPop.appendChild(rail);
++  var bOpt = el("div", "st09-opt", "st09-btn"); bOpt.title = "Options"; bOpt.appendChild(document.createElement("i"));
++  var bFs = el("div", "st09-fs", "st09-btn"); bFs.title = "Full screen";
++  bFs.appendChild(document.createElement("i"));
++  bar.appendChild(bPlay); bar.appendChild(seek); bar.appendChild(time); bar.appendChild(bVol); bar.appendChild(bFs); bar.appendChild(bOpt);
++  var pill = el("div", "st09-pill"); pill.title = "Play";
++  var logo = el("a", "st09-logo"); logo.target = "_blank"; logo.rel = "noopener"; logo.title = "Watch on YouTube";
++  var menu = el("div", "st09-menu");
++  var items = [["cc", ""], ["embed", "Copy embed html"], ["watch", "Watch on YouTube"]];
++  for (var n = 0; n < items.length; n++) { var it = el("div"); it.setAttribute("data-a", items[n][0]); it.textContent = items[n][1]; menu.appendChild(it); }
++  root.appendChild(click); root.appendChild(pill); root.appendChild(logo); root.appendChild(bar); root.appendChild(menu);
++  document.body.appendChild(root);
+++
++
++  bVol.appendChild(volPop);
++
++  function mp() { var p = document.getElementById("movie_player"); return (p && typeof p.getPlayerState === "function") ? p : null; }
++  function vid() { return document.querySelector("video.html5-main-video") || document.querySelector("video"); }
++  function pad(x) { return x < 10 ? "0" + x : "" + x; }
++  function fmt(t) { t = Math.max(0, Math.floor(t || 0)); var h = Math.floor(t / 3600), m = Math.floor((t % 3600) / 60), s = t % 60; return h ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s); }
++  function videoId() { var m = location.pathname.match(/^\/embed\/([^\/?#]+)/); return (m && m[1] !== "videoseries") ? m[1] : ""; }
++  function watchUrl() {
++    var p = mp(); try { var d = p && p.getVideoData && p.getVideoData(); if (d && d.video_id) { return "https://www.youtube.com/watch?v=" + d.video_id; } } catch (e) {}
++    var id = videoId(); return id ? "https://www.youtube.com/watch?v=" + id : "https://www.youtube.com/";
++  }
++  function ccButton() { return document.querySelector("yt-closed-captions-toggle-button button"); }
++
++  // ---- actions ----
++  function togglePlay() {
++    var p = mp(); if (!p) { return; }
++    var s = p.getPlayerState();
++    if (s === 1 || s === 3) { p.pauseVideo(); return; }
++    if (s === 0) { p.seekTo(0, true); }
++    p.playVideo();
++  }
++  function seekToFraction(f) { var p = mp(); if (!p) { return; } var d = p.getDuration(); if (d > 0) { p.seekTo(Math.max(0, Math.min(1, f)) * d, true); } }
++  function setVolumeFraction(f) {
++    var p = mp(); if (!p) { return; }
++    f = Math.max(0, Math.min(1, f));
++    if (f > 0 && p.isMuted()) { p.unMute(); }
++    p.setVolume(Math.round(f * 100));
++    if (f === 0) { p.mute(); }
++  }
++  function toggleMute() { var p = mp(); if (!p) { return; } if (p.isMuted() || p.getVolume() === 0) { p.unMute(); if (p.getVolume() === 0) { p.setVolume(50); } } else { p.mute(); } }
++  function toggleFs() { if (document.fullscreenElement) { document.exitFullscreen(); } else { var r = document.documentElement; if (r.requestFullscreen) { r.requestFullscreen(); } } }
++
++  click.addEventListener("click", togglePlay);
++  click.addEventListener("dblclick", toggleFs);
++  pill.addEventListener("click", togglePlay);
++  bPlay.addEventListener("click", togglePlay);
++  bVol.addEventListener("click", function (e) { if (e.target === bVol || e.target.tagName === "svg" || e.target.tagName === "path") { toggleMute(); } });
++  bFs.addEventListener("click", toggleFs);
++
++  // seek bar: click or drag
++  var dragging = false, dragFrac = 0;
++  function fracFromEvent(e) { var r = track.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width))); }
++  seek.addEventListener("pointerdown", function (e) { dragging = true; dragFrac = fracFromEvent(e); seek.setPointerCapture(e.pointerId); e.preventDefault(); });
++  seek.addEventListener("pointermove", function (e) { if (dragging) { dragFrac = fracFromEvent(e); } });
++  seek.addEventListener("pointerup", function (e) { if (dragging) { dragging = false; dragFrac = fracFromEvent(e); seekToFraction(dragFrac); } });
++  seek.addEventListener("pointercancel", function () { dragging = false; });
++
++  // volume rail: click or drag
++  var vdrag = false;
++  function vfrac(e) { var r = rail.getBoundingClientRect(); return 1 - Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height))); }
++  rail.addEventListener("pointerdown", function (e) { vdrag = true; rail.setPointerCapture(e.pointerId); setVolumeFraction(vfrac(e)); e.preventDefault(); e.stopPropagation(); });
++  rail.addEventListener("pointermove", function (e) { if (vdrag) { setVolumeFraction(vfrac(e)); } });
++  rail.addEventListener("pointerup", function () { vdrag = false; });
++  volPop.addEventListener("click", function (e) { e.stopPropagation(); });
++
++  // logo
++  function setLogo() { logo.href = watchUrl(); }
++  logo.addEventListener("mouseenter", setLogo); logo.addEventListener("focus", setLogo); logo.addEventListener("click", setLogo);
++
++  // options menu
++  function refreshMenu() {
++    var cc = menu.querySelector('[data-a="cc"]'), b = ccButton();
++    if (!b) { cc.textContent = "Captions are not available"; cc.className = "st-off"; }
++    else { cc.className = ""; cc.textContent = (b.getAttribute("aria-pressed") === "true") ? "Turn off Captions" : "Turn on Captions"; }
++  }
++  function placeMenu(x, y) {
++    if (x === null) { menu.style.left = ""; menu.style.top = ""; menu.style.right = ""; menu.style.bottom = ""; }
++    else { menu.style.right = "auto"; menu.style.bottom = "auto"; menu.style.left = Math.max(0, Math.min(x, window.innerWidth - 160)) + "px"; menu.style.top = Math.max(0, Math.min(y, window.innerHeight - 90)) + "px"; }
++  }
++  bOpt.addEventListener("click", function (e) {
++    e.stopPropagation(); refreshMenu();
++    var open = menu.classList.contains("st-open") && menu.style.left === "";
++    placeMenu(null);
++    if (open) { menu.classList.remove("st-open"); } else { menu.classList.add("st-open"); }
++  });
++  click.addEventListener("contextmenu", function (e) { e.preventDefault(); refreshMenu(); placeMenu(e.clientX, e.clientY); menu.classList.add("st-open"); });
++  document.addEventListener("click", function (e) { if (!menu.contains(e.target) && !bOpt.contains(e.target)) { menu.classList.remove("st-open"); } }, true);
++  menu.addEventListener("click", function (e) {
++    var t = e.target, a = t && t.getAttribute && t.getAttribute("data-a");
++    if (!a || t.className === "st-off") { return; }
++    e.stopPropagation(); menu.classList.remove("st-open");
++    if (a === "cc") { var b = ccButton(); if (b) { b.click(); } }
++    if (a === "watch") { window.open(watchUrl(), "_blank", "noopener"); }
++    if (a === "embed") {
++      var html = '<iframe width="560" height="349" src="https://www.youtube.com/embed/' + videoId() + '" frameborder="0" allowfullscreen></iframe>';
++      var fallback = function () { var ta = document.createElement("textarea"); ta.value = html; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (err2) {} document.body.removeChild(ta); };
++      try { navigator.clipboard.writeText(html).then(function () {}, fallback); } catch (err) { fallback(); }
++    }
++  });
++
++  // ---- state -> UI ----
++  var lastIcon = "", lastVol = "";
++  function tick() {
++    var p = mp(); if (!p) { return; }
++    var s = p.getPlayerState(), d = p.getDuration() || 0, c = p.getCurrentTime() || 0;
++    var playing = (s === 1 || s === 3);
++    var ic = playing ? "pause" : "play";
++    if (ic !== lastIcon) { setIcon(bPlay, ICON[ic]); bPlay.title = playing ? "Pause" : "Play"; lastIcon = ic; }
++    var f = dragging ? dragFrac : (d > 0 ? c / d : 0);
++    played.style.width = (f * 100) + "%"; knob.style.left = (f * 100) + "%";
++    loaded.style.width = (Math.max(0, Math.min(1, p.getVideoLoadedFraction() || 0)) * 100) + "%";
++    tCur.nodeValue = fmt(dragging ? dragFrac * d : c); tDur.nodeValue = fmt(d);
++    var muted = p.isMuted(), vol = muted ? 0 : (p.getVolume() / 100);
++    var key = (muted || vol === 0) ? "mute" : "vol";
++    if (key !== lastVol) { var old = bVol.querySelector("svg"); if (old) { bVol.removeChild(old); } var sv = svgIcon(ICON[key]); bVol.insertBefore(sv, bVol.firstChild); lastVol = key; }
++    fill.style.height = (vol * 100) + "%"; vknob.style.top = ((1 - vol) * 100) + "%";
++    root.classList.toggle("st-pill", s === 5 || s === -1 || s === 0);
++  }
++  setInterval(tick, 100);
++  tick();
++}
++function stStart() { try { stBuild(); } catch (e) {} }
++if (document.body) { stStart(); } else { document.addEventListener("DOMContentLoaded", stStart); }
++new MutationObserver(function () { if (document.body && !document.getElementById("st09")) { stStart(); } }).observe(document.documentElement, { childList: true });
++}catch(e){}
++})();
+ var globalDataPoints = {
+ "currWatchData":{}
+ };
+@@ -1993,7 +2245,7 @@
+ `,
+ sidePanelsRow:`
+ <div id="st-side-panels-row" class="st-watch-row flex">
+-  <div id="st-videos-panel" class="watch-sidebar-section st-expandable-panel st-side-panel st-scrollable-panel new">
++  <div id="st-videos-panel" class="watch-sidebar-section st-expandable-panel st-side-panel st-scrollable-panel new" expanded>
+     <button class="st-side-panel-expander flex-bar">
+       <span class="st-side-panel-icon">
+ 	    <div class="st-svg">${STH0.SVG}</div>
+@@ -2478,6 +2730,11 @@
+             tValue:"classic",
+             visValue:"auto"
+         },
++        embedStyle:{
++            name:"embedStyle",
++            tValue:"off",
++            visValue:"off"
++        },
+         homeRedir:{
+             name:"homeRedir",
+             tValue:"off",
+@@ -2597,6 +2854,7 @@
+ }
+ SRS = STS.radioSettings;
+ function applySettings(n){
++	try{ var er=STS.radioSettings.embedStyle; GM_setValue("ST_EMBED_STYLE",er.visValue); }catch(e){}
+ 	if(n !== 0){
+ 		setChangedState();
+ 	}
+@@ -2749,6 +3007,13 @@
+             }
+         }
+     }
++    if(STS.radioSettings.embedStyle==null){
++        STS.radioSettings.embedStyle={
++            name:"embedStyle",
++            tValue:"off",
++            visValue:"off"
++        }
++    }
+     if(STS.radioSettings.playerSpinner==null){
+         STS.radioSettings.playerSpinner={
+             name:"playerSpinner",
+@@ -4327,6 +4592,10 @@
+ 					value:"flash7"
+ 				}},
+                 {opt:{
++					name:"Late 2009 (Flash, Dec 2009 player)",
++					value:"flash2009"
++				}},
++                {opt:{
+ 					name:"None of the above; do not allow StarTube to change V3's player settings (will not undo previous changes made by StarTube)",
+ 					value:"passive"
+ 				}}
+@@ -4360,6 +4629,25 @@
+ 			]
+ 		}},
+         {section:{
++			id:"embedStyle",
++			title:{
++				text:"Embedded player style"
++			},
++			desc:{
++				text:"Restyles YouTube's embedded player (youtube.com/embed, used by other sites). Reload the page with the embed after changing it."
++			},
++			opts:[
++				{opt:{
++					name:"Default (modern embed player)",
++					value:"off"
++				}},
++				{opt:{
++					name:"Late 2009 (Dec 2009 embedded player)",
++					value:"flash2009"
++				}}
++			]
++		}},
++        {section:{
+ 			id:"playerSizerules",
+ 			title:{
+ 				text:"Player Size"
+@@ -4984,6 +5272,8 @@
+ 			setV3Settings("defaultPlayer");
+         }else if(x=="flash7"){
+ 			setV3Settings("flash7Player");
++		}else if(x=="flash2009"){
++			setV3Settings("flash2009Player");
+ 		}
+ 	}else if(i=="playerSizerules"){
+ 		if(STS.expStaticSite==true&&STS.expStaticSiteForcesSmallPlayer==true){
+@@ -5228,6 +5518,7 @@
+     executeRadios("ambientMode",s.ambientMode,true);
+ 	executeRadios("playerVersion",s.playerVersion,true);
+     executeRadios("playerSpinner",s.playerSpinner,true);
++    executeRadios("embedStyle",s.embedStyle,true);
+ 	executeRadios("playerSizerules",s.playerSizerules,true);
+     executeRadios("autoLoop",s.autoLoop,true);
+ 	executeRadios("watchLayout",s.watchLayout,true);
+@@ -6410,14 +6701,22 @@
+ 	}
+ 	if(preset == "defaultPlayer"){
+ 		V3_SETTINGS_CONF.FLASH7_PLAYER_STYLE = false;
++		V3_SETTINGS_CONF.FLASH2009_PLAYER_STYLE = false;
+ 		V3_SETTINGS_CONF.PLAYER_FORCE_MODERN_PLAYER_EMBED = false;
+ 	}
+ 	if(preset == "flash7Player"){
+ 		V3_SETTINGS_CONF.FLASH7_PLAYER_STYLE = true;
++		V3_SETTINGS_CONF.FLASH2009_PLAYER_STYLE = false;
++		V3_SETTINGS_CONF.PLAYER_FORCE_MODERN_PLAYER_EMBED = false;
++	}
++	if(preset == "flash2009Player"){
++		V3_SETTINGS_CONF.FLASH7_PLAYER_STYLE = false;
++		V3_SETTINGS_CONF.FLASH2009_PLAYER_STYLE = true;
+ 		V3_SETTINGS_CONF.PLAYER_FORCE_MODERN_PLAYER_EMBED = false;
+ 	}
+ 	if(preset == "embedPlayer"){
+ 		V3_SETTINGS_CONF.FLASH7_PLAYER_STYLE = false;
++		V3_SETTINGS_CONF.FLASH2009_PLAYER_STYLE = false;
+ 		V3_SETTINGS_CONF.PLAYER_FORCE_MODERN_PLAYER_EMBED = true;
+ 	}
+ 	if(preset == "noFlexwatch"){
+@@ -7036,13 +7335,43 @@
+ 		});
+ 	});
+ }
++function STX_lockupToVideo(ct){
++	if(!ct){ return null; }
++	if(ct.videoRenderer){ return ct.videoRenderer; }
++	let l = ct.lockupViewModel;
++	if(!l || !l.contentId || (l.contentType && !/VIDEO/.test(l.contentType))){ return null; }
++	try{
++		let meta = l.metadata && l.metadata.lockupMetadataViewModel;
++		let tvm = l.contentImage && (l.contentImage.thumbnailViewModel || (l.contentImage.collectionThumbnailViewModel && l.contentImage.collectionThumbnailViewModel.primaryThumbnail.thumbnailViewModel));
++		let src = (tvm && tvm.image && tvm.image.sources) || [];
++		let url = src.length ? src[src.length - 1].url : "https://i.ytimg.com/vi/" + l.contentId + "/hqdefault.jpg";
++		let len = "";
++		((tvm && tvm.overlays) || []).forEach(function(o){
++			let b = o && o.thumbnailBottomOverlayViewModel && o.thumbnailBottomOverlayViewModel.badges;
++			if(b && b[0] && b[0].thumbnailBadgeViewModel){ len = b[0].thumbnailBadgeViewModel.text || len; }
++		});
++		let parts = [];
++		try{ parts = meta.metadata.contentMetadataViewModel.metadataRows[0].metadataParts; }catch(e){}
++		let vr = {
++			videoId: l.contentId,
++			title: {runs: [{text: (meta && meta.title && meta.title.content) || ""}]},
++			thumbnail: {thumbnails: [{url: url}, {url: url}, {url: url}]},
++			lengthText: {simpleText: len},
++			viewCountText: {simpleText: (parts[0] && parts[0].text && parts[0].text.content) || ""},
++			publishedTimeText: {simpleText: (parts[1] && parts[1].text && parts[1].text.content) || ""},
++			navigationEndpoint: {watchEndpoint: {videoId: l.contentId}, commandMetadata: {webCommandMetadata: {url: "/watch?v=" + l.contentId}}}
++		};
++		ct.videoRenderer = vr;
++		return vr;
++	}catch(e){ return null; }
++}
+ function fillVideoList(list, renderer, purpose, prevNumb){
+ 	let currNumb = 0;
+ 	CWD[list].forEach(i => {
+ 		if(purpose == "continuation" && currNumb < prevNumb){
+ 		}else{
+ 			if(i.richItemRenderer){
+-				createRenderer(i.richItemRenderer.content.videoRenderer, renderer, currNumb, "");
++				if(STX_lockupToVideo(i.richItemRenderer.content)){ createRenderer(i.richItemRenderer.content.videoRenderer, renderer, currNumb, ""); }
+ 			}else if(i.continuationItemRenderer){
+ 				createLoadMore(i.continuationItemRenderer.continuationEndpoint.continuationCommand.token, list, renderer, currNumb);
+ 			}
+@@ -10423,7 +10752,160 @@
+ // EXfunct
+ 	var currPlaylistData = "";
+ 	var currChanData = "";
+-	function getActiveTab(d){
++	function c3Loc(){
++			let p = window.location.pathname;
++			if(!/^\/(channel|user|c)\//.test(p) && !/^\/@/.test(p)){ return null; }
++			if(/\/feed(\/|$)/.test(p)){ return "feed"; }
++			if(/\/videos(\/|$)/.test(p)){ return "videos"; }
++			if(/\/playlists(\/|$)/.test(p)){ return "playlists"; }
++			if(/\/(posts|community)(\/|$)/.test(p)){ return "backstage"; }
++			if(/\/about(\/|$)/.test(p)){ return "about"; }
++			if(/\/search(\/|$)/.test(p)){ return "search"; }
++			return "home";
++		}
++		function c3DeepFind(obj, kinds){
++			let queue = [{o: obj, depth: 0}];
++			let seen = 0;
++			while(queue.length && seen < 4000){
++				let cur = queue.shift();
++				seen++;
++				let o = cur.o;
++				if(!o || typeof o != "object" || cur.depth > 9){ continue; }
++				if(Array.isArray(o)){
++					if(o.length && o.some(function(x){ return x && typeof x == "object" && kinds.some(function(k){ return x[k]; }); })){ return o; }
++					o.forEach(function(x){ queue.push({o: x, depth: cur.depth + 1}); });
++				}else{
++					Object.keys(o).forEach(function(k){
++						if(k == "__DOM_REFERENCE" || k == "newChannelInfoRequest"){ return; }
++						queue.push({o: o[k], depth: cur.depth + 1});
++					});
++				}
++			}
++			return null;
++		}
++		function c3FindTabContent(d){
++			let tabs = (d && d.tabs) || [];
++			for(const i of tabs){
++				try{
++					const t = i.tabRenderer;
++					if(t && t.selected == true){
++						const params = t.endpoint && t.endpoint.browseEndpoint && t.endpoint.browseEndpoint.params;
++						const sl = t.content && t.content.sectionListRenderer;
++						const icon = t.icon || "";
++						if(params == "EgZ2aWRlb3PyBgQKAjoA" && t.richGridInfo){
++							const c = t.richGridInfo.contents;
++							if(c && c[0] && c[0].gridRenderer && c[0].gridRenderer.items){ return c[0].gridRenderer.items; }
++							if(Array.isArray(c) && c.length){ return c; }
++						}
++						if((params == "Egljb21tdW5pdHnyBgQKAkoA" || params == "EgVwb3N0c_IGBAoCSgA%3D") && sl){
++							const r = sl.contents[0].itemSectionRenderer.contents;
++							if(r && r.length){ return r; }
++						}
++						if((params == "EglwbGF5bGlzdHPyBgQKAkIA" || t.title == "Playlists") && sl){
++							for(const sec of sl.contents){
++								const subs = sec.itemSectionRenderer && sec.itemSectionRenderer.contents || [];
++								for(const sub of subs){
++									if(sub.gridRenderer && sub.gridRenderer.items && sub.gridRenderer.items.length){ return sub.gridRenderer.items; }
++								}
++							}
++						}
++						if(sl && (t.title == "Feed" || /home-feed/.test(icon))){
++							let out = [];
++							sl.contents.forEach(sec => {
++								if(sec.itemSectionRenderer && sec.itemSectionRenderer.contents){ out = out.concat(sec.itemSectionRenderer.contents); }
++							});
++							if(out.length){ return out; }
++						}
++						if(sl && t.title == "" && icon == "yt-uix-button-icon-c4-home" && sl.contents && sl.contents.length){
++							return sl.contents;
++						}
++						/* fallback: look anywhere inside the selected tab for the kind of items this page needs */
++						if(t.content){
++							let kinds = null;
++							if(params == "EglwbGF5bGlzdHPyBgQKAkIA" || t.title == "Playlists"){ kinds = ["lockupViewModel", "gridPlaylistRenderer"]; }
++							else if(params == "Egljb21tdW5pdHnyBgQKAkoA" || params == "EgVwb3N0c_IGBAoCSgA%3D"){ kinds = ["backstagePostThreadRenderer"]; }
++							else if(t.title == "Feed" || /home-feed/.test(icon)){ kinds = ["feedItemRenderer"]; }
++							if(kinds){
++								let found = c3DeepFind(t.content, kinds);
++								if(found){ return found; }
++							}
++						}
++					}else if(i.expandableTabRenderer && i.expandableTabRenderer.content){
++						return i.expandableTabRenderer.content.sectionListRenderer.contents;
++					}
++				}catch(e){}
++			}
++			return null;
++		}
++		function getActiveTab(d){
++			return new Promise(resolve => {
++				let n = 0;
++				let c3Started = false, c3Got = null;
++				const describe = function(src){
++					try{
++						let sel = (src.tabs || []).filter(function(x){ return x.tabRenderer && x.tabRenderer.selected == true; })[0];
++						if(!sel){ return "no selected tab"; }
++						let out = [];
++						let walk = function(o, p, depth){
++							if(!o || typeof o != "object" || depth > 7 || out.length > 30){ return; }
++							Object.keys(o).forEach(function(k){
++								if(k == "__DOM_REFERENCE"){ return; }
++								let v = o[k];
++								let q = p + "/" + k + (Array.isArray(v) ? "[" + v.length + "]" : "");
++								if(/renderer|lockup|grid|items|contents|shelf|playlist/i.test(k)){ out.push(q); }
++								walk(v, q, depth + 1);
++							});
++						};
++						walk(sel.tabRenderer.content, "", 0);
++						return "title=" + sel.tabRenderer.title + " match=" + (sel.tabRenderer.endpoint && sel.tabRenderer.endpoint.browseEndpoint && sel.tabRenderer.endpoint.browseEndpoint.params === "EglwbGF5bGlzdHPyBgQKAkIA") + " params=" + (sel.tabRenderer.endpoint && sel.tabRenderer.endpoint.browseEndpoint && sel.tabRenderer.endpoint.browseEndpoint.params) + " paths: " + out.join("  ");
++					}catch(e){ return "describe error " + e; }
++				};
++				const tick = function(){
++					if(n == 40 || n == 200){
++						let fr = null;
++						try{ fr = document.querySelector("#content").data.twoColumnBrowseResultsRenderer.items[0].brandedPageV2Renderer; }catch(e){}
++						console.info("[StarTube Channels3] still waiting (" + (n / 2) + "s). original data: " + describe(d) + " || current page data: " + (fr ? describe(fr) : "none") + " || same object: " + (fr === d));
++					}
++					let r = null;
++					let fresh = null;
++					try{
++						fresh = document.querySelector("#content").data.twoColumnBrowseResultsRenderer.items[0].brandedPageV2Renderer;
++						if(fresh && fresh.channelSubpage !== d.channelSubpage){ fresh = null; }
++					}catch(e){}
++					try{ if(fresh){ r = c3FindTabContent(fresh); } }catch(e){}
++					try{ if(!r){ r = c3FindTabContent(d); } }catch(e){}
++					/* the Channel Activity feed is loaded lazily by the site's own task; run it ourselves and use its result */
++					try{
++						if(!r && c3Got){ r = c3Got; }
++						if(!r && !c3Started){
++							let src = fresh || d;
++							let sel = (src.tabs || []).filter(function(x){ return x.tabRenderer && x.tabRenderer.selected == true; })[0];
++							let cir = sel && sel.tabRenderer.content && sel.tabRenderer.content.continuationItemRenderer;
++							if(cir && cir.vorContinuationTask && typeof cir.vorContinuationTask.call == "function"){
++								c3Started = true;
++								Promise.resolve(cir.vorContinuationTask.call()).then(function(x){
++									let out = [];
++									((x && x.sectionListRenderer && x.sectionListRenderer.contents) || []).forEach(function(s){
++										if(s.itemSectionRenderer && s.itemSectionRenderer.contents){ out = out.concat(s.itemSectionRenderer.contents); }
++									});
++									if(out.length){ c3Got = out; }
++								}).catch(function(e){ console.warn("[StarTube Channels3] could not load the activity feed", e); });
++							}
++						}
++					}catch(e){}
++					if(r){ console.info("[StarTube Channels3] tab content ready after " + (n/2) + "s:", r.length, "items | url: " + window.location.pathname + " | item types: " + r.map(function(x){ return x ? Object.keys(x).filter(function(k){ return k != "__DOM_REFERENCE"; }).join("+") : "null"; }).join(", ")); resolve(r); return; }
++					if(++n > 240){
++						try{
++							console.warn("[StarTube Channels3] could not read the selected tab; tabs seen:", (d.tabs || []).map(function(x){ let t = x.tabRenderer || {}; return {title: t.title, icon: t.icon, selected: t.selected, params: t.endpoint && t.endpoint.browseEndpoint && t.endpoint.browseEndpoint.params, contentKeys: t.content ? Object.keys(t.content) : null, hasGridInfo: !!t.richGridInfo}; }));
++						}catch(e){}
++						resolve([]); return;
++					}
++					setTimeout(tick, 500);
++				};
++				tick();
++			});
++		}
++		function getActiveTabOld(d){
+ 		return new Promise((resolve, reject) => {
+ 			d.tabs.forEach(i => {
+ 				if(
+@@ -11841,14 +12323,14 @@
+ 						break;
+ 					default:
+ 				}
+-				if($('[chan-loc="feed"]')){
++				if(c3Loc() == "feed"){
+ 					$("#c3-feed-tab").classList.add("active");
+ 					$("#c3-activity-nav").classList.add("active");
+ 					$("#c3-featured-tab").classList.remove("active");
+ 					$(".c3").classList.add("is-feed");
+ 					fillC3Page("feed");
+ 				}
+-				if($('[chan-loc="home"]')){
++				if(c3Loc() == "home"){
+ 					$("#c3-featured-tab").classList.add("active");
+ 					$(".c3").classList.add("is-home");
+ 					fillC3Page("home");
+@@ -11867,7 +12349,98 @@
+ 			}
+ 		}
+ 	}
+-	function fillC3Page(page, n, api){
++	function c3VideoOf(x){
++		if(!x || !x.richItemRenderer || !x.richItemRenderer.content){ return null; }
++		let ct = x.richItemRenderer.content;
++		if(ct.gridVideoRenderer){ return ct.gridVideoRenderer; }
++		if(ct.videoRenderer){ return ct.videoRenderer; }
++		let l = ct.lockupViewModel;
++		if(l && l.contentId && (!l.contentType || /VIDEO/.test(l.contentType))){
++			try{
++				let meta = l.metadata && l.metadata.lockupMetadataViewModel;
++				let tvm = l.contentImage && (l.contentImage.thumbnailViewModel || (l.contentImage.collectionThumbnailViewModel && l.contentImage.collectionThumbnailViewModel.primaryThumbnail.thumbnailViewModel));
++				let src = (tvm && tvm.image && tvm.image.sources) || [];
++				let thumbUrl = src.length ? src[src.length - 1].url : "https://i.ytimg.com/vi/" + l.contentId + "/hqdefault.jpg";
++				let len = "";
++				((tvm && tvm.overlays) || []).forEach(function(o){
++					let b = o && o.thumbnailOverlayBadgeViewModel;
++					if(b && b.thumbnailBadges && b.thumbnailBadges[0] && b.thumbnailBadges[0].thumbnailBadgeViewModel){ len = b.thumbnailBadges[0].thumbnailBadgeViewModel.text || len; }
++				});
++				let parts = [];
++				try{ parts = meta.metadata.contentMetadataViewModel.metadataRows[0].metadataParts; }catch(e){}
++				let vr = {
++					videoId: l.contentId,
++					title: {runs: [{text: (meta && meta.title && meta.title.content) || ""}]},
++					thumbnail: {thumbnails: [{url: thumbUrl}]},
++					lengthText: {simpleText: len},
++					viewCountText: {simpleText: (parts[0] && parts[0].text && parts[0].text.content) || ""},
++					publishedTimeText: {simpleText: (parts[1] && parts[1].text && parts[1].text.content) || ""},
++					navigationEndpoint: {watchEndpoint: {videoId: l.contentId}, commandMetadata: {webCommandMetadata: {url: "/watch?v=" + l.contentId}}}
++				};
++				ct.videoRenderer = vr;
++				return vr;
++			}catch(e){ return null; }
++		}
++		return null;
++	}
++	function c3FindVideosGrid(result){
++		let tabs = (result && result.contents && result.contents.twoColumnBrowseResultsRenderer && result.contents.twoColumnBrowseResultsRenderer.tabs) || [];
++		let fallback = null;
++		for(const t of tabs){
++			const tr = t.tabRenderer;
++			const grid = tr && tr.content && tr.content.richGridRenderer;
++			if(grid && grid.contents){
++				if(tr.selected == true || tr.title == "Videos"){ return grid.contents; }
++				if(!fallback){ fallback = grid.contents; }
++			}
++		}
++		return fallback;
++	}
++	function loadC3FeaturedList(){
++		if(!gdp.currChan || !gdp.currChan.id){ return; }
++		let chanId = gdp.currChan.id;
++		let timer = setTimeout(function(){}, 0);
++		EXFetch("none","single","browse","browseId",chanId,"params","EgZ2aWRlb3PyBgQKAjoA").then(result => {
++			if(canGo == false || !gdp.currChan || gdp.currChan.id != chanId){ return; }
++			let grid = c3FindVideosGrid(result);
++			console.info("[StarTube Channels3] featured list items:", grid ? grid.length : "none (no videos tab found)", result && result.error ? result.error : "");
++			if(grid){
++				let tries = 0;
++				const go = function(){
++					if($("#c3-content-items")){ buildFeaturedList(grid, 0); }
++					else if(++tries < 40){ setTimeout(go, 250); }
++				};
++				go();
++			}
++		}).catch(function(){});
++	}
++	function fillC3Page(page, n, api, tries){
++		tries = tries || 0;
++		if(page == "home" && tries == 0){ loadC3FeaturedList(); }
++		if(page != "playlist" && (!gdp.currChan || !gdp.currChan.content || typeof gdp.currChan.content == "string") && tries < 120){
++			setTimeout(function(){
++				if(canGo != false){ fillC3Page(page, n, api, tries + 1); }
++			}, 250);
++			return;
++		}
++		if(page == "videos" && Array.isArray(gdp.currChan.content)){
++			gdp.currChan.content = gdp.currChan.content.filter(function(x){
++				return !(x && x.richItemRenderer) || c3VideoOf(x);
++			});
++			gdp.currChan.content.forEach(function(x){
++				if(x && x.richItemRenderer){
++					let vr = c3VideoOf(x);
++					if(!vr.viewCountText){ vr.viewCountText = {simpleText: ""}; }
++					if(!vr.publishedTimeText){ vr.publishedTimeText = {simpleText: ""}; }
++					if(!vr.lengthText){ vr.lengthText = {simpleText: ""}; }
++					if(!vr.contextItemData && api != "innertube"){ api = "innertube"; }
++				}
++			});
++		}
++		console.info("[StarTube Channels3] filling page:", page, "| url:", window.location.pathname + window.location.search, "| items:", gdp.currChan.content ? gdp.currChan.content.length : "none");
++		fillC3PageNow(page, n, api);
++	}
++	function fillC3PageNow(page, n, api){
+ 		let number;
+ 		if(n == null){
+ 			number = 0;
+@@ -11994,14 +12567,21 @@
+             gdp.currChan.content.forEach(i => {
+                 if(i.lockupViewModel){
+                     i=i.lockupViewModel;
+-					let href=i.rendererContext.commandContext.onTap.innertubeCommand.commandMetadata.webCommandMetadata.url;
+-                    let wE=i.rendererContext.commandContext.onTap.innertubeCommand.watchEndpoint;
++					let c3cmd=(i.rendererContext&&i.rendererContext.commandContext&&i.rendererContext.commandContext.onTap&&i.rendererContext.commandContext.onTap.innertubeCommand)||{};
++					let href=(c3cmd.commandMetadata&&c3cmd.commandMetadata.webCommandMetadata&&c3cmd.commandMetadata.webCommandMetadata.url)||("/playlist?list="+i.contentId);
++                    let wE=c3cmd.watchEndpoint||{};
+                     let videoId=wE.videoId;
+-                    let playlistId=wE.playlistId;
++                    let playlistId=wE.playlistId||i.contentId;
+                     let title=i.metadata.lockupMetadataViewModel.title.content;
+-                    let thumbVM=i.contentImage.collectionThumbnailViewModel.primaryThumbnail.thumbnailViewModel;
++                    let thumbVM=i.contentImage.collectionThumbnailViewModel?i.contentImage.collectionThumbnailViewModel.primaryThumbnail.thumbnailViewModel:i.contentImage.thumbnailViewModel;
+                     let thumb=thumbVM.image.sources[0].url;
+-                    let vidCount=thumbVM.overlays[0].thumbnailOverlayBadgeViewModel.thumbnailBadges[0].thumbnailBadgeViewModel.text;
++                    let vidCount="0 videos";
++                    (thumbVM.overlays||[]).forEach(function(o){
++                        let b=o&&o.thumbnailOverlayBadgeViewModel;
++                        if(b&&b.thumbnailBadges&&b.thumbnailBadges[0]&&b.thumbnailBadges[0].thumbnailBadgeViewModel&&b.thumbnailBadges[0].thumbnailBadgeViewModel.text){
++                            vidCount=b.thumbnailBadges[0].thumbnailBadgeViewModel.text;
++                        }
++                    });
+                     let shortVidCount=vidCount.split(" v")[0];
+                     let container = $("#c3-content-items");
+                     let newElem = document.createElement("div");
+@@ -12242,9 +12822,9 @@
+ 				number++;
+ 			});
+ 		}
+-		if(page == "home"){
+-			EXFetch("none","single","browse","browseId",gdp.currChan.id,"params","EgZ2aWRlb3PyBgQKAjoA").then(result => {
+-				buildFeaturedList(result.contents.twoColumnBrowseResultsRenderer.tabs[1].tabRenderer.content.richGridRenderer.contents, number);
++		if(page == "home"){ gdp.currChan.content = gdp.currChan.content.filter(function(x){ return !(x && x.itemSectionRenderer) || (x.itemSectionRenderer.contents && x.itemSectionRenderer.contents[0]); });
++			Promise.resolve(null).then(result => {
++				/* featured video list is loaded by loadC3FeaturedList */
+ 			});
+ 			gdp.currChan.content.forEach(i => {
+ 				if(i.itemSectionRenderer){
+@@ -12305,7 +12885,11 @@
+ 			let newNumber = 0;
+ 			Bdata.forEach(i => {
+ 				if(i.richItemRenderer){
+-					createRenderer(i.richItemRenderer.content.videoRenderer, "bigListVideo", newNumber, Bdata.length);
++					if(c3VideoOf(i)){
++							try{
++								createRenderer(c3VideoOf(i), "bigListVideo", $(".c3-featured-list-items").children.length, Bdata.filter(function(x){ return c3VideoOf(x); }).length);
++							}catch(e){ console.warn("StarTube Channels3: skipped a featured video", e); }
++						}
+ 				}
+ 				newNumber++;
+ 			});
+@@ -12934,8 +13518,8 @@
+ 	   <li class="blogger-video">
+ 	  <span class="video tile">
+ <a href="/watch?v=${id}" class="tile-link-block stx-link" stx-ep="watch" stx-id="${id}">
+-  <span class="video-thumb ux-thumb ux-thumb-288 "><span class="clip"><img src="${Bdata.thumbnail.thumbnails[3].url}" alt="Thumbnail
+-"></span><span class="video-time">${i.lengthText.simpleText}</span></span>
++  <span class="video-thumb ux-thumb ux-thumb-288 "><span class="clip"><img src="${(Bdata.thumbnail.thumbnails[3] || Bdata.thumbnail.thumbnails[Bdata.thumbnail.thumbnails.length - 1]).url}" alt="Thumbnail
++"></span><span class="video-time">${(i.lengthText && i.lengthText.simpleText) || ""}</span></span>
+   <span class="video-item-content">
+ 	  <span class="video-overview">
+ <span class="title video-title">${i.title.runs[0].text}</span>
+@@ -12994,7 +13578,11 @@
+ 			}
+ 		}
+ 	}
+-	function buildFeaturedContent(Bdata, number){
++	function buildFeaturedContent(Bdata, number, tries){
++		if(!Bdata.items || !Bdata.items[1] || !Bdata.items[1].__DOM_REFERENCE){
++			if((tries || 0) < 40){ setTimeout(function(){ if(canGo != false && $("#c3-featured-slot") && $(".c3-featured-content") == null){ buildFeaturedContent(Bdata, number, (tries || 0) + 1); } }, 250); }
++			return;
++		}
+ 		let html = Bdata.items[1].__DOM_REFERENCE.outerHTML;
+ 		let container = $("#c3-featured-slot");
+ 		let newElem = document.createElement("div");
+@@ -13020,7 +13608,24 @@
+ 			}
+ 		});
+ 	}
+-	function createFeedItem(i, number, type){
++	function createFeedItem(i, number, type, tries){
++		if(i && i.distillerFeedWrapper && i.__DOM_REFERENCE){
++			/* the whole activity feed arrives as one finished block of page elements: move it in as it is, so its links keep working */
++			let box = $("#c3-content-items");
++			if(box && !box.contains(i.__DOM_REFERENCE)){
++				let host = document.createElement("div");
++				host.classList = "c3-feed-item";
++				host.appendChild(i.__DOM_REFERENCE);
++				box.insertBefore(host, box.children[number]);
++			}
++			return;
++		}
++		if(!i || !i.__DOM_REFERENCE){
++			if((tries || 0) < 40){
++				setTimeout(function(){ if(canGo != false && $("#c3-content-items")){ createFeedItem(i, number, type, (tries || 0) + 1); } }, 250); 
++			}
++			return;
++		}
+ 		let html = i.__DOM_REFERENCE.outerHTML;
+ 		let container = $("#c3-content-items");
+ 		let newElem = document.createElement("div");
+@@ -13050,7 +13655,8 @@
+ 					newElem.querySelector(".yt-lockup-title a").data = data;
+ 					newElem.querySelector(".yt-lockup-thumbnail a").data = data;
+ 				}
+-				let authorHref = newElem.querySelector(".feed-author-bubble").href;
++				if(newElem.querySelector(".feed-author-bubble") == null){ return; }
++					let authorHref = newElem.querySelector(".feed-author-bubble").href;
+ 				let authorId = authorHref.split("/channel/")[1];
+ 				let authorData = {
+ 					abstractVorElement: {
+@@ -13080,6 +13686,122 @@
+ 		newElem.innerHTML = html;
+ 		container.insertBefore(newElem,container.children[number]);
+ 	}
++	function c3ChipToken(rgi, idx){
++		try{
++			return rgi.header.feedFilterChipBarRenderer.contents[idx].chipCloudChipRenderer.navigationEndpoint.continuationCommand.token;
++		}catch(e){
++			return null;
++		}
++	}
++	function c3ContItems(result){
++		let acts = (result && result.onResponseReceivedActions) || [];
++		let fallback = null;
++		for(const a of acts){
++			let x = a.reloadContinuationItemsCommand || a.appendContinuationItemsAction;
++			if(x && x.continuationItems && x.continuationItems.length){
++				if(x.continuationItems.some(function(it){ return it.richItemRenderer; })){ return x.continuationItems; }
++				if(!fallback){ fallback = x.continuationItems; }
++			}
++		}
++		return fallback;
++	}
++	function c3FetchChipTokens(){
++		/* the page data no longer carries the sort options, so read them from the channel's real videos tab */
++		if(gdp.currChan.c3ChipTokens){ return Promise.resolve(gdp.currChan.c3ChipTokens); }
++		let chanId = gdp.currChan.id;
++		return Promise.race([
++			EXFetch("none","single","browse","browseId",chanId,"params","EgZ2aWRlb3PyBgQKAjoA").then(function(result){
++				let tabs = (result && result.contents && result.contents.twoColumnBrowseResultsRenderer && result.contents.twoColumnBrowseResultsRenderer.tabs) || [];
++				let out = null;
++				tabs.forEach(function(t){
++					let g = t.tabRenderer && t.tabRenderer.content && t.tabRenderer.content.richGridRenderer;
++					let chips = g && g.header && g.header.feedFilterChipBarRenderer && g.header.feedFilterChipBarRenderer.contents;
++					if(!out && chips){
++						out = chips.map(function(c){
++							try{ return c.chipCloudChipRenderer.navigationEndpoint.continuationCommand.token; }catch(e){ return null; }
++						});
++					}
++				});
++				try{
++					console.info("[StarTube Channels3] sort options fetch: " + tabs.map(function(t, i){
++						let tr = t.tabRenderer; let g = tr && tr.content && tr.content.richGridRenderer;
++						return i + ":" + (tr ? tr.title : "?") + (g ? " grid header=" + (g.header ? JSON.stringify(g.header).slice(0, 200) : "none") : "");
++					}).join(" | ") + " | tokens found: " + (out ? out.length : "none") + (result && result.error ? " | error " + JSON.stringify(result.error).slice(0, 150) : ""));
++				}catch(e){}
++				if(!out || !out.some(function(x){ return x; })){
++					/* newer pages describe the sort chips as a view model */
++					tabs.forEach(function(t){
++						let g = t.tabRenderer && t.tabRenderer.content && t.tabRenderer.content.richGridRenderer;
++						let vm = g && g.header && g.header.chipBarViewModel && g.header.chipBarViewModel.chips;
++						if(vm && !(out && out.some(function(x){ return x; }))){
++							let m = {};
++							vm.forEach(function(c){
++								try{
++									let v = c.chipViewModel;
++									let tk = v.tapCommand.innertubeCommand.continuationCommand.token;
++									let tx = (v.text || "").toLowerCase();
++									if(/latest|newest|date added/.test(tx)){ m[0] = tk; }
++									else if(/popular/.test(tx)){ m[1] = tk; }
++									else if(/oldest/.test(tx)){ m[2] = tk; }
++								}catch(e){}
++							});
++							out = [m[0] || null, m[1] || null, m[2] || null];
++						}
++					});
++				}
++				if(out && gdp.currChan.id == chanId){ gdp.currChan.c3ChipTokens = out; }
++				return out;
++			}),
++			new Promise(function(res, rej){ setTimeout(function(){ rej(new Error("timeout")); }, 15000); })
++		]);
++	}
++	function c3SortVideos(state, token, idx){
++		let items = $("#c3-content-items");
++		if(!items){ return; }
++		let chanId = gdp.currChan.id;
++		$("#c3-filter-dropdown").setAttribute("state", state);
++		$("#c3-filter-menu").setAttribute("state", state);
++		items.innerHTML = `<div class="c3-loading"><p class="yt-spinner"><img class="yt-spinner-img" src="//s.ytimg.com/yts/img/pixel-vfl3z5WfW.gif"><span class="yt-spinner-message">Loading...</span></p></div>`;
++		let fail = function(){
++			if(gdp.currChan.id == chanId && $("#c3-content-items")){
++				$("#c3-content-items").innerHTML = `<div class="c3-warning-banner"><div class="yt-alert yt-alert-default yt-alert-warn"><div class="yt-alert-content" role="alert"><div class="yt-alert-message">Sorting could not be loaded for this channel. Please try again.</div></div></div></div>`;
++			}
++		};
++		if(!token){
++			c3FetchChipTokens().then(function(tk){
++				let t = tk && tk[idx];
++				if(!t || gdp.currChan.id != chanId){ fail(); return; }
++				c3SortVideos(state, t, idx);
++			}).catch(fail);
++			return;
++		}
++		let type = gdp.loggedIn == true ? "doubleLoggedIn" : "double";
++		let withTimeout = function(p){
++			return Promise.race([p, new Promise(function(res, rej){ setTimeout(function(){ rej(new Error("timeout")); }, 15000); })]);
++		};
++		/* a continuation request needs only the token; the older request with the channel params is kept as a fallback */
++		withTimeout(EXFetch("none", type, "browse", "continuation", token, "continuation", token)).then(function(result){
++			let list = c3ContItems(result);
++			if(list){ return result; }
++			return withTimeout(EXFetch("none", type, "browse", "browseId", chanId, "params", "EghjaGFubmVsc_IGBAoCUgA%3D", "continuation", token));
++		}).catch(function(){
++			return withTimeout(EXFetch("none", type, "browse", "browseId", chanId, "params", "EghjaGFubmVsc_IGBAoCUgA%3D", "continuation", token));
++		}).then(function(result){
++			if(gdp.currChan.id != chanId || $("#c3-filter-dropdown").getAttribute("state") != state){ return; }
++			let list = c3ContItems(result);
++			console.info("[StarTube Channels3] sort response: keys=" + (result ? Object.keys(result).join(",") : "none") + " actions=" + (result && result.onResponseReceivedActions ? result.onResponseReceivedActions.map(function(a){ return Object.keys(a).filter(function(k){ return k != "clickTrackingParams"; }).join("+"); }).join(";") : "none") + (result && result.error ? " error=" + JSON.stringify(result.error).slice(0, 150) : ""));
++			if(!list){ fail(); return; }
++			gdp.currChan.content = list;
++			fillC3Page("videos", 0, "innertube");
++		}).catch(fail);
++	}
++	function c3SetupSort(tokens){
++		let map = {"c3-sort-popular": ["popular", tokens[1], 1], "c3-sort-newest": ["newest", tokens[0], 0], "c3-sort-oldest": ["oldest", tokens[2], 2]};
++		Object.keys(map).forEach(function(id){
++			let el = $("#" + id);
++			if(el){ el.addEventListener("click", function(){ c3SortVideos(map[id][0], map[id][1], map[id][2]); }); }
++		});
++	}
+ 	function fillC3Blanks(){
+ 		$("#c3-header-meta").innerHTML = `
+ 							<div id="c3-sub-count" class="c3-meta-item c3-channel-item">
+@@ -13205,7 +13927,12 @@
+ <span class="third"></span>
+ </div>
+ 					`;
+-			let rgi = $("#content").data.twoColumnBrowseResultsRenderer.items[0].brandedPageV2Renderer.tabs[1].tabRenderer.richGridInfo;
++			let rgi;
++			try{
++				$("#content").data.twoColumnBrowseResultsRenderer.items[0].brandedPageV2Renderer.tabs.forEach(function(t){
++					if(!rgi && t.tabRenderer && t.tabRenderer.richGridInfo && t.tabRenderer.richGridInfo.header){ rgi = t.tabRenderer.richGridInfo; }
++				});
++			}catch(e){}
+             let chipBar0;
+             let chipBar1;
+             let chipBar2;
+@@ -13216,13 +13943,15 @@
+                     chipBar2=rgi.header.chipBarViewModel.chips[2].chipViewModel.tapCommand.innertubeCommand.continuationCommand.token;
+                 }
+                 else if(rgi.header.feedFilterChipBarRenderer){
+-                    chipBar0=rgi.header.feedFilterChipBarRenderer.contents[0].chipCloudChipRenderer.navigationEndpoint.continuationCommand.token;
+-                    chipBar1=rgi.header.feedFilterChipBarRenderer.contents[1].chipCloudChipRenderer.navigationEndpoint.continuationCommand.token;
+-                    chipBar2=rgi.header.feedFilterChipBarRenderer.contents[2].chipCloudChipRenderer.navigationEndpoint.continuationCommand.token;
++                    chipBar0=c3ChipToken(rgi,0);
++                    chipBar1=c3ChipToken(rgi,1);
++                    chipBar2=c3ChipToken(rgi,2);
+                 }
+             }
+-			if(!window.location.href.includes("view=0")){
+-			}else{
++			if(window.location.href.includes("view=0")){
++				c3SetupSort([chipBar0, chipBar1, chipBar2]);
++			}
++			if(false){
+ 				$("#c3-sort-popular").addEventListener("click", function(){
+ 					$("#c3-content-items").innerHTML = `<div class="c3-loading">
+ 							<p class="yt-spinner"><img class="yt-spinner-img" src="//s.ytimg.com/yts/img/pixel-vfl3z5WfW.gif">
+@@ -14755,7 +15484,12 @@
+             setTimeout(function(){
+                 let ap=false;
+                 if($(".autoplay-bar .checkbox-on-off input[checked]")){
+-                    ap=true;
++                    $(".autoplay-bar .checkbox-on-off input").click();
++                    setTimeout(function(){
++                        let on=!!$(".autoplay-bar .checkbox-on-off input[checked]");
++                        $("body .v3").setAttribute("autoplay",on);
++                        if($("[toggle='autoplay']")){ $("[toggle='autoplay']").setAttribute("state",on); }
++                    },300);
+                 }
+                 $("body .v3").setAttribute("autoplay",ap);
+                 if($("[toggle='autoplay']")){

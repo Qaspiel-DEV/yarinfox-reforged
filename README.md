@@ -96,6 +96,16 @@ Everything the installer replaces is first copied to `<Nocturne>\yarinfox-reforg
 A fresh profile also gets the theme's toolbar layout, the menu bar and the Favorites bar shown, and a fixed internal address for Tip Tab (its page address would otherwise differ on every profile). On a profile you have already customised, pass
 `-ApplyToolbarLayout` if you want it (it replaces your layout).
 
+## Optional Upgrade!
+
+Want YouTube to match the era too? The folder [`optional-upgrade/`](optional-upgrade/README.md) customises the two
+userscripts that bring back the old YouTube, **Project VORAPIS** and **StarTube**, with a **Late 2009 player style**,
+and each comes with an **updater** that rebuilds the customised script from the newest upstream version, so it keeps
+working as they update. It needs Tampermonkey and Python 3.
+
+It is **not included in the releases or the installer zip**. Get it from the repository itself (clone it or use
+"Download repository"), then follow [optional-upgrade/README.md](optional-upgrade/README.md).
+
 ## Uninstall
 
 Double-click **Uninstall.cmd** (or run `powershell\Uninstall-YarinfoxReforged.ps1` as Administrator) to put the original program files back, then
