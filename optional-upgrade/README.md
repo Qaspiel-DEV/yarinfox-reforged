@@ -25,24 +25,19 @@ No copy of either script is stored here (see each `NOTICE.md`).
 
 ## Install
 
-1. Install the original **Project VORAPIS** and **StarTube** userscripts the normal way if you have not already (the
-   updater replaces them with the customised builds on the next update check).
-2. Start the two updaters and leave them running while you use YouTube (or start them with Windows):
-
-   ```
-   python vorapis\vorapis_server.py      (listens on 127.0.0.1:8764)
-   python startube\startube_server.py    (listens on 127.0.0.1:8765)
-   ```
-
-   They only answer requests from your own computer.
-3. Install the customised scripts once from the updaters, in Nocturne's address bar:
-
-   - `http://127.0.0.1:8764/vorapis.user.js`
-   - `http://127.0.0.1:8765/startube.user.js`
-
-   Tampermonkey offers to install each one. Remove the original copies so only the customised ones run.
-4. In the VORAPIS and StarTube settings, turn on the **2009 player style**. From then on, Tampermonkey's normal update
+1. Double-click **`Install-Upgrade.cmd`**. In one go it:
+   - starts both updaters (hidden; they only answer requests from your own computer) and makes them start with
+     Windows,
+   - waits until each has built its customised script from the newest upstream version,
+   - opens both scripts in Nocturne (`http://127.0.0.1:8764/vorapis.user.js` and
+     `http://127.0.0.1:8765/startube.user.js`), so Tampermonkey offers to install each one.
+2. Click **Install** in each Tampermonkey tab, and remove the original copies of the two scripts so only the customised
+   ones run.
+3. In the VORAPIS and StarTube settings, turn on the **2009 player style**. From then on, Tampermonkey's normal update
    check asks the updater, which builds the newest upstream version with the 2009 player style in it.
+
+`Remove-Upgrade.cmd` stops both updaters and removes their start-with-Windows shortcuts (the scripts in Tampermonkey stay
+until you remove them there).
 
 To build a script once without running a server:
 
@@ -50,6 +45,17 @@ To build a script once without running a server:
 python vorapis\vorapis_patch.py build vorapis-2009.user.js
 python startube\startube_patch.py build startube-2009.user.js
 ```
+
+## Failsafes
+
+- The installer checks that Python 3.8 or newer is present, that the folder is complete, and that nothing else is using
+  the two ports. It stops with a plain message instead of half-installing, and it does nothing outside this folder
+  except the two start-with-Windows shortcuts.
+- Each updater checks its result before serving it: the 2009 player customisation must be inside, the header must be
+  intact and the size must be sane. A build that fails any check is thrown away and the last good build keeps being
+  served. A build is written to a temporary file first, so a half-written script is never served.
+- The updaters listen on `127.0.0.1` only.
+- The release builder refuses to produce a zip that contains this folder.
 
 ## When an update stops fitting
 
@@ -62,6 +68,8 @@ VORAPIS.
 
 | File | What it is |
 | --- | --- |
+| `Install-Upgrade.cmd` | One click: starts both updaters, adds them to startup, opens both scripts in Nocturne. |
+| `Remove-Upgrade.cmd` | Stops both updaters and removes their startup shortcuts. |
 | `vorapis/vorapis_patch.py` | Fetches upstream VORAPIS and applies the 2009 player customisation. |
 | `vorapis/vorapis_server.py` | Local update service for Tampermonkey (port 8764). |
 | `vorapis/patches.json` | The added blocks (2009 player style and module). |

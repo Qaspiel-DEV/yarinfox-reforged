@@ -45,7 +45,15 @@ def build(upstream_text, patches, service_url=None):
         head = re.sub(r'(// @(?:downloadURL|updateURL)\s+).*', r'\1' + service_url, head)
         if '@updateURL' not in head:
             head = head.replace('// ==/UserScript==', f'// @downloadURL  {service_url}\n// @updateURL    {service_url}\n// ==/UserScript==')
-    return head + new_body
+    out = head + new_body
+    # failsafes: never hand out a build that lost the customisation or that is far smaller than upstream
+    if FLAG not in out or out.count(FLAG) < 4:
+        raise ValueError("the 2009 player customisation is missing from the result")
+    if len(out) < 0.8 * len(upstream_text):
+        raise ValueError("the result is much smaller than the upstream script")
+    if not out.lstrip().startswith('// ==UserScript=='):
+        raise ValueError("the result has no userscript header")
+    return out
 
 def fetch_upstream():
     req = urllib.request.Request(UPSTREAM, headers={"User-Agent": "Mozilla/5.0"})

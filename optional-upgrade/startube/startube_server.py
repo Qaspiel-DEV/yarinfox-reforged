@@ -21,7 +21,11 @@ def current():
         try:
             patch = open(S.PATCH, encoding="utf-8", errors="surrogateescape").read()
             out, ver = S.build(S.fetch_upstream(), patch, URL)
-            open(GOOD, "w", encoding="utf-8", errors="surrogateescape", newline="").write(out)
+            if os.path.exists(GOOD) and len(out) < 0.7 * os.path.getsize(GOOD):
+                raise ValueError("new build is much smaller than the last good one; keeping the last good one")
+            tmp = GOOD + ".tmp"
+            open(tmp, "w", encoding="utf-8", errors="surrogateescape", newline="").write(out)
+            os.replace(tmp, GOOD)                         # a half-written file is never served
             state.update(t=time.time(), text=out)
             log("built upstream version " + ver)
         except Exception as e:          # upstream changed shape or no network: keep serving the last good build

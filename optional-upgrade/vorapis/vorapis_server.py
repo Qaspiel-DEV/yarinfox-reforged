@@ -21,7 +21,11 @@ def current():
         try:
             patches = json.load(open(V.PATCHES, encoding="utf-8", errors="surrogateescape"))
             out = V.build(V.fetch_upstream(), patches, URL)
-            open(GOOD, "w", encoding="utf-8", errors="surrogateescape", newline="").write(out)
+            if os.path.exists(GOOD) and len(out) < 0.7 * os.path.getsize(GOOD):
+                raise ValueError("new build is much smaller than the last good one; keeping the last good one")
+            tmp = GOOD + ".tmp"
+            open(tmp, "w", encoding="utf-8", errors="surrogateescape", newline="").write(out)
+            os.replace(tmp, GOOD)                         # a half-written file is never served
             state.update(t=time.time(), text=out)
             log("built version " + re.search(r"@version\s+(\S+)", out).group(1))
         except Exception as e:          # upstream changed shape or no network: keep serving the last good build

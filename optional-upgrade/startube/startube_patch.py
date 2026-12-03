@@ -66,7 +66,15 @@ def build(upstream_text, patch_text, service_url=None):
         head = re.sub(r"(// @match\s+\*://\*\.youtube\.com/\*\n)", r"\1" + EMBED_MATCH + "\n", head, count=1)
     if service_url:   # point Tampermonkey's update check at the local patching service
         head += "// @downloadURL  %s\n// @updateURL    %s\n" % (service_url, service_url)
-    return head + END + new_body, ver
+    out = head + END + new_body
+    # failsafes: never hand out a build that lost the customisation or that is smaller than upstream
+    if "st-embed-2009" not in out:
+        raise ValueError("the 2009 player customisation is missing from the result")
+    if len(out) < len(t):
+        raise ValueError("the result is smaller than the upstream script")
+    if not out.lstrip().startswith("// ==UserScript=="):
+        raise ValueError("the result has no userscript header")
+    return out, ver
 
 def fetch_upstream():
     req = urllib.request.Request(UPSTREAM, headers={"User-Agent": "Mozilla/5.0"})
