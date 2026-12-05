@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.18
++ Windows 7, 8 and 8.1: the patched xul.dll now works there without a compatibility layer such as VxKex. The installer detects the Windows version, copies a small shim (yfshim.dll, source in source-win7-shim/) next to nocturne.exe and makes three byte edits to the installed xul.dll, after checking its SHA-256 and with the original put back if the result is not the expected file. Windows 10 and later are not touched
++ Install.cmd and Uninstall.cmd tell you straight away when PowerShell is older than 5.0 (Windows 7 has 2.0) and what to install, instead of failing with a parse error
+* Uninstall removes yfshim.dll
 ## v1.0.17
 + Window drag: press and drag empty space on the glass (the address bar row), the tab row or the command bar to move the window. Before, only the title row moved it. Buttons, the address bar, the search box and tabs behave as before; a plain click stays a click
 + On the glass the drag is a real title bar drag: Aero Snap, pulling a maximized window down to restore it, and the window going back to the top edge when let go above the screen all work exactly as on the title bar

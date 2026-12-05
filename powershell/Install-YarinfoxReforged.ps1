@@ -26,6 +26,8 @@
 .PARAMETER ApplyToolbarLayout
   Also copies the author's toolbar layout (Favorites bar buttons, command bar, tab strip) into prefs.js.
   This replaces your current layout.
+.PARAMETER ForceOldWindowsPatch
+  Apply the Windows 7/8 xul.dll fix even on a newer Windows (for testing).
 .PARAMETER Force
   Replace files even if they are not the stock Nocturne 3.6.0 originals.
 #>
@@ -36,7 +38,8 @@ param(
   [string]$BinariesZip,
   [switch]$SkipBinaries,
   [switch]$ApplyToolbarLayout,
-  [switch]$Force
+  [switch]$Force,
+  [switch]$ForceOldWindowsPatch
 )
 
 $ErrorActionPreference = 'Stop'
@@ -47,6 +50,27 @@ $Repo = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $ReleaseUrl = 'https://codeberg.org/qaspiel/yarinfox-reforged/releases/download/v1.0.10/yarinfox-reforged-binaries-nocturne-3.6.0.zip'
 $ExpectedVersion = '140.17.0'
 $LoaderMarker = 'fx-autoconfig loader'
+# Windows 7, 8 and 8.1: the patched xul.dll imports functions only Windows 10 has. yfshim.dll supplies them and three byte edits point xul.dll at it.
+$OldWindows = ([Environment]::OSVersion.Version.Major -lt 10) -or $ForceOldWindowsPatch
+$OldWinXulSha = 'A0E6F5DFA2DF33D6BC7D8E3E2EA1E56A95D97EF62C4F08460D71D978F39D638E'
+$OldWinShimSha = '79B694133C0479A137D94E5CD8F6D4BF0085705EC5A763C32CB0E459A552CA31'
+$OldWinEdits = @(
+  @{ Off = 0x86E06B3; Old = '50726563697365417346696c6554696d65'; New = '417346696c6554696d6500000000000000' },
+  @{ Off = 0x86EB251; Old = '6263727970747072696d6974697665732e646c6c'; New = '79667368696d2e646c6c00000000000000000000' },
+  @{ Off = 0x86EB266; Old = '6170692d6d732d77696e2d636f72652d73796e63682d6c312d322d302e646c6c'; New = '79667368696d2e646c6c00000000000000000000000000000000000000000000' }
+)
+function Hex2Bytes([string]$h) { $b = New-Object byte[] ($h.Length / 2); for ($i = 0; $i -lt $b.Length; $i++) { $b[$i] = [Convert]::ToByte($h.Substring($i * 2, 2), 16) }; ,$b }
+function Apply-OldWindowsPatch($xul) {
+  $fs = [IO.File]::Open($xul, 'Open', 'ReadWrite', 'None')
+  try {
+    foreach ($e in $OldWinEdits) {                      # check every spot first, so nothing is changed unless all of them match
+      $old = Hex2Bytes $e.Old; $buf = New-Object byte[] $old.Length
+      $fs.Position = $e.Off; [void]$fs.Read($buf, 0, $buf.Length)
+      if ([BitConverter]::ToString($buf) -ne [BitConverter]::ToString($old)) { throw 'xul.dll is not the expected patched file' }
+    }
+    foreach ($e in $OldWinEdits) { $new = Hex2Bytes $e.New; $fs.Position = $e.Off; $fs.Write($new, 0, $new.Length) }
+  } finally { $fs.Close() }
+}
 
 function Step($t) { Write-Host "==> $t" -ForegroundColor Cyan }
 function Note($t) { Write-Host "    $t" }
@@ -165,6 +189,7 @@ if (-not $SkipBinaries) {
     if ((Sha $source) -ne $f.patchedSha256) { throw "Download is damaged: $($f.path)" }
     $cur = Sha $target
     if ($cur -eq $f.patchedSha256) { Note "$($f.path): already patched"; continue }
+    if ($OldWindows -and $f.path -eq 'xul.dll' -and $cur -eq $OldWinXulSha) { Note 'xul.dll: already patched for this Windows'; continue }
     # The Nocturne version was already checked above. A file that is neither the stock nor the patched one (an earlier Yarinfox build, a repair, a previous install) is simply replaced; the first copy found is kept in the backup folder.
     if ($cur -ne $f.stockSha256) { Note "$($f.path): not the stock file (earlier build or modified); replacing it with the patched one" }
     Backup-File $target
@@ -172,6 +197,24 @@ if (-not $SkipBinaries) {
     Note "$($f.path): replaced"
   }
   Remove-Item -Recurse -Force $tmp
+  if ($OldWindows) {
+    Step 'Windows 7 / 8 fix for xul.dll (no compatibility layer needed)'
+    $xul = Join-Path $NocturneDir 'xul.dll'
+    $shimSrc = Join-Path $Repo 'nocturne\win7\yfshim.dll'
+    $shimDst = Join-Path $NocturneDir 'yfshim.dll'
+    if (-not (Test-Path $shimSrc) -or (Sha $shimSrc) -ne $OldWinShimSha) { throw 'nocturne\win7\yfshim.dll is missing or damaged' }
+    if ((Sha $xul) -ne $OldWinXulSha) {
+      if ((Sha $xul) -ne ($manifest.files | Where-Object { $_.path -eq 'xul.dll' }).patchedSha256) { throw 'xul.dll is not the patched file the fix expects' }
+      Apply-OldWindowsPatch $xul
+      if ((Sha $xul) -ne $OldWinXulSha) {
+        Copy-Item -LiteralPath (Join-Path $BackupDir 'xul.dll') -Destination $xul -Force
+        throw 'The Windows 7 fix did not give the expected file; the original xul.dll was put back'
+      }
+      Note 'xul.dll: three imports changed'
+    }
+    Copy-Item -LiteralPath $shimSrc -Destination $shimDst -Force
+    Note 'yfshim.dll: copied next to nocturne.exe'
+  }
 }
 
 # ---- 2. install-folder changes ----------------------------------------------------------------------------------

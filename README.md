@@ -34,9 +34,9 @@ Add a Favorite / Properties dialogs, IE8-style error pages, autoscroll, and more
 
 ## Requirements
 
-- Windows 7 or later (made and tested on Windows 10 with Aero-style controls).
+- Windows 7 SP1 or later (made on Windows 10 with Aero-style controls). On Windows 7, 8 and 8.1 the installer adds a small shim (yfshim.dll, source in source-win7-shim/) and three byte edits to xul.dll, so no compatibility layer such as VxKex is needed.
 - **Nocturne 3.6.0 exactly** (Firefox 140.17). The patched `xul.dll` only works with that build.
-- PowerShell 5.1 (included with Windows).
+- PowerShell 5.1 (included with Windows 10). Windows 7 has 2.0: install .NET Framework 4.5.2 or newer and Windows Management Framework 5.1 first; Install.cmd tells you if it is missing.
 
 ## Add-ons from Mozilla
 
@@ -90,7 +90,7 @@ Everything the installer replaces is first copied to `<Nocturne>\yarinfox-reforg
 
 | Where | What |
 | --- | --- |
-| Install folder | `xul.dll`, `nocturne.exe`, `private_browsing.exe`, `uninstall\helper.exe` replaced by the patched ones; loader block appended to `config.cfg`; `defaults\pref\config-prefs.js` added; branding images patched into `browser\omni.ja`; tile images in `browser\VisualElements` |
+| Install folder | `xul.dll`, `nocturne.exe`, `private_browsing.exe`, `uninstall\helper.exe` replaced by the patched ones; loader block appended to `config.cfg`; `defaults\pref\config-prefs.js` added; branding images patched into `browser\omni.ja`; tile images in `browser\VisualElements`; on Windows 7/8 also `yfshim.dll` added and three imports in `xul.dll` changed |
 | Profile | the `chrome` folder (your old one is kept as `chrome-before-yarinfox-reforged-<date>`); a few preferences added to `prefs.js` (a copy is saved as `prefs.js.before-yarinfox-reforged`) |
 
 A fresh profile also gets the theme's toolbar layout, the menu bar and the Favorites bar shown, and a fixed internal address for Tip Tab (its page address would otherwise differ on every profile). On a profile you have already customised, pass

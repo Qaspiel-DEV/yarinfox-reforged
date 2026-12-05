@@ -24,6 +24,9 @@ foreach ($f in Get-ChildItem -LiteralPath $backup -Recurse -File) {
   Copy-Item -LiteralPath $f.FullName -Destination (Join-Path $NocturneDir $rel) -Force
   Write-Host "restored $rel"
 }
+# Windows 7 / 8: the shim the installer added next to nocturne.exe (the stock xul.dll restored above does not use it)
+$shim = Join-Path $NocturneDir 'yfshim.dll'
+if (Test-Path $shim) { Remove-Item -LiteralPath $shim -Force; Write-Host 'removed yfshim.dll' }
 $cache = Join-Path $env:LOCALAPPDATA 'Nocturne\Profiles'
 if (Test-Path $cache) { Get-ChildItem $cache -Directory | ForEach-Object { $sc = Join-Path $_.FullName 'startupCache'; if (Test-Path $sc) { Remove-Item -Recurse -Force $sc } } }
 Write-Host 'Done. The backup folder was left in place.'

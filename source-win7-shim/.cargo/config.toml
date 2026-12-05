@@ -1,0 +1,4 @@
+[build]
+target = "x86_64-pc-windows-msvc"
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "link-arg=/NODEFAULTLIB", "-C", "link-arg=/ENTRY:DllMain", "-C", "link-arg=kernel32.lib", "-C", "link-arg=advapi32.lib"]
