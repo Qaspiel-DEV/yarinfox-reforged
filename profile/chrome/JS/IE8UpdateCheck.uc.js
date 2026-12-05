@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name			IE8 Update Check
-// @description 	On every start, looks for a newer Yarinfox Reforged release on Codeberg. When there is one: a balloon drops from the Help button, "What's New in Internet Explorer 8" becomes "Update Available for Internet Explorer 8", the update downloads in the background, and choosing the item closes the browser, runs Install.cmd, and starts the browser again (startup cache cleared) on the release's changelog.
+// @description 	On every start, looks for a newer Yarinfox Reforged release on GitHub and Codeberg. When there is one: a balloon drops from the Help button, "What's New in Internet Explorer 8" becomes "Update Available for Internet Explorer 8", the update downloads in the background, and choosing the item closes the browser, runs Install.cmd, and starts the browser again (startup cache cleared) on the release's changelog.
 // @author			Cortana
 // @include			main
 // ==/UserScript==
@@ -10,8 +10,12 @@
 	if (window.__ie8UpdateCheck) return;
 	window.__ie8UpdateCheck = true;
 
-	const API = "https://codeberg.org/api/v1/repos/qaspiel/yarinfox-reforged/releases/latest";
-	const RELEASE_PAGE = "https://codeberg.org/qaspiel/yarinfox-reforged/releases/tag/";
+	// GitHub first, Codeberg as the second source: both are asked, the newest release wins (GitHub on a tie), and if one of them is
+	// unreachable (down, blocked, suspended) the other one alone is used. The zip is also tried from both, and its SHA-256 must match.
+	const SOURCES = [
+		{ api: "https://api.github.com/repos/Qaspiel-DEV/yarinfox-reforged/releases/latest", page: "https://github.com/Qaspiel-DEV/yarinfox-reforged/releases/tag/" },
+		{ api: "https://codeberg.org/api/v1/repos/qaspiel/yarinfox-reforged/releases/latest", page: "https://codeberg.org/qaspiel/yarinfox-reforged/releases/tag/" },
+	];
 	const BUTTON = "cBHelpMenuButton";
 	const TITLE = "Update Available for Internet Explorer 8";
 	// Prefs for testing: RinFox.Update.Check (false = never look), RinFox.Update.TestFromVersion (pretend this version is installed),
@@ -60,22 +64,31 @@
 	}, true);
 
 	// ---- the check and the download ----------------------------------------------------------------------------------------------
-	async function check() {
+	async function fetchRelease(src) {
 		const ctl = new AbortController();
 		const timer = setTimeout(() => ctl.abort(), 20000);
-		let rel;
 		try {
-			const r = await fetch(API, { signal: ctl.signal, cache: "no-store", headers: { Accept: "application/json" } });
-			if (!r.ok) return;
-			rel = await r.json();
-		} finally { clearTimeout(timer); }
+			const r = await fetch(src.api, { signal: ctl.signal, cache: "no-store", headers: { Accept: "application/json" } });
+			if (!r.ok) return null;
+			const rel = await r.json();
+			const asset = rel && (rel.assets || []).find(a => /installer.*\.zip$/i.test(a.name));
+			return rel && rel.tag_name && asset ? { rel, src, url: asset.browser_download_url } : null;
+		} catch (e) { return null; } finally { clearTimeout(timer); }
+	}
+
+	async function check() {
+		const found = (await Promise.all(SOURCES.map(fetchRelease))).filter(Boolean);
 		const local = await localVersion();
-		if (!rel || !rel.tag_name || !local || !newer(rel.tag_name, local)) return;
-		const asset = (rel.assets || []).find(a => /installer.*\.zip$/i.test(a.name));
-		if (!asset) return;
+		if (!found.length || !local) return;
+		let best = found[0];
+		for (const f of found.slice(1)) if (newer(f.rel.tag_name, best.rel.tag_name)) best = f;
+		const rel = best.rel;
+		if (!newer(rel.tag_name, local)) return;
 		S.tag = rel.tag_name;
 		S.latest = rel.tag_name.replace(/^v/i, "");
-		S.url = asset.browser_download_url;
+		S.page = best.src.page;
+		// the zip of the chosen release first, then the same version from the other source
+		S.urls = [best.url].concat(found.filter(f => f !== best && f.rel.tag_name === rel.tag_name).map(f => f.url));
 		S.shas = ((rel.body || "").match(/\b[0-9A-Fa-f]{64}\b/g) || []).map(h => h.toUpperCase());
 		S.dir = PathUtils.join(PathUtils.tempDir, "yarinfox-reforged-update");
 		S.zip = PathUtils.join(S.dir, "installer-" + S.latest + ".zip");
@@ -102,8 +115,14 @@
 			if (await IOUtils.exists(S.zip)) ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
 			if (!ok) {
 				const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
-				await Downloads.fetch(S.url, S.zip);
-				ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
+				for (const u of S.urls) {
+					try {
+						await Downloads.fetch(u, S.zip);
+						ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
+					} catch (e) { ok = false; }
+					if (ok) break;
+					await IOUtils.remove(S.zip, { ignoreAbsent: true });
+				}
 			}
 			if (!ok) { await IOUtils.remove(S.zip, { ignoreAbsent: true }); throw new Error("checksum does not match"); }
 			await IOUtils.writeUTF8(PathUtils.join(S.dir, "update.ps1"), HELPER);
@@ -163,7 +182,7 @@
 			const exe = Services.dirsvc.get("XREExeF", Ci.nsIFile).path;
 			const args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", PathUtils.join(S.dir, "update.ps1"),
 				"-ProcId", String(Services.appinfo.processID), "-Zip", S.zip, "-Exe", exe, "-Version", S.latest,
-				"-VersionFile", PathUtils.join(PathUtils.profileDir, "chrome", "yarinfox-version.txt"), "-Url", RELEASE_PAGE + S.tag];
+				"-VersionFile", PathUtils.join(PathUtils.profileDir, "chrome", "yarinfox-version.txt"), "-Url", S.page + S.tag];
 			if (Services.prefs.getBoolPref(PREF + "DryRun", false)) args.push("-DryRun");
 			const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
 			proc.init(ps);
