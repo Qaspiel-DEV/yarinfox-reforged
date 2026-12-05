@@ -2,6 +2,19 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.17
++ Window drag: press and drag empty space on the glass (the address bar row), the tab row or the command bar to move the window. Before, only the title row moved it. Buttons, the address bar, the search box and tabs behave as before; a plain click stays a click
++ On the glass the drag is a real title bar drag: Aero Snap, pulling a maximized window down to restore it, and the window going back to the top edge when let go above the screen all work exactly as on the title bar
++ On the tab row and command bar the drag moves the window without Aero Snap; a window let go above the top of the screen goes back to the top edge, and a maximized window is restored when pulled
++ Double-clicking empty space maximizes or restores the window
++ Right-clicking the glass opens the real Windows system menu (Restore, Move, Size, Minimize, Maximize, Close), the same as on the title bar. Empty space on the tab row and command bar keeps its own menu
+* History dropdown: only the arrow is the button now; the glass around it moves the window instead of opening the menu
+* Tooltips: glass between buttons no longer shows the tooltip of the last button used
+* Favorites button: pressing it no longer lays a yellow tint over the button, which hid its pressed shadow
+* Search providers: clicking a provider in the address bar or search box dropdown only switches to it. The dropdown stays open so the search can go on, and the empty box shows the new provider's name at once. Nothing is searched by the click
+* Update check: looks on GitHub and Codeberg, uses the newest release, and uses the other one alone if one of them cannot be reached. Download and SHA-256 check as before
++ Optional Upgrade (Project VORAPIS and StarTube 2009-player customisations, with one-click installer): in the repository only, in `optional-upgrade/`, and not part of this zip
+
 ## v1.0.16
 * Tooltips: the old address of a bookmark or site (for example from "Your frequent sites") no longer follows the pointer over blank page space, headings or other pages. Items on the Welcome and New Tab pages show their own tooltip, each one its own, and nothing else on a page shows one
 * Tooltips: one for something the pointer has already left (a closed tab's, for example) is not shown, a tooltip over a web page updates and hides when the pointer moves, and the tooltip is always switched off when it hides
