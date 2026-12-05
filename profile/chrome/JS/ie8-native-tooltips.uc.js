@@ -156,6 +156,13 @@
 		return t ? (t.getAttribute("title") || "").trim() : "";
 	}
 
+	// Firefox's default (anonymous) tooltip keeps the label of the last tooltip it showed, and it also opens over toolbar space that has no tooltip at all
+	// (the glass between buttons). Like Firefox itself, only trust it when the hovered element or a parent has a tooltiptext or title of its own.
+	function staleDefault(tt, node) {
+		if (tt.id || !node || !node.closest || node.ownerDocument !== document) return false;
+		return !node.closest("[tooltiptext],[title]");
+	}
+
 	function onShowing(e) {
 		// Firefox's default tooltip is an anonymous <tooltip>; the event is re-targeted to the window, so use originalTarget
 		const tt = e.originalTarget && e.originalTarget.localName === "tooltip" ? e.originalTarget : e.target;
@@ -164,6 +171,7 @@
 		// Firefox's own handler already refused it (the hovered thing has no tooltip text): the label it leaves behind is old text from an earlier tooltip
 		if (e.defaultPrevented) return;
 		const node = tt.triggerNode || null;
+		if (staleDefault(tt, node)) { e.preventDefault(); hide(); logTip(tipText(tt), "NO-TIP-HERE"); return; }
 		const own = pageTipText(tt, node);
 		let text = own !== null ? own : tipText(tt);
 		if (own !== null && !own) { e.preventDefault(); logTip(tipText(tt), "NO-TITLE"); return; } // nothing to say here, and no Firefox tooltip either
@@ -181,6 +189,7 @@
 		const tt = e.originalTarget;
 		if (!hTip || !tt || tt.localName !== "tooltip") return;
 		const node = tt.triggerNode || null;
+		if (staleDefault(tt, node)) { try { tt.hidePopup(); } catch (err) {} hide(); return; }
 		const own = pageTipText(tt, node);
 		const text = own !== null ? own : tipText(tt);
 		if (!text && own === null) return;

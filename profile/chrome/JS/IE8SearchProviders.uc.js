@@ -1,6 +1,6 @@
 // ==UserScript==
 // @name			IE8 search providers in the dropdowns
-// @description 	As in IE8: the search box and address bar dropdowns list every provider, the current one is highlighted, and clicking a provider makes it the current one (and searches with it if there is text)
+// @description 	As in IE8: the search box and address bar dropdowns list every provider, the current one is highlighted, and clicking a provider makes it the current one and leaves the dropdown open
 // @include			main
 // ==/UserScript==
 
@@ -65,7 +65,7 @@
 	}
 	const engObserver = { observe(s, topic, data) {
 		if (topic !== "browser-search-engine-modified") return;
-		if (data === "engine-default" || data === "engine-default-private") markAll();
+		if (data === "engine-default" || data === "engine-default-private") { markAll(); try { updateSearchboxPlaceholder(); } catch (err) {} }
 		if (data === "engine-added") {
 			let name = null;
 			try { name = s.QueryInterface(Ci.nsISearchEngine).name; } catch (e) {}
@@ -75,40 +75,21 @@
 	} };
 	Services.obs.addObserver(engObserver, "browser-search-engine-modified");
 
-	// Clicking a provider makes it the current one. With text it then searches with it (Firefox's own handler);
-	// with an empty box it only switches and closes the dropdown.
+	// Clicking a provider only makes it the current one: the dropdown stays open (with or without text) so the search can go on,
+	// and the empty boxes show the new provider's name at once. Firefox's own handler (search now / search-mode chip / close) never runs.
 	function onClick(e) {
 		if (e.button !== 0) return;
 		const btn = e.target.closest?.(ITEM);
 		const engine = btn?.engine;
 		if (!engine) return;
+		e.stopImmediatePropagation();
+		e.preventDefault();
 		try {
 			if (PrivateBrowsingUtils.isWindowPrivate(window)) Services.search.setDefaultPrivate(engine, Ci.nsISearchService.CHANGE_REASON_USER);
 			else Services.search.setDefault(engine, Ci.nsISearchService.CHANGE_REASON_USER);
 		} catch (err) {}
-		const inUrlbar = !!btn.closest("#urlbar");
-		let hasText = false;
-		try {
-			hasText = inUrlbar
-				? !!(window.gURLBar.value && window.gURLBar.getAttribute("pageproxystate") !== "valid")
-				: !!document.getElementById("searchbar")?.textbox?.value;
-		} catch (err) {}
-		if (!hasText) {
-			e.stopImmediatePropagation();
-			e.preventDefault();
-			try { inUrlbar ? window.gURLBar.view.close() : document.getElementById("PopupSearchAutoComplete").hidePopup(); } catch (err) {}
-		} else if (inUrlbar) {
-			// Firefox would turn the address bar into a search-mode chip ("Google" tag). As in the search box,
-			// just switch to that provider and search with it.
-			e.stopImmediatePropagation();
-			e.preventDefault();
-			try {
-				const text = window.gURLBar.value.trim();
-				const sub = engine.getSubmission(text);
-				window.gURLBar.view.close();
-				openTrustedLinkIn(sub.uri.spec, window.whereToOpenLink(e), { postData: sub.postData });
-			} catch (err) { console.error("IE8SearchProviders: address bar search", err); }
-		}
+		try { updateSearchboxPlaceholder(); } catch (err) {}
+		try { updateUrlbarPlaceholder(); } catch (err) {}
 		setTimeout(markAll, 0);
 	}
 	window.addEventListener("click", onClick, true);
@@ -138,6 +119,16 @@
 			window.addEventListener("unload", () => { tp.setTooltipForEngineButton = origTip; tp.__ie8TipPatched = false; }, { once: true });
 		}
 	} catch (e) { console.error("IE8SearchProviders: cannot patch address bar tooltips", e); }
+	}
+
+	// The search box's own ghost text (the provider's name) follows the current provider at once, whatever Firefox's own timing.
+	function updateSearchboxPlaceholder() {
+		const sb = document.getElementById("searchbar");
+		const eng = PrivateBrowsingUtils.isWindowPrivate(window) ? Services.search.defaultPrivateEngine : Services.search.defaultEngine;
+		if (!sb || !eng) return;
+		if (typeof sb.updateDisplay === "function") sb.updateDisplay();
+		const tb = sb.textbox || sb.querySelector(".searchbar-textbox");
+		if (tb && !tb.value) tb.placeholder = eng.name;
 	}
 
 	// The address bar text ("Search with Google or enter address") has to follow the current provider at once.

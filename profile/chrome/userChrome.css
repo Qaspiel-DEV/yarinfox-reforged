@@ -4059,3 +4059,7 @@ html#main-window#main-window[yf-noedge] .browserContainer { padding: 0 !importan
 
 /* Extension pages (Tip Tab, add-on options, ...): no add-on icon button in the address bar; the add-on's Settings are in Manage Add-ons. */
 html#main-window#main-window #identity-box[pageproxystate="valid"].extensionPage { display: none !important; }
+
+
+/* Favorites button, pressed or open: Firefox lays a pale yellow overlay (an inset box-shadow) over the icon and the text, which hides the button's own pressed shadow. IE8 draws none. */
+#bookmarksSidebarButton > :is(.toolbarbutton-icon, .toolbarbutton-text) { box-shadow: none !important; }
