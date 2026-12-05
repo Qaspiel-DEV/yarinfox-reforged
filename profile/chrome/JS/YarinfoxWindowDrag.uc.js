@@ -46,12 +46,14 @@
 	// On the glass (the address bar row) a drag is handed to Windows as a real title bar drag: Aero Snap, being pulled down from the top edge,
 	// restoring a maximized window and the stop at the top of the screen all behave exactly as on the title bar.
 	// On the other empty space (tab row, command bar) the window is moved by script: no Aero Snap, but a window let go above the top of the screen
-	// goes back to the top edge as on the title bar, and a maximized window is restored when pulled.
+	// goes back to the top edge as on the title bar. A maximized window is not restored by pulling it from there (double-click does that).
 	box.addEventListener("pointerdown", e => {
 		if (e.button !== 0 || !isBlank(e)) return;
 		if (e.target.closest("toolbarbutton")) e.preventDefault(); // glass inside a button's box: no menu opening on the press
 		if (window.windowState == window.STATE_FULLSCREEN) return;
 		const glass = !!e.target.closest("#nav-bar") && Services.appinfo.OS == "WINNT";
+		// Off the glass, a maximized window is not pulled out by dragging: the pointer would jump onto the glass. Double-click still restores it.
+		if (!glass && window.windowState == window.STATE_MAXIMIZED) return;
 		drag = { id: e.pointerId, glass, sx: e.screenX, sy: e.screenY, wx: window.screenX, wy: window.screenY, moved: false };
 		try { box.setPointerCapture(e.pointerId); } catch (ex) {}
 	});

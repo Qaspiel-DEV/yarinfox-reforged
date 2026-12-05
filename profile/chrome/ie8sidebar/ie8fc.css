@@ -8,9 +8,15 @@
   align-items: flex-end;
   padding: 3px 6px 0 6px;
   margin: 0;
-  background: #E4EDF9;
+  background: transparent;
   position: relative;
   z-index: 2;
+}
+
+/* the pane's light blue fades evenly to grey towards the bottom: #E3EDFA at the top to #F0EDED at the bottom (measured on the pane in the IE8 shell) */
+#sidebar-box {
+  background-color: #F0EDED !important;
+  background-image: linear-gradient(#E3EDFA, #F0EDED) !important;
 }
 
 #ie8fc-tabrow > button {

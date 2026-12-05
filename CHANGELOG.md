@@ -2,6 +2,12 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.22
+- Window drag: pulling a maximized window down from empty space on the tab row or command bar no longer restores it (the pointer jumped onto the glass). Pulling the glass (the address bar row), moving a restored window from the tab row and command bar, and double-clicking empty space to maximize or restore are unchanged
+* Favorites button: it stays pressed down for as long as the unpinned Favorites Center is showing, and returns to normal when the pane is pinned or closed. Its hover highlight fades as before, but the pressed (shadowed) frame now appears and goes at once, as on the command bar buttons
++ Favorites Center: Escape closes the unpinned pane on any page. With the pane pinned, Escape beeps (the shell's beep) when it has nothing else to do, as in IE8
+* Favorites Center: the Feeds tab now has the white inner box and edge the Favorites and History tabs have, and the pane's light blue fades to grey towards the bottom
+* Favorites Center: pressing the pin now remembers it, so the pane comes back pinned after a restart (closing the browser no longer forgets it), and a pane opened by hand while the window is starting is no longer closed again
 ## v1.0.21
 * Update: no more silent wait. Clicking the update balloon asks "Install the update?" at once, even while the update is still downloading; if it is, a balloon shows the download progress and the install carries on when it finishes
 * Update: the update is unpacked in the background as soon as it has downloaded, so the installer and its permission prompt start right after the browser closes instead of after a long pause

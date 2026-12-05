@@ -4063,3 +4063,20 @@ html#main-window#main-window #identity-box[pageproxystate="valid"].extensionPage
 
 /* Favorites button, pressed or open: Firefox lays a pale yellow overlay (an inset box-shadow) over the icon and the text, which hides the button's own pressed shadow. IE8 draws none. */
 #bookmarksSidebarButton > :is(.toolbarbutton-icon, .toolbarbutton-text) { box-shadow: none !important; }
+
+
+/* Favorites button drawn like the command bar buttons: the hover highlight fades in and out, but the pressed (shadowed) frame appears and goes at once.
+   It is pressed while the mouse is down and while the unpinned Favorites Center is showing (open="true", set by IE8FavoritesCenter). */
+html#main-window#main-window #bookmarksSidebarButton {
+  appearance: none !important; -moz-default-appearance: none !important; background: none !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; outline: 0 !important; position: relative !important; isolation: isolate !important;
+}
+html#main-window#main-window #bookmarksSidebarButton::before {
+  content: '' !important; display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; right: 0 !important; bottom: 0 !important; z-index: -1 !important;
+  background: none !important; pointer-events: none !important; box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; transform: none !important;
+  border-style: solid !important; border-color: transparent !important; border-width: 4px !important;
+  border-image: url("images/ie8cb/fS-simple-hover.png") 4 fill / 4px stretch !important;
+  opacity: 0 !important; transition: opacity 0.25s steps(4, end) !important;
+}
+html#main-window#main-window #bookmarksSidebarButton:is(:hover, :active, [open="true"]):not([disabled="true"])::before { opacity: 1 !important; transition: opacity 0.224s steps(4, jump-start) 0.028s !important; }
+html#main-window#main-window #bookmarksSidebarButton:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fS-simple-down.png") !important; transition: none !important; }

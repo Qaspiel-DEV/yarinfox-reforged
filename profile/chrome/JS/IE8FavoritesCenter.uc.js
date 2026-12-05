@@ -106,6 +106,12 @@
 		function setFloating(on) {
 			if (on) box.setAttribute("ie8fc-float", "true");
 			else box.removeAttribute("ie8fc-float");
+			// The Favorites button stays pressed down for as long as the unpinned pane is showing; pinning or closing releases it.
+			const favBtn = document.getElementById("bookmarksSidebarButton");
+			if (favBtn) {
+				if (on) favBtn.setAttribute("open", "true");
+				else favBtn.removeAttribute("open");
+			}
 			if (closeBtn) {
 				closeBtn.setAttribute("tooltiptext", on ? "Pin the Favorites Center" : "Close the Favorites Center");
 			}
@@ -116,7 +122,7 @@
 			if (ev.target === closeBtn && box.hasAttribute("ie8fc-float")) {
 				ev.stopImmediatePropagation();
 				ev.preventDefault();
-				setFloating(false);
+				setFloating(false); sync(); // remember the pin at once
 			}
 		}, true);
 
@@ -151,10 +157,39 @@
 			if (ev.key === "Escape" && box.hasAttribute("ie8fc-float") && box.contains(document.activeElement)) closeIfFloating();
 		}, true);
 
+		// Escape closes the unpinned pane on any page. When the pane is pinned and Escape has nothing else to do, the shell's beep sounds instead, as in IE8.
+		window.addEventListener("keydown", ev => {
+			if (ev.key !== "Escape" || ev.repeat || ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+			if (!SidebarController.isOpen || ev.defaultPrevented) return;
+			if (box.hasAttribute("ie8fc-float")) {
+				ev.preventDefault();
+				ev.stopPropagation();
+				closeIfFloating();
+			}
+		}, true);
+		window.addEventListener("keydown", ev => {
+			if (ev.key !== "Escape" || ev.repeat || ev.shiftKey || ev.ctrlKey || ev.altKey || ev.metaKey) return;
+			if (!SidebarController.isOpen || box.hasAttribute("ie8fc-float") || ev.defaultPrevented) return;
+			try {
+				const sel = gBrowser.selectedBrowser;
+				const busy = window.fullScreen || document.fullscreenElement || document.documentElement.hasAttribute("customizing") ||
+					(sel && sel.webProgress && sel.webProgress.isLoadingDocument) ||
+					(typeof gURLBar !== "undefined" && gURLBar.focused) ||
+					document.querySelector("panel[panelopen], menupopup[state=open], findbar:not([hidden])") ||
+					document.pointerLockElement;
+				if (!busy) {
+					// MessageBeep(MB_OK): the system's Default Beep, which is what the Windows shell plays
+					const { ctypes } = ChromeUtils.importESModule("resource://gre/modules/ctypes.sys.mjs");
+					const u32 = ctypes.open("user32.dll");
+					try { u32.declare("MessageBeep", ctypes.winapi_abi, ctypes.int32_t, ctypes.uint32_t)(0); } finally { u32.close(); }
+				}
+			} catch (e) { Cu.reportError(e); }
+		});
+
 		// Ctrl+Shift+H / "Show All History": IE8 has no history manager window; it opens the History pane pinned.
 		let pinNext = false;
 		function showHistoryPinned() {
-			if (SidebarController.isOpen) setFloating(false);
+			if (SidebarController.isOpen) { setFloating(false); sync(); }
 			else pinNext = true;
 			SidebarController.show("viewHistorySidebar").catch(() => { pinNext = false; });
 		}
@@ -164,6 +199,19 @@
 			return origOrganizer.call(this, leftPane, ...rest);
 		};
 
+		// Closing through SidebarController.hide() (the X, the Favorites button, Escape) is the user's doing; the window shutting down is not.
+		let userHide = false;
+		const origHide = SidebarController.hide;
+		SidebarController.hide = function (...args) { userHide = true; return origHide.apply(this, args); };
+		// Closing it ourselves (undoing the browser's own restore of the saved sidebar) is not the user's doing and must not forget a pin.
+		const autoHide = () => origHide.call(SidebarController);
+		// While the window is starting, a pane that opens without the user having touched anything is the browser restoring its saved state:
+		// that is undone at once. As soon as the user presses a key or a mouse button, or after a few seconds, a pane is always theirs.
+		const startedAt = Date.now();
+		let userActed = false;
+		for (const type of ["mousedown", "keydown", "pointerdown"]) window.addEventListener(type, () => { userActed = true; }, true);
+		const restoring = () => !userActed && Date.now() - startedAt < 6000;
+
 		function sync() {
 			const open = SidebarController.isOpen;
 			const current = open ? SidebarController.currentID : "";
@@ -172,12 +220,15 @@
 				else buttons[t.key].removeAttribute("selected");
 			}
 			row.hidden = !open;
+			if (open && !wasOpen && !pinNext && restoring()) { autoHide(); return; }
 			if (open && !wasOpen) { setFloating(!pinNext); pinNext = false; }
 			else if (!open) setFloating(false);
 			wasOpen = open;
 			// A pinned pane is remembered so that it is still there after a restart; closing it (not quitting) forgets it.
 			if (open && !box.hasAttribute("ie8fc-float") && TABS.some(t => t.id === current)) Services.prefs.setStringPref(PINNED_PREF, current);
-			else if (!open && !quitting) Services.prefs.clearUserPref(PINNED_PREF);
+			// Only a close the user asked for forgets it: the pane being torn down as the window closes must not (it did, so the pin was lost on restart).
+			else if (!open && userHide && !quitting) Services.prefs.clearUserPref(PINNED_PREF);
+			userHide = false;
 		}
 
 		// The "Explorer Bars" menu entries (View menu, Tools menu of the command bar) open the pane pinned, not floating like the
@@ -185,7 +236,7 @@
 		window.ie8fcExplorerBar = async function (id) {
 			if (id === FEEDS_ID) registerFeedsSidebar();
 			if (SidebarController.isOpen && SidebarController.currentID === id) { SidebarController.hide(); return; }
-			if (SidebarController.isOpen) setFloating(false);
+			if (SidebarController.isOpen) { setFloating(false); sync(); }
 			else pinNext = true;
 			try { await SidebarController.show(id); } catch (e) { pinNext = false; }
 		};
@@ -204,12 +255,12 @@
 			}
 		} else if (SidebarController.isOpen) {
 			// only a pinned pane is remembered: a floating one never comes back, after a restart or in a new or restored window
-			SidebarController.hide();
+			autoHide();
 		}
 		// the window's saved sidebar state can be applied a moment after this runs: look again while the window is starting
 		for (const ms of [800, 2000, 4000]) {
 			setTimeout(() => {
-				if (SidebarController.isOpen && box.hasAttribute("ie8fc-float")) SidebarController.hide();
+				if (restoring() && SidebarController.isOpen && box.hasAttribute("ie8fc-float")) autoHide();
 			}, ms);
 		}
 
