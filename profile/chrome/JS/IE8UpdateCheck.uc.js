@@ -245,28 +245,49 @@
 			if (!rect.width) { putBack(); return; }
 
 			const NS = "http://www.w3.org/1999/xhtml";
-			const W = 300;
-			const tipX = rect.left + rect.width / 2;
-			const left = Math.max(4, Math.min(window.innerWidth - W - 4, tipX - (W - 40)));
-			const tail = Math.max(14, Math.min(W - 26, tipX - left));
+			// the balloon is the same IE8 balloon as the "This tab has been recovered" one (shape, shadow, gradient, icon and X
+			// captured from IE8 itself); only the text is ours. It is stretched to the text, and its tail points up at the button:
+			// on the left when there is room to the right of the button, on the right when the button is near the window's edge.
+			const dir = PathUtils.join(PathUtils.profileDir, "chrome");
+			const urls = [];
+			const load = async name => {
+				const u = URL.createObjectURL(new Blob([await IOUtils.read(PathUtils.join(dir, name))], { type: "image/png" }));
+				urls.push(u);
+				return u;
+			};
+			const [imgL, imgR, imgIcon, imgX, imgXHover] = await Promise.all([
+				load("IE8UpdateBalloonL.png"), load("IE8UpdateBalloonR.png"), load("IE8UpdateBalloonIcon.png"),
+				load("IE8UpdateBalloonX.png"), load("IE8UpdateBalloonXHover.png"),
+			]);
 			document.getElementById("ie8-update-balloon")?.remove();
 			const box = document.createElementNS(NS, "div");
 			box.id = "ie8-update-balloon";
-			box.style.cssText = "position:fixed;z-index:2147483000;box-sizing:border-box;width:" + W + "px;left:" + Math.round(left) + "px;top:" + Math.round(rect.bottom + 6) + "px;" +
-				"padding:9px 28px 10px 12px;background:#ffffe1;border:1px solid #767676;border-radius:6px;box-shadow:2px 3px 4px rgba(0,0,0,.35);" +
-				"font:12px 'Segoe UI',Tahoma,sans-serif;color:#000;opacity:0;transition:opacity .15s linear;cursor:default;-moz-user-select:none;user-select:none;";
-			const arrow = document.createElementNS(NS, "div");
-			arrow.style.cssText = "position:absolute;top:-6px;left:" + Math.round(tail - 5) + "px;width:10px;height:10px;background:#ffffe1;border-left:1px solid #767676;border-top:1px solid #767676;transform:rotate(45deg);";
 			const title = document.createElementNS(NS, "div");
 			title.textContent = TITLE;
-			title.style.cssText = "font-weight:bold;margin-bottom:3px;";
+			title.style.cssText = "position:absolute;left:33px;top:25px;white-space:nowrap;font:16px/21px 'Segoe UI',Tahoma,sans-serif;color:#003399;";
 			const text = document.createElementNS(NS, "div");
 			text.textContent = "Version " + S.latest + " is available. Click here to install it.";
-			const x = document.createElementNS(NS, "div");
-			x.textContent = "×";
-			x.style.cssText = "position:absolute;right:7px;top:3px;font-size:17px;line-height:17px;color:#444;cursor:default;";
-			box.append(arrow, title, text, x);
+			text.style.cssText = "position:absolute;left:33px;top:46px;white-space:nowrap;font:12px/16px 'Segoe UI',Tahoma,sans-serif;color:#000;";
+			const icon = document.createElementNS(NS, "div");
+			icon.style.cssText = "position:absolute;left:10px;top:27px;width:20px;height:20px;background:url(" + imgIcon + ") no-repeat;";
+			box.style.cssText = "position:fixed;visibility:hidden;left:0;top:0;height:77px;";
+			box.append(title, text, icon);
 			document.documentElement.appendChild(box);
+			// the width follows the text; the title also keeps clear of the X
+			const W = Math.max(250, Math.ceil(Math.max(text.getBoundingClientRect().width, title.getBoundingClientRect().width + 24)) + 33 + 14);
+			const tipX = rect.left + rect.width / 2;
+			const tailRight = tipX - 16 + W > window.innerWidth - 4;
+			const left = Math.max(4, Math.round(tailRight ? tipX - (W - 20) : tipX - 16));
+			box.style.cssText = "position:fixed;z-index:2147483000;box-sizing:border-box;width:" + W + "px;height:77px;left:" + left + "px;top:" + Math.round(rect.bottom + 2) + "px;" +
+				"border-style:solid;border-color:transparent;border-width:0 60px;border-image:url(" + (tailRight ? imgR : imgL) + ") 0 60 0 60 fill / 0 60px 0 60px stretch;" +
+				"image-rendering:pixelated;opacity:0;transition:opacity .15s linear;cursor:default;-moz-user-select:none;user-select:none;";
+			// the border area is drawn by the image, so the text and icon are positioned from the box's outer edge
+			for (const el of [title, text, icon]) el.style.marginLeft = "-60px";
+			const x = document.createElementNS(NS, "div");
+			x.style.cssText = "position:absolute;left:" + (W - 36 - 60) + "px;top:24px;width:26px;height:22px;background:url(" + imgX + ") no-repeat;";
+			box.appendChild(x);
+			x.addEventListener("mouseenter", () => { x.style.backgroundImage = "url(" + imgXHover + ")"; });
+			x.addEventListener("mouseleave", () => { x.style.backgroundImage = "url(" + imgX + ")"; });
 			requestAnimationFrame(() => requestAnimationFrame(() => { box.style.opacity = "1"; }));
 
 			let closed = false;
@@ -274,7 +295,7 @@
 				if (closed) return;
 				closed = true;
 				box.style.opacity = "0";
-				setTimeout(() => { box.remove(); putBack(); }, 200);
+				setTimeout(() => { box.remove(); urls.forEach(u => URL.revokeObjectURL(u)); putBack(); }, 200);
 			};
 			x.addEventListener("click", e => { e.stopPropagation(); close(); });
 			box.addEventListener("click", () => { close(); startInstall(); });

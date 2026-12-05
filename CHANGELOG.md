@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.19
+* Update balloon: it is now the same IE8 balloon as "This tab has been recovered" (IE8's own shape, shadow, gradient, icon and close button, the close button lighting up red under the pointer) instead of a yellow tooltip-style box. It sizes itself to the text and points up at the Help button, with its tail on the right when the button is near the edge of the window
+
 ## v1.0.18
 + Windows 7, 8 and 8.1: the patched xul.dll now works there without a compatibility layer such as VxKex. The installer detects the Windows version, copies a small shim (yfshim.dll, source in source-win7-shim/) next to nocturne.exe and makes three byte edits to the installed xul.dll, after checking its SHA-256 and with the original put back if the result is not the expected file. Windows 10 and later are not touched
 + Install.cmd and Uninstall.cmd tell you straight away when PowerShell is older than 5.0 (Windows 7 has 2.0) and what to install, instead of failing with a parse error
