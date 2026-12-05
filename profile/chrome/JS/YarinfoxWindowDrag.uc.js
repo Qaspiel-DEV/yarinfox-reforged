@@ -15,6 +15,8 @@
 	// Some toolbar buttons (the history dropdown, for one) have a hit box much larger than what is drawn, so the glass around them belongs to the button.
 	// Only the drawn part (icon, text, arrow) counts as the button; the rest of its box counts as glass.
 	function overArt(btn, e) {
+		// the split buttons (Home, Print, Feeds) draw their arrow half as a background, not as a part, so the whole button counts
+		if (btn.matches("#home-button, #print-button, [id^='_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_']")) return true;
 		const parts = btn.querySelectorAll(".toolbarbutton-icon, .toolbarbutton-text, .toolbarbutton-menu-dropmarker, image, label");
 		if (!parts.length) return true;
 		for (const p of parts) {

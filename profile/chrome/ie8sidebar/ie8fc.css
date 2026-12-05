@@ -657,7 +657,7 @@
     max-width: none !important;
     width: auto !important;
   }
-  .container {
+  body .container{
     margin: 0 !important;
     width: 730px !important;
     max-width: 730px !important;
@@ -667,11 +667,11 @@
     box-shadow: none !important;
     border: 0 !important;
   }
-  #text-container { max-width: none !important; padding: 0 !important; }
+  body #text-container{ max-width: none !important; padding: 0 !important; }
 
   /* title row: red X (IE8's), blue heading, divider */
-  .title {
-    background: url("chrome://userchrome/content/ie8err/red_x.png") no-repeat left top !important;
+  body .title{
+    background: url("chrome://userchrome/content/resources/ieframe.dll.mui/HTML/noConnect.png") no-repeat left top !important;
     padding: 0 0 8px 60px !important;
     margin: 0 0 10px 0 !important;
     min-height: 40px !important;
@@ -679,7 +679,10 @@
     border-bottom: 1px solid #B6BCC6 !important;
     fill: initial !important;
   }
-  body.sessionrestore .title, :is(body, html)[role="main"] .title { background-image: url("chrome://userchrome/content/ie8err/info_48.png") !important; }
+  body.sessionrestore .title, body :is(body, html)[role="main"] .title{ background-image: url("chrome://userchrome/content/ie8err/info_48.png") !important; }
+  body:is(.certerror, .blocked) .title { background-image: url("chrome://userchrome/content/resources/ieframe.dll.mui/HTML/red_shield_48.png") !important; }
+  /* IE8's certificate error page has a pink wash across the top of the page */
+  body.certerror, html:has(> body.certerror) { background: linear-gradient(180deg, #FCE9EA 0, #FEFEFE 34px) top / 100% 34px no-repeat, #E8EAEF url("chrome://userchrome/content/ie8err/background_gradient.jpg") repeat-x !important; }
   body .title .title-text, body h1.title-text, body h1 {
     color: #4465A2 !important;
     font-size: 17.6px !important;
@@ -688,16 +691,16 @@
     margin: 7px 0 4px 0 !important;
     padding: 0 !important;
   }
-  p, #errorShortDesc, #errorShortDesc2, .description p { font-size: 0.9em !important; font-weight: normal !important; color: #575757 !important; line-height: 1.3 !important; margin: 10px 0 1px 60px !important; }
-  #errorWhatToDoTitle, #errorLongDesc, #errorLongDesc li, ul, ol { font-size: 0.9em !important; color: #575757 !important; }
-  #errorLongDesc, ul, ol { margin-inline-start: 60px !important; }
-  #errorWhatToDoTitle { margin: 20px 0 1px 60px !important; font-weight: normal !important; }
+  body p, body #errorShortDesc, body #errorShortDesc2, body .description p{ font-size: 0.9em !important; font-weight: normal !important; color: #575757 !important; line-height: 1.3 !important; margin: 10px 0 1px 60px !important; }
+  body #errorWhatToDoTitle, body #errorLongDesc, body #errorLongDesc li, body ul, body ol{ font-size: 0.9em !important; color: #575757 !important; }
+  body #errorLongDesc, body ul, body ol{ margin-inline-start: 60px !important; }
+  body #errorWhatToDoTitle{ margin: 20px 0 1px 60px !important; font-weight: normal !important; }
 
   /* task links: IE8 shows them as blue links with a bullet instead of buttons */
-  a, a:visited { color: rgb(19, 112, 171) !important; text-decoration: none !important; }
-  a:hover { color: rgb(7, 74, 229) !important; text-decoration: underline !important; }
-  .button-container { display: block !important; background: none !important; padding: 0 !important; margin: 4px 0 0 60px !important; text-align: start !important; }
-  button, button.primary, .button-container > button {
+  body a, body a:visited{ color: rgb(19, 112, 171) !important; text-decoration: none !important; }
+  body a:hover{ color: rgb(7, 74, 229) !important; text-decoration: underline !important; }
+  body .button-container{ display: block !important; background: none !important; padding: 0 !important; margin: 4px 0 0 60px !important; text-align: start !important; }
+  body button, body button.primary, body .button-container > button{
     all: unset;
     display: block !important;
     box-sizing: border-box;
@@ -712,12 +715,50 @@
     justify-content: flex-start !important;
     background: url("chrome://userchrome/content/ie8err/bullet.png") no-repeat left center !important;
   }
-  button[disabled] { opacity: 0.5 !important; }
-  [hidden], button[hidden], .button-container[hidden] { display: none !important; }
-  button:hover { color: rgb(7, 74, 229) !important; text-decoration: underline !important; }
-  #tabsToggle { background-image: none !important; padding-left: 0 !important; margin-left: 60px !important; }
-  #tabsToggle::after { display: none !important; }
-  #tabList { margin-left: 60px !important; background: #fff !important; }
+  body button[disabled]{ opacity: 0.5 !important; }
+  body [hidden], body button[hidden], body .button-container[hidden]{ display: none !important; }
+  body button:hover{ color: rgb(7, 74, 229) !important; text-decoration: underline !important; }
+  body #tabsToggle{ background-image: none !important; padding-left: 0 !important; margin-left: 60px !important; }
+  body #tabsToggle::after{ display: none !important; }
+  body #tabList{ margin-left: 60px !important; background: #fff !important; }
+
+  /* IE8's own error page markup (ie8err/errpage.js) is drawn inside a shadow tree; the page itself only provides the background */
+  body.ie8-phish, html:has(> body.ie8-phish) { background: #AE0B0B url("chrome://userchrome/content/ie8err/background_gradient_red_full.jpg") repeat-x !important; }
+  body.ie8-phish { padding: 20px 0 0 0 !important; width: auto !important; }
+  /* the session restore page is an info page (blue "i"), not a network error */
+  body:has(.tab-list-tree-container) .title { background-image: url("chrome://userchrome/content/ie8err/info_48.png") !important; }
+
+  /* IE8's network error page says only "What you can try:" under the heading: the explanation and the server name are left out */
+  body.neterror #errorShortDesc, body.neterror #errorShortDesc2 { display: none !important; }
+  body strong, body b{ font-weight: normal !important; }
+  body #errorLongDesc b, body #errorLongDesc strong{ font-weight: normal !important; }
+
+  /* the list: IE8's blue bullet 2px in from the text edge, text 28px in */
+  body ul, body ol, body #errorLongDesc ul, body #errorLongDesc ol{ list-style: none !important; padding: 0 !important; margin-inline-start: 0 !important; margin-block: 8px 0 !important; }
+  body #errorLongDesc{ margin-inline-start: 60px !important; }
+  body li, body #errorLongDesc li{ list-style: none !important; margin: 0 !important; padding: 3px 0 4px 28px !important; background: url("chrome://userchrome/content/ie8err/bullet.png") no-repeat 2px 4px !important; }
+  body li::before, body li::marker{ content: none !important; display: none !important; }
+
+  /* task links: the bullet icon is 28px from the text, as in IE8 */
+  body button, body button.primary, body .button-container > button{ padding-left: 28px !important; background-position: 2px center !important; }
+  body button .button-box{ justify-content: flex-start !important; margin: 0 !important; padding: 0 !important; }
+  body button .button-text{ flex: 1 1 auto !important; text-align: start !important; margin: 0 !important; padding: 0 !important; }
+  body button .button-icon{ display: none !important; }
+  /* "close this webpage" gets the green shield, "continue" the red one, "More information" the round arrow */
+  body #returnButton, body #advancedPanelReturnButton{ background-image: url("chrome://userchrome/content/resources/ieframe.dll.mui/HTML/green_shield.png") !important; background-position: 5px center !important; }
+  body #exceptionDialogButton{ background-image: url("chrome://userchrome/content/resources/ieframe.dll.mui/HTML/red_shield_48.png") !important; background-size: 14px 16px !important; background-position: 5px center !important; }
+  body #advancedButton{ background-image: url("chrome://userchrome/content/resources/ieframe.dll.mui/HTML/down.png") !important; background-position: 2px center !important; font-size: 1em !important; }
+
+  /* the advanced panel is plain text under the link, not a white card */
+  body .advanced-panel-container, body .advanced-panel{ background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; width: auto !important; max-width: none !important; }
+  body .advanced-panel{ margin: 4px 0 0 60px !important; }
+
+  /* the "Visiting this website may harm your computer" page (about:blocked): red shield, plain text, no white card */
+  body:has(#errorPageContainer) .title { background-image: url("chrome://userchrome/content/resources/ieframe.dll.mui/HTML/red_shield_48.png") !important; }
+  body div#errorShortDesc, body #errorDescriptionContainer #errorLongDesc, body #advisoryDesc{ margin-inline-start: 0 !important; margin-top: 0 !important; }
+  body #errorDescriptionContainer, body .error-description{ background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin-block: 0 !important; width: auto !important; max-width: none !important; }
+  body #errorDescriptionContainer{ margin-top: 10px !important; }
+  body #errorDescriptionContainer p{ margin-inline-start: 0 !important; }
 }
 
 /* the tab hover preview is switched off (IE8 only shows a tooltip); the tooltip keeps the system look */

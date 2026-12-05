@@ -1,57 +1,90 @@
 // Site icons as they were in late 2009 / early 2010, for every list that shows pages (History, Frequent sites,
 // Reopen closed tabs, the search providers). Google and Bing have fixed icons; any other site's icon is taken from the
 // Internet Archive copy nearest to December 2009, and a site that had no icon then keeps its current one.
-// Results are remembered in <profile>/ie8-engine-icons.json (shared with IE8EngineIcons.uc.js).
+//
+// The icon cache is built to be instant:
+//  - one small PNG per site in <profile>/ie8-era-icons/<host>.png, plus index.json (which sites were looked up, and when: no icon data in it);
+//  - the index is a Map in memory, so asking for an icon is a lookup that returns an address at once, with no reading or decoding;
+//  - the lists load the file by a chrome://ie8eraicons/ address (the History list shows only chrome: images);
+//  - clearAll() removes the whole folder in one call, and the cache clears itself whenever the browsing history is cleared.
+// The folder is outside the chrome folder on purpose: it records which sites you visit, so it is never synced into the project or shipped.
 
 const { setTimeout, clearTimeout } = ChromeUtils.importESModule("resource://gre/modules/Timer.sys.mjs");
+import { HOSTS as BUNDLED } from "chrome://userchrome/content/ie8fav/eraicons-bundled.sys.mjs";
 
 const TARGET = "20091215000000";
 const FROM = 20090601, TO = 20100630;
 const RECHECK_MS = 30 * 24 * 3600 * 1000;
 const TOPIC = "ie8-era-icon-found";
 const MAX_QUEUE = 60;
-const STORE = () => PathUtils.join(PathUtils.profileDir, "ie8-engine-icons.json");
+const PARALLEL = 4;
+const MAX_BYTES = 100000;
 
-// The History list may only load chrome: images (its page forbids data: addresses), so each icon is also written as a
-// PNG file in <profile>/chrome/eraicons and handed out as a chrome://userchrome address.
-const DIR = () => PathUtils.join(PathUtils.profileDir, "chrome", "eraicons");
-const fileURL = host => `chrome://userchrome/content/eraicons/${host}.png`;
+const DIR = () => PathUtils.join(PathUtils.profileDir, "ie8-era-icons");
+const INDEX = () => PathUtils.join(DIR(), "index.json");
+const MANIFEST = () => PathUtils.join(DIR(), "chrome.manifest");
+const LEGACY = () => PathUtils.join(PathUtils.profileDir, "ie8-engine-icons.json");   // the single file earlier versions used
+const iconURL = host => `chrome://ie8eraicons/content/${host}.png`;
 
 const GOOGLE = "chrome://userchrome/content/images/google-2010-tile.ico";
 const BING = "chrome://userchrome/content/images/bing-2010.ico";
+const DUCKDUCKGO = "chrome://userchrome/content/images/duckduckgo-2010.png";   // bundled: its 2009/2010 favicon from the Internet Archive
 
-let cache = null;
+let index = null;       // host -> { has: boolean, checked: ms }
 let loading = null;
+let generation = 0;     // bumped by clearAll() so a lookup that finishes afterwards is dropped
+let registered = false;
+
+async function prepareFolder() {
+  await IOUtils.makeDirectory(DIR(), { createAncestors: true, ignoreExisting: true });
+  if (!(await IOUtils.exists(MANIFEST()))) await IOUtils.writeUTF8(MANIFEST(), "content ie8eraicons ./\n");
+  if (!registered) {
+    const f = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+    f.initWithPath(MANIFEST());
+    Components.manager.QueryInterface(Ci.nsIComponentRegistrar).autoRegister(f);
+    registered = true;
+  }
+}
 
 function load() {
   if (!loading) {
     loading = (async () => {
-      try { cache = await IOUtils.readJSON(STORE()); } catch (e) { cache = {}; }
-      if (!cache || typeof cache !== "object") cache = {};
+      await prepareFolder();
+      try {
+        index = new Map(Object.entries(await IOUtils.readJSON(INDEX())));
+      } catch (e) {
+        index = new Map();
+        await migrate();
+      }
+      watchHistory();
     })();
   }
   return loading;
 }
-export async function ready() {
-  await load();
-  // icons stored by an earlier version have no file yet
-  for (const host of Object.keys(cache)) {
-    const hit = cache[host];
-    if (hit && hit.icon && !hit.file) writeFile(host, hit);
-  }
-}
+export async function ready() { await load(); }
 
-async function writeFile(host, hit) {
-  try {
-    asPng(hit);
-    if (!hit.icon.startsWith("data:image/png")) return;
-    const bytes = Uint8Array.from(atob(hit.icon.split(",")[1]), c => c.charCodeAt(0));
-    await IOUtils.makeDirectory(DIR(), { createAncestors: true, ignoreExisting: true });
-    await IOUtils.write(PathUtils.join(DIR(), host + ".png"), bytes);
-    hit.file = true;
-    save();
-    Services.obs.notifyObservers(null, TOPIC, host);
-  } catch (e) { /* the data: address keeps working where it is allowed */ }
+// Icons kept by earlier versions in one JSON file (as data: addresses) become files, once. The old file is left where it is.
+async function migrate() {
+  let old;
+  try { old = await IOUtils.readJSON(LEGACY()); } catch (e) { return; }
+  if (!old || typeof old !== "object") return;
+  for (const [host, hit] of Object.entries(old)) {
+    if (!hit || !/^[\w.-]+$/.test(host)) continue;
+    const checked = hit.checked || Date.now();
+    let bytes = null;
+    if (hit.icon && hit.icon.startsWith("data:image/")) {
+      try {
+        const raw = Uint8Array.from(atob(hit.icon.split(",")[1]), c => c.charCodeAt(0));
+        bytes = toPng(raw);
+      } catch (e) { /* skipped */ }
+    }
+    if (bytes) {
+      try { await IOUtils.write(PathUtils.join(DIR(), host + ".png"), bytes); index.set(host, { has: true, checked }); } catch (e) { /* skipped */ }
+    } else if (!hit.icon) {
+      index.set(host, { has: false, checked });
+    }
+  }
+  save();
 }
 
 let saveTimer = null;
@@ -59,8 +92,51 @@ function save() {
   if (saveTimer) return;
   saveTimer = setTimeout(async () => {
     saveTimer = null;
-    try { await IOUtils.writeJSON(STORE(), cache); } catch (e) { /* try again next time */ }
+    try { await IOUtils.writeJSON(INDEX(), Object.fromEntries(index)); } catch (e) { /* try again next time */ }
   }, 500);
+}
+
+async function store(host, bytes, gen) {
+  if (gen !== generation) return;
+  if (bytes) {
+    await IOUtils.write(PathUtils.join(DIR(), host + ".png"), bytes);
+    if (gen !== generation) { try { await IOUtils.remove(PathUtils.join(DIR(), host + ".png"), { ignoreAbsent: true }); } catch (e) { /* gone */ } return; }
+  }
+  index.set(host, { has: !!bytes, checked: Date.now() });
+  save();
+  if (bytes) Services.obs.notifyObservers(null, TOPIC, host);
+}
+
+// Forgets every icon in one step: the folder is removed and the index emptied. Nothing is looked up again until a page asks.
+export async function clearAll() {
+  await load();
+  generation++;
+  waiting.length = 0;
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  index = new Map();
+  try { await IOUtils.remove(DIR(), { recursive: true, ignoreAbsent: true }); } catch (e) { /* in use: the index is empty, so the files are never used */ }
+  try { await IOUtils.makeDirectory(DIR(), { createAncestors: true, ignoreExisting: true }); await IOUtils.writeUTF8(MANIFEST(), "content ie8eraicons ./\n"); } catch (e) { /* made again on the next write */ }
+  Services.obs.notifyObservers(null, TOPIC, "*");
+}
+
+// Forgets one site's icon.
+export async function forget(urlOrHost) {
+  await load();
+  const host = urlOrHost.includes("/") ? hostOf(urlOrHost) : urlOrHost;
+  if (!host || !index.delete(host)) return;
+  save();
+  try { await IOUtils.remove(PathUtils.join(DIR(), host + ".png"), { ignoreAbsent: true }); } catch (e) { /* gone */ }
+  Services.obs.notifyObservers(null, TOPIC, host);
+}
+
+// "Delete browsing history" (and clearing history on shutdown) clears the icons too.
+let watching = false;
+const historyWatcher = { observe() { clearAll(); }, QueryInterface: ChromeUtils.generateQI(["nsIObserver", "nsISupportsWeakReference"]) };
+function watchHistory() {
+  if (watching) return;
+  watching = true;
+  Services.obs.addObserver(historyWatcher, "places-history-cleared");
+  Services.obs.addObserver(historyWatcher, "browser:purge-session-history");
 }
 
 export function hostOf(url) {
@@ -72,11 +148,22 @@ export function hostOf(url) {
   } catch (e) { return null; }
 }
 
+// Well-known sites come with their 2009 icons in the browser itself (ie8fav/eraicons-bundled): shown at once, no lookup, nothing stored.
+// A site matches by its name or the name of any parent (www.youtube.com and m.youtube.com both use youtube.com).
+function bundledFor(host) {
+  const labels = host.split(".");
+  for (let i = 0; i < labels.length - 1; i++) {
+    const key = labels.slice(i).join(".");
+    if (BUNDLED.has(key)) return `chrome://userchrome/content/ie8fav/eraicons-bundled/${key}.png`;
+  }
+  return null;
+}
+
 function fixedFor(host) {
   if (/^(www\.)?google\.[a-z.]+$/.test(host)) return GOOGLE;
   if (/^(www\.)?bing\.com$/.test(host)) return BING;
-  if (/^(www\.|html\.|lite\.)?duckduckgo\.com$/.test(host)) return fileURL("duckduckgo.com");   // bundled: its 2009/2010 favicon from the Internet Archive
-  return null;
+  if (/^(www\.|html\.|lite\.)?duckduckgo\.com$/.test(host)) return DUCKDUCKGO;
+  return bundledFor(host);
 }
 
 // The icon the tab strip shows for a page's own icon (same mapping as the .tab-icon-image rules in _tabs.css and userChrome.css), so lists
@@ -104,9 +191,9 @@ export function iconFor(url) {
   if (!host) return null;
   const fixed = fixedFor(host);
   if (fixed) return fixed;
-  const hit = cache && cache[host];
+  const hit = index && index.get(host);
   if (!hit) return undefined;
-  if (hit.icon) { asPng(hit); return hit.file ? fileURL(host) : hit.icon; }
+  if (hit.has) return iconURL(host);
   return Date.now() - hit.checked < RECHECK_MS ? null : undefined;
 }
 
@@ -118,12 +205,12 @@ function sniff(b) {
   if (b.length > 3 && b[0] === 0xFF && b[1] === 0xD8) return "image/jpeg";
   return null;
 }
-// The History list (a tree) shows nothing for an .ico inside a data: address, so every icon is kept as a PNG.
-function icoToPng(bytes) {
+// Every icon is kept as a PNG (the History list shows nothing for an .ico).
+function recode(bytes, mime) {
   try {
     const tools = Cc["@mozilla.org/image/tools;1"].getService(Ci.imgITools);
     const buf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length);
-    const img = tools.decodeImageFromArrayBuffer(buf, "image/x-icon");
+    const img = tools.decodeImageFromArrayBuffer(buf, mime);
     const stream = tools.encodeImage(img, "image/png");
     const bin = Cc["@mozilla.org/binaryinputstream;1"].createInstance(Ci.nsIBinaryInputStream);
     bin.setInputStream(stream);
@@ -132,31 +219,10 @@ function icoToPng(bytes) {
     return null;
   }
 }
-function b64(bytes) {
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
-  return btoa(s);
-}
-function toDataURI(bytes) {
-  let mime = sniff(bytes);
-  if (!mime || bytes.length > 100000) return null;
-  if (mime === "image/x-icon") {
-    const png = icoToPng(bytes);
-    if (png) { bytes = png; mime = "image/png"; }
-  }
-  return `data:${mime};base64,${b64(bytes)}`;
-}
-// An icon stored by an earlier version as .ico: convert it once.
-function asPng(hit) {
-  if (hit.icon && hit.icon.startsWith("data:image/x-icon")) {
-    try {
-      const raw = atob(hit.icon.split(",")[1]);
-      const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
-      const png = icoToPng(bytes);
-      if (png) { hit.icon = `data:image/png;base64,${b64(png)}`; save(); }
-    } catch (e) { /* keep the .ico */ }
-  }
-  return hit.icon;
+function toPng(bytes) {
+  const mime = sniff(bytes);
+  if (!mime || bytes.length > MAX_BYTES) return null;
+  return mime === "image/png" ? bytes : recode(bytes, mime);
 }
 
 // Closest archived copy to TARGET: { r } when it lies inside the window, null when never archived then,
@@ -164,7 +230,7 @@ function asPng(hit) {
 async function archived(url, flag) {
   // (AbortSignal.timeout needs a window, which a module does not have)
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 25000);
+  const timer = setTimeout(() => ctl.abort(), 12000);
   let r;
   try {
     r = await fetch(`https://web.archive.org/web/${TARGET}${flag}/http://${url}`, { credentials: "omit", signal: ctl.signal });
@@ -178,7 +244,7 @@ async function archived(url, flag) {
 }
 async function iconAt(url) {
   const a = await archived(url, "im_");
-  return a ? toDataURI(new Uint8Array(await a.r.arrayBuffer())) : null;
+  return a ? toPng(new Uint8Array(await a.r.arrayBuffer())) : null;
 }
 async function iconFromThen(host) {
   const d = await iconAt(`${host}/favicon.ico`);
@@ -194,22 +260,18 @@ async function iconFromThen(host) {
   return iconAt(abs.replace(/^https?:\/\//, ""));
 }
 
-// ---- looking sites up, two at a time ----------------------------------------------------------------
+// ---- looking sites up, a few at a time ----------------------------------------------------------------
 const waiting = [];
 const inFlight = new Map();   // host -> { promise, done }
 let active = 0;
 
 function pump() {
-  while (active < 2 && waiting.length) {
+  while (active < PARALLEL && waiting.length) {
     const host = waiting.shift();
+    const gen = generation;
     active++;
     (async () => {
-      try {
-        const icon = await iconFromThen(host);
-        cache[host] = { icon: icon || null, checked: Date.now() };
-        save();
-        if (icon) { await writeFile(host, cache[host]); Services.obs.notifyObservers(null, TOPIC, host); }
-      } catch (e) { /* offline or archive down: leave it for next time */ }
+      try { await store(host, await iconFromThen(host), gen); } catch (e) { /* offline or archive down: leave it for next time */ }
     })().finally(() => {
       active--;
       const f = inFlight.get(host);

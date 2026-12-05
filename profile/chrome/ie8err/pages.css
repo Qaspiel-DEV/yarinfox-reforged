@@ -1,0 +1,181 @@
+/* IE8's error page style sheet (ErrorPageTemplate.css, BlockPages.css from ieframe.dll), registered as a user sheet: the pages' CSP blocks style elements and chrome:// images in the page itself */
+@-moz-document url-prefix("about:neterror"), url-prefix("about:certerror"), url-prefix("about:blocked") {
+a
+{
+	color: rgb(19,112,171);	font-size: 1em;
+	font-weight: normal;
+	text-decoration: none;
+	margin-left: 0px;
+	vertical-align: top;
+}
+
+a:link, a:visited
+{
+	color: rgb(19,112,171);
+	text-decoration: none;
+	vertical-align: top;
+}
+
+a:hover
+{
+	color: rgb(7,74,229);
+	text-decoration: underline;
+}
+
+p
+{
+	font-size: 0.9em;
+}
+	
+h1 /* used for Title */
+{
+	color: #4465A2;
+	font-size: 1.1em;
+	font-weight: normal;
+	vertical-align:bottom;
+	margin-top: 7px;
+	margin-bottom: 4px;
+}
+
+h2 /* used for Heading in Main Body */
+{
+	font-size: 0.9em;
+	font-weight: normal;
+	margin-top: 20px;	
+	margin-bottom: 1px;
+}
+
+h3 /* used for text in main body */
+{
+	font-size: 0.9em;
+	font-weight: normal;
+	margin-top: 10px;	
+	margin-bottom: 1px;
+}
+
+h4 /* used for task links*/
+{
+	font-size: 0.9em;
+	font-weight: normal;
+	margin-top: 12px;
+	margin-bottom: 1px;
+}
+
+h5 /* used for Heading in InfoBlock */
+{
+	font-size: 1em;
+	font-weight: normal;
+	margin-bottom: 0px;
+	margin-top: 1px;	
+	font-size: 0.9em;
+	color: #575757;
+}
+
+
+.actionIcon /* used for task link icons */
+{
+	vertical-align: middle;
+	margin-top: 0px;
+	margin-right: 6px;
+}
+
+.infoBlock
+{
+	padding-left: 25px;
+	font-size: 0.9em;
+	display: block;
+	line-height: 1.1em;
+	color: #575757;
+}
+
+.errorCodeAndDivider
+{
+	font-size: 0.7em;
+	font-weight: normal;
+	color: #787878;
+}
+
+ul, ol
+{
+	font-size: 0.9em;
+	list-style-position: outside;
+	margin-top: 1px;
+	margin-bottom: 1px;
+	padding-top: 1px;
+	padding-bottom: 1px;
+	line-height: 1.3em;
+}
+
+.divider
+{
+	border-bottom: #B6BCC6 1px solid;
+}
+.ie8-blocked h1 {
+
+	vertical-align:middle;
+}
+.ie8-blocked h2 {
+	font-size: 1.3em;
+	font-weight: normal;
+	vertical-align: middle;
+}
+.ie8-blocked .textSizeH2 {
+	font-size: 1.3em;
+	font-weight: normal;
+	vertical-align: middle;
+}
+.ie8-blocked h3 {
+	vertical-align: middle;
+
+}
+.ie8-blocked .innerbox {
+	padding: .1em;
+	padding-right: 1 em;
+	padding-left: 1 em;
+}
+.ie8-blocked .outerbox {
+	margin-left: auto; 
+	margin-right: auto;
+	background-color: #f7f7f7;
+	position: relative;
+	top: 28px;
+	padding: 0em;
+	width: 600px;
+}
+.ie8-blocked .actionIcon {
+    margin-left: 6px;
+}
+.ie8-blocked .gotoHomePage {
+	behavior:url(chrome://userchrome/content/ie8err/#default#homepage)
+}
+noscript { display: none !important; }
+.ieS0 { display: none }
+.ieS1 { padding-right: 1em; padding-left:1em }
+.ieS2 { padding-bottom: .6em }
+.ieS3 { padding-top: 5px }
+.ieS4 { padding-bottom: .5em }
+.ieS5 { padding-bottom: .3em }
+.ieS6 { padding-bottom: .1em }
+#ie8err { display: block; font-family: 'Segoe UI', verdana, arial; font-size: 16px; color: #575757; text-align: start; }
+button { appearance: none; font: 13px 'Segoe UI', verdana, arial; color: #000; height: 24px; box-sizing: border-box; padding: 0 12px; border: 1px solid #707070; border-radius: 3px; background: linear-gradient(#F2F2F2 0 50%, #DDDDDD 50% 100%) !important; box-shadow: inset 0 0 0 1px #48D8FB; outline: 0; cursor: default; }
+button:hover { border-color: #3C7FB1; background: linear-gradient(#EAF6FD 0 50%, #A7D9F5 50% 100%) !important; box-shadow: inset 0 0 0 1px #FFFFFF; }
+button:active { border-color: #2C628B; background: linear-gradient(#C4E5F6 0 50%, #98D1EF 50% 100%) !important; box-shadow: inset 0 0 0 1px #6EA5C5; }
+.ie8-blocked { text-align: center; } .ie8-blocked td { text-align: start; }
+/* the big link text sits in a span: the underline is drawn on the span so it lies under the text, not at the smaller link's baseline */
+.ie8-blocked a:hover { text-decoration: none; } .ie8-blocked a:hover .textSizeH2 { text-decoration: underline; }
+.ieimg-1x1 { display: block; width: 1px; height: 1px; background: url(chrome://userchrome/content/ie8err/1x1.gif) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-bullet { display: inline-block; width: 15px; height: 15px; background: url(chrome://userchrome/content/ie8err/bullet.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-down { display: inline-block; width: 15px; height: 15px; background: url(chrome://userchrome/content/ie8err/down.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-favcenter { display: inline-block; width: 16px; height: 16px; background: url(chrome://userchrome/content/ie8err/favcenter.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-green_shield { display: inline-block; width: 14px; height: 16px; background: url(chrome://userchrome/content/ie8err/green_shield.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-info_48 { display: inline-block; width: 47px; height: 48px; background: url(chrome://userchrome/content/ie8err/info_48.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-ne { display: block; width: 8px; height: 8px; background: url(chrome://userchrome/content/ie8err/ne.gif) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-noconnect { display: inline-block; width: 48px; height: 48px; background: url(chrome://userchrome/content/ie8err/noconnect.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-nw { display: block; width: 8px; height: 8px; background: url(chrome://userchrome/content/ie8err/nw.gif) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-red_shield { display: inline-block; width: 14px; height: 16px; background: url(chrome://userchrome/content/ie8err/red_shield.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-red_shield_48 { display: inline-block; width: 40px; height: 48px; background: url(chrome://userchrome/content/ie8err/red_shield_48.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-se { display: block; width: 8px; height: 8px; background: url(chrome://userchrome/content/ie8err/se.gif) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-sw { display: block; width: 8px; height: 8px; background: url(chrome://userchrome/content/ie8err/sw.gif) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-tools { display: inline-block; width: 16px; height: 16px; background: url(chrome://userchrome/content/ie8err/tools.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+.ieimg-up { display: inline-block; width: 15px; height: 15px; background: url(chrome://userchrome/content/ie8err/up.png) no-repeat; font-size: 0; overflow: hidden; border: 0 !important; outline: 0 !important; padding: 0 !important; }
+}

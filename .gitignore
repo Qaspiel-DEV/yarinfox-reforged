@@ -6,3 +6,6 @@ optional-upgrade/**/*-patched.user.js
 optional-upgrade/**/server.log
 optional-upgrade/**/__pycache__/
 
+
+# the icon cache lives in the profile now; the old per-site cache folder must never be committed (it records which sites were visited)
+profile/chrome/eraicons/

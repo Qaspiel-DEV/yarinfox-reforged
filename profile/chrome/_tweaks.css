@@ -834,31 +834,32 @@
   -moz-appearance: none !important;
 }
 
-/* ===== Command bar menus, sized like the ones in Internet Explorer's command bar (measured against IE) ===== */
-#cBPageMenuPopUp { min-width: 253px !important; }
-#cBSafetyMenuPopUp { min-width: 347px !important; }
-#cBToolsMenuPopUp { min-width: 258px !important; }
-#cBHelpMenuPopUp { min-width: 263px !important; }
-#ie8home-popup { min-width: 223px !important; }
-#ie8print-popup { min-width: 185px !important; }
-#ie8search-popup { min-width: 194px !important; }
-#ie8feeds-popup { min-width: 180px !important; }
+/* ===== Command bar menus, sized like the ones in Internet Explorer's command bar (measured against IE; the popup is 16px wider than the visible menu to leave room for the drop shadow) ===== */
+#cBPageMenuPopUp { min-width: 269px !important; }
+#cBSafetyMenuPopUp { min-width: 363px !important; }
+#cBToolsMenuPopUp { min-width: 274px !important; }
+#cBHelpMenuPopUp { min-width: 279px !important; }
+#ie8home-popup { min-width: 239px !important; }
+#ie8print-popup { min-width: 201px !important; }
+#ie8search-popup { min-width: 210px !important; }
+#ie8feeds-popup { min-width: 196px !important; }
 #ie8search-popup > menuitem[data-default] { font-weight: bold !important; }
 
 /* IE draws these menus with the plain Windows menu look: grey #F0F0F0, a lighter icon gutter with an etched line, 20px rows, a blue hover bar. */
 :is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) {
   appearance: none !important;
   -moz-default-appearance: none !important;
-  --panel-background: transparent !important;
+  --panel-background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
   --panel-border-color: #A0A0A0 !important;
   --panel-border-radius: 0 !important;
   --panel-padding: 2px !important;
-  --panel-shadow: none !important;
-  background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
+  --panel-shadow: 3px 3px 4px rgb(0 0 0 / 50%) !important;
+  --panel-shadow-margin: 8px !important;
+  background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  margin: 0 !important;
+  margin: -8px !important;
   box-shadow: none !important;
   color: #000 !important;
 }
@@ -966,18 +967,20 @@ menupopup[ie8ctx2]::part(content) {
 :is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup {
   appearance: none !important;
   -moz-default-appearance: none !important;
-  --panel-background: transparent !important;
-  --panel-border-color: #979797 !important;
-  --panel-border-radius: 0 !important;
-  --panel-padding: 2px !important;
-  --panel-shadow: none !important;
-  background:
+  --panel-background:
     linear-gradient(#F5F5F5, #F5F5F5) top / 100% 3px no-repeat,
     linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 3px no-repeat,
     linear-gradient(to right, #F5F5F5 0 3px, #F1F1F1 3px 29px, #E2E3E3 29px 30px, #FFFFFF 30px 31px, #F0F0F0 31px calc(100% - 3px), #F5F5F5 calc(100% - 3px)) !important;
+  --panel-border-color: #979797 !important;
+  --panel-border-radius: 0 !important;
+  --panel-padding: 2px !important;
+  --panel-shadow: 3px 3px 4px rgb(0 0 0 / 50%) !important;
+  --panel-shadow-margin: 8px !important;
+  background: transparent !important;
   border: 0 !important;
   border-radius: 0 !important;
   padding: 0 !important;
+  margin: -8px !important;
   box-shadow: none !important;
   color: #000 !important;
 }
