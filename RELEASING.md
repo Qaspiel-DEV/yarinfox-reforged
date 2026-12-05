@@ -1,6 +1,6 @@
 # Releasing
 
-Releases are hosted on Codeberg (https://codeberg.org/qaspiel/yarinfox-reforged). GitHub is not used.
+Releases are hosted on Codeberg (https://codeberg.org/qaspiel/yarinfox-reforged), which the browser's update check reads. GitHub (https://github.com/Qaspiel-DEV/yarinfox-reforged) is a mirror: after a Codeberg release, push `main` and the tag to `origin` and create the same release there with the same description and zip. The v1.0.0 tag on GitHub predates the Codeberg one and is left as it is; never force-push it.
 
 1. Add a section for the new version at the top of `CHANGELOG.md`. Use `+` for added, `-` for removed, `*` for changed.
    Also set the version in `profile/chrome/yarinfox-version.txt` to the new version (no `v`): the update check in the browser compares it with the latest Codeberg release, and the release must carry the installer zip and its SHA-256 in the description.
