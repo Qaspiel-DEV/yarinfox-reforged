@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.21
+* Update: no more silent wait. Clicking the update balloon asks "Install the update?" at once, even while the update is still downloading; if it is, a balloon shows the download progress and the install carries on when it finishes
+* Update: the update is unpacked in the background as soon as it has downloaded, so the installer and its permission prompt start right after the browser closes instead of after a long pause
 ## v1.0.20
 * Update balloon: the shape is fixed. The top corners and the tail were drawn wrongly (the top edge ran past the right corner). The balloon is now put together from the captured IE8 balloon with its corners, edges and tail intact, the tail on the left or, near the window edge, on the right. It is the same balloon as "This tab has been recovered"
 ## v1.0.19

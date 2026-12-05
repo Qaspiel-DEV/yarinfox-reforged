@@ -109,15 +109,19 @@
 	async function download() {
 		if (S.downloading || S.ready) return;
 		S.downloading = true;
+		S.progress = 0;
 		try {
 			await IOUtils.makeDirectory(S.dir, { ignoreExisting: true });
+			for (const f of ["extracted.ok", "extracting"]) await IOUtils.remove(PathUtils.join(S.dir, f), { ignoreAbsent: true });
 			let ok = false;
 			if (await IOUtils.exists(S.zip)) ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
 			if (!ok) {
 				const { Downloads } = ChromeUtils.importESModule("resource://gre/modules/Downloads.sys.mjs");
 				for (const u of S.urls) {
 					try {
-						await Downloads.fetch(u, S.zip);
+						const dl = await Downloads.createDownload({ source: u, target: S.zip });
+						dl.onchange = () => { S.progress = dl.progress; S.onProgress?.(); };
+						await dl.start();
 						ok = !S.shas.length || S.shas.includes(await sha256(S.zip));
 					} catch (e) { ok = false; }
 					if (ok) break;
@@ -126,29 +130,59 @@
 			}
 			if (!ok) { await IOUtils.remove(S.zip, { ignoreAbsent: true }); throw new Error("checksum does not match"); }
 			await IOUtils.writeUTF8(PathUtils.join(S.dir, "update.ps1"), HELPER);
+			await IOUtils.writeUTF8(PathUtils.join(S.dir, "extract.ps1"), PREEXTRACT);
 			S.ready = true;
+			preExtract();
 		} catch (e) {
 			console.error("IE8 update download", e);
 		}
 		S.downloading = false;
-		if (S.ready && S.wantInstall) startInstall();
+		S.onProgress?.();
+		if (S.ready && S.wantInstall) proceed();
+	}
+
+	// Unpacks the update in the background as soon as it is downloaded, so that after the browser closes the installer can start at once
+	// (unpacking 900 files first left a long silent gap before the permission prompt).
+	function preExtract() {
+		try {
+			const ps = Services.dirsvc.get("SysD", Ci.nsIFile);
+			ps.append("WindowsPowerShell"); ps.append("v1.0"); ps.append("powershell.exe");
+			const args = ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", PathUtils.join(S.dir, "extract.ps1"), "-Zip", S.zip];
+			const proc = Cc["@mozilla.org/process/util;1"].createInstance(Ci.nsIProcess);
+			proc.init(ps);
+			proc.run(false, args, args.length);
+		} catch (e) {
+			console.error("IE8 update pre-extract", e);
+		}
 	}
 
 	// ---- choosing the update: ask, close the browser (with its own close prompt), install, start again ------------------------
 	async function startInstall() {
-		if (S.installing) return;
-		if (!S.ready) {
-			S.wantInstall = true; // asked as soon as the download is done
-			if (!S.downloading) download();
-			return;
-		}
-		S.wantInstall = false;
+		if (S.installing || S.asking) return;
+		// asked at once, even while the download is still running: a click that seems to do nothing looks like a hang
+		S.asking = true;
 		const win = Services.wm.getMostRecentWindow("navigator:browser") || window;
 		const p = Services.prompt;
 		const flags = p.BUTTON_TITLE_IS_STRING * p.BUTTON_POS_0 + p.BUTTON_TITLE_IS_STRING * p.BUTTON_POS_1 + p.BUTTON_POS_0_DEFAULT;
 		const answer = p.confirmEx(win, "", "Install the update for Internet Explorer 8?", flags,
 			"Close and install the update\nInternet Explorer 8 closes, installs version " + S.latest + " and starts again.", "Not now", null, null, {});
+		S.asking = false;
 		if (answer !== 0) return;
+		if (!S.ready) {
+			// still downloading: say so, and carry on by itself when it is done
+			S.wantInstall = true;
+			if (!S.downloading) download();
+			const pct = () => "Downloading the update... " + Math.min(100, Math.round(S.progress || 0)) + "%";
+			const b = await showBalloon({ title: "Preparing the update", body: pct(), measure: "Downloading the update... 100%", sticky: true, onClick: () => {} });
+			if (b) S.onProgress = () => { if (S.ready || !S.downloading) { S.onProgress = null; b.close(); } else b.setBody(pct()); };
+			return;
+		}
+		proceed();
+	}
+
+	function proceed() {
+		if (S.installing) return;
+		S.wantInstall = false;
 		S.installing = true;
 		if (!S.observer) {
 			S.observer = true;
@@ -204,8 +238,12 @@
 		"  $t = 0; while ((Get-Process -Name $name -ErrorAction SilentlyContinue) -and $t -lt 60) { Start-Sleep -Seconds 1; $t++ }",
 		"  if (-not $DryRun) {",
 		"    $dest = Join-Path $dir 'extracted'",
-		"    if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }",
-		"    Expand-Archive -LiteralPath $Zip -DestinationPath $dest -Force",
+		"    $done = Join-Path $dir 'extracted.ok'; $busy = Join-Path $dir 'extracting'",
+		"    $w = 0; while ((Test-Path -LiteralPath $busy) -and -not (Test-Path -LiteralPath $done) -and $w -lt 120) { Start-Sleep -Seconds 1; $w++ }",
+		"    if (-not (Test-Path -LiteralPath $done)) {",
+		"      if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }",
+		"      Expand-Archive -LiteralPath $Zip -DestinationPath $dest -Force",
+		"    }",
 		"    $cmd = Get-ChildItem -LiteralPath $dest -Recurse -Filter Install.cmd | Select-Object -First 1",
 		"    if (-not $cmd) { throw 'Install.cmd not found in the update' }",
 		"    $q = [string][char]34",
@@ -220,8 +258,21 @@
 		"try { Remove-Item -LiteralPath (Join-Path $dir 'extracted') -Recurse -Force -ErrorAction SilentlyContinue } catch { }",
 	].join("\r\n");
 
+	const PREEXTRACT = [
+		"param([string]$Zip)",
+		"$dir = Split-Path -Parent $Zip",
+		"$dest = Join-Path $dir 'extracted'; $done = Join-Path $dir 'extracted.ok'; $busy = Join-Path $dir 'extracting'",
+		"try {",
+		"  Set-Content -LiteralPath $busy -Value '1'",
+		"  Remove-Item -LiteralPath $done -Force -ErrorAction SilentlyContinue",
+		"  if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }",
+		"  Expand-Archive -LiteralPath $Zip -DestinationPath $dest -Force",
+		"  Set-Content -LiteralPath $done -Value '1'",
+		"} catch { } finally { Remove-Item -LiteralPath $busy -Force -ErrorAction SilentlyContinue }",
+	].join("\r\n");
+
 	// ---- the balloon from the Help button ------------------------------------------------------------------------------------------
-	async function showBalloon() {
+	async function showBalloon(opt = {}) {
 		try {
 			let btn = document.getElementById(BUTTON);
 			let temp = false;
@@ -265,10 +316,10 @@
 			const box = document.createElementNS(NS, "div");
 			box.id = "ie8-update-balloon";
 			const title = document.createElementNS(NS, "div");
-			title.textContent = TITLE;
+			title.textContent = opt.title || TITLE;
 			title.style.cssText = "position:absolute;left:33px;top:25px;white-space:nowrap;font:16px/21px 'Segoe UI',Tahoma,sans-serif;color:#003399;";
 			const text = document.createElementNS(NS, "div");
-			text.textContent = "Version " + S.latest + " is available. Click here to install it.";
+			text.textContent = opt.body || ("Version " + S.latest + " is available. Click here to install it.");
 			text.style.cssText = "position:absolute;left:33px;top:46px;white-space:nowrap;font:12px/16px 'Segoe UI',Tahoma,sans-serif;color:#000;";
 			const icon = document.createElementNS(NS, "div");
 			icon.style.cssText = "position:absolute;left:10px;top:27px;width:20px;height:20px;background:url(" + imgIcon + ") no-repeat;";
@@ -276,7 +327,15 @@
 			box.append(title, text, icon);
 			document.documentElement.appendChild(box);
 			// the width follows the text; the title also keeps clear of the X
-			const W = Math.max(250, Math.ceil(Math.max(text.getBoundingClientRect().width, title.getBoundingClientRect().width + 24)) + 33 + 14);
+			let bodyW = text.getBoundingClientRect().width;
+			if (opt.measure) {
+				// room for the longest text it will show
+				const keep = text.textContent;
+				text.textContent = opt.measure;
+				bodyW = Math.max(bodyW, text.getBoundingClientRect().width);
+				text.textContent = keep;
+			}
+			const W = Math.max(250, Math.ceil(Math.max(bodyW, title.getBoundingClientRect().width + 24)) + 33 + 14);
 			const tipX = rect.left + rect.width / 2;
 			const tailRight = tipX - 16 + W > window.innerWidth - 4;
 			const left = Math.max(4, Math.round(tailRight ? tipX - (W - 20) : tipX - 16));
@@ -320,8 +379,9 @@
 				setTimeout(() => { box.remove(); urls.forEach(u => URL.revokeObjectURL(u)); putBack(); }, 200);
 			};
 			x.addEventListener("click", e => { e.stopPropagation(); close(); });
-			box.addEventListener("click", () => { close(); startInstall(); });
-			setTimeout(close, 12000);
+			box.addEventListener("click", () => { close(); (opt.onClick || startInstall)(); });
+			if (!opt.sticky) setTimeout(close, 12000);
+			return { close, setBody(t) { text.textContent = t; } };
 		} catch (e) {
 			console.error("IE8 update balloon", e);
 		}
