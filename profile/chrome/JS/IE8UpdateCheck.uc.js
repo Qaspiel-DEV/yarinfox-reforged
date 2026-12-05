@@ -255,10 +255,12 @@
 				urls.push(u);
 				return u;
 			};
-			const [imgL, imgR, imgIcon, imgX, imgXHover] = await Promise.all([
-				load("IE8UpdateBalloonL.png"), load("IE8UpdateBalloonR.png"), load("IE8UpdateBalloonIcon.png"),
+			const [imgBase, imgIcon, imgX, imgXHover] = await Promise.all([
+				load("IE8UpdateBalloon.png"), load("IE8UpdateBalloonIcon.png"),
 				load("IE8UpdateBalloonX.png"), load("IE8UpdateBalloonXHover.png"),
 			]);
+			const base = new Image();
+			await new Promise((ok, no) => { base.onload = ok; base.onerror = no; base.src = imgBase; });
 			document.getElementById("ie8-update-balloon")?.remove();
 			const box = document.createElementNS(NS, "div");
 			box.id = "ie8-update-balloon";
@@ -278,13 +280,33 @@
 			const tipX = rect.left + rect.width / 2;
 			const tailRight = tipX - 16 + W > window.innerWidth - 4;
 			const left = Math.max(4, Math.round(tailRight ? tipX - (W - 20) : tipX - 16));
+			// the balloon is assembled from the captured one: its corners and edges as they are (the middle stretched to the width),
+			// and its tail, mirrored when the tail is on the right
+			const cv = document.createElementNS(NS, "canvas");
+			cv.width = W;
+			cv.height = 77;
+			const g = cv.getContext("2d");
+			g.imageSmoothingEnabled = false;
+			g.drawImage(base, 0, 16, 12, 61, 0, 16, 12, 61);
+			for (let px = 12; px < W - 12; px += 8) { const pw = Math.min(8, W - 12 - px); g.drawImage(base, 100, 16, pw, 61, px, 16, pw, 61); }
+			g.drawImage(base, 472, 16, 12, 61, W - 12, 16, 12, 61);
+			if (tailRight) {
+				g.save();
+				g.translate(W - 39 + 22, 0);
+				g.scale(-1, 1);
+				g.drawImage(base, 14, 0, 22, 23, 0, 0, 22, 23);
+				g.restore();
+			} else {
+				g.drawImage(base, 14, 0, 22, 23, 14, 0, 22, 23);
+			}
+			const shape = await new Promise(r => cv.toBlob(r, "image/png"));
+			const imgShape = URL.createObjectURL(shape);
+			urls.push(imgShape);
 			box.style.cssText = "position:fixed;z-index:2147483000;box-sizing:border-box;width:" + W + "px;height:77px;left:" + left + "px;top:" + Math.round(rect.bottom + 2) + "px;" +
-				"border-style:solid;border-color:transparent;border-width:0 60px;border-image:url(" + (tailRight ? imgR : imgL) + ") 0 60 0 60 fill / 0 60px 0 60px stretch;" +
-				"image-rendering:pixelated;opacity:0;transition:opacity .15s linear;cursor:default;-moz-user-select:none;user-select:none;";
-			// the border area is drawn by the image, so the text and icon are positioned from the box's outer edge
-			for (const el of [title, text, icon]) el.style.marginLeft = "-60px";
+				"background:url(" + imgShape + ") no-repeat;" +
+				"opacity:0;transition:opacity .15s linear;cursor:default;-moz-user-select:none;user-select:none;";
 			const x = document.createElementNS(NS, "div");
-			x.style.cssText = "position:absolute;left:" + (W - 36 - 60) + "px;top:24px;width:26px;height:22px;background:url(" + imgX + ") no-repeat;";
+			x.style.cssText = "position:absolute;left:" + (W - 36) + "px;top:24px;width:26px;height:22px;background:url(" + imgX + ") no-repeat;";
 			box.appendChild(x);
 			x.addEventListener("mouseenter", () => { x.style.backgroundImage = "url(" + imgXHover + ")"; });
 			x.addEventListener("mouseleave", () => { x.style.backgroundImage = "url(" + imgX + ")"; });

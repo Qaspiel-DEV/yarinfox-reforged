@@ -2,6 +2,8 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.20
+* Update balloon: the shape is fixed. The top corners and the tail were drawn wrongly (the top edge ran past the right corner). The balloon is now put together from the captured IE8 balloon with its corners, edges and tail intact, the tail on the left or, near the window edge, on the right. It is the same balloon as "This tab has been recovered"
 ## v1.0.19
 * Update balloon: it is now the same IE8 balloon as "This tab has been recovered" (IE8's own shape, shadow, gradient, icon and close button, the close button lighting up red under the pointer) instead of a yellow tooltip-style box. It sizes itself to the text and points up at the Help button, with its tail on the right when the button is near the edge of the window
 
