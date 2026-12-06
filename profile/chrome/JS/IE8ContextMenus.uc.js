@@ -58,6 +58,8 @@
 				item("Show Only Icons", () => setMode(3), { type: "radio", name: "ie8cb", checked: mode === 3 }),
 				sep(),
 				item("Add or Remove Commands...", () => { if (window.ie8cbOpenDialog) window.ie8cbOpenDialog(); else { try { gCustomizeMode.enter(); } catch (e) {} } }, { disabled: window.cbCommandBarShown ? !window.cbCommandBarShown() : false }),
+				sep(),
+				item("Hide Favorites Buttons", () => flip("Yarinfox.HideFavButtons"), { type: "checkbox", checked: Services.prefs.getBoolPref("Yarinfox.HideFavButtons", false) }),
 			]),
 		];
 	}

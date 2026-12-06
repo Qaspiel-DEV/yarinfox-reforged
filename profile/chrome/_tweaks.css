@@ -1465,3 +1465,117 @@ menupopup[ie8ctx2] { min-width: 150px !important; }
   margin: 0 !important;
   background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
 }
+
+/* BEGIN CMDMENU-OV */
+/* ===== IE8 command bar menus: geometry measured pixel by pixel against the real IE8 shell (22px rows, 12px separators, 2px gutter inset, 3px rounded hover bar) ===== */
+#cBPageMenuPopUp { min-width: 252px !important; }
+#cBSafetyMenuPopUp { min-width: 304px !important; }
+#cBToolsMenuPopUp { min-width: 265px !important; }
+#cBHelpMenuPopUp { min-width: 257px !important; }
+#ie8home-popup { min-width: 236px !important; }
+#ie8print-popup { min-width: 173px !important; }
+#ie8search-popup { min-width: 194px !important; }
+#ie8feeds-popup { min-width: 205px !important; }
+#cBSafetyMenuPopUp { --cb-accel-x: 207px; }
+#cBToolsMenuPopUp { --cb-accel-x: 226px; }
+#cBHelpMenuPopUp { --cb-accel-x: 224px; }
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) {
+  --panel-background:
+    linear-gradient(#F0F0F0, #F0F0F0) left / 2px 100% no-repeat,
+    linear-gradient(to right, #F1F1F1 0 27px, #E2E3E3 27px 28px, #FFFFFF 28px 29px, #F0F0F0 29px) !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) > :is(menuitem, menu) {
+  height: 22px !important;
+  min-height: 22px !important;
+  border-radius: 3px !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) > :is(menuitem, menu):is([_moz-menuactive], :hover) {
+  background: linear-gradient(to bottom, #F7F7F9 0 1px, #F2F4F6 1px 2px, #F1F3F6 2px 3px, #F0F3F6 3px 4px, #F0F2F6 4px 5px, #EFF2F6 5px 6px, #EEF2F6 6px 7px, #EDF1F6 7px 8px, #ECF1F6 8px 9px, #ECF0F6 9px 11px, #EBF0F6 11px 12px, #EAEFF6 12px 13px, #E9EFF6 13px 14px, #E8EEF6 14px 16px, #E7EEF6 16px 17px, #E6EDF6 17px 19px, #EEF3F9 19px 20px) !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) > :is(menuitem, menu) > .menu-iconic-left {
+  margin: 0 2px 0 -2px !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) > :is(menuitem, menu) > .menu-accel-container {
+  left: calc(var(--cb-accel-x, 195px) - 4px) !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) > menuseparator {
+  height: 12px !important;
+  min-height: 12px !important;
+  margin: 0 0 0 27px !important;
+  background: linear-gradient(to bottom, transparent 0 6px, #E0E0E0 6px 7px, #FFFFFF 7px 8px, transparent 8px) !important;
+}
+
+/* sub-menus: the Windows popup frame is 2px (not 3px) of #F5F5F5 around the content, the gutter line sits one pixel further left, and the hover bar has the same 22px / 3px-radius shape as in the main menus */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) menupopup {
+  --panel-background:
+    linear-gradient(#F5F5F5, #F5F5F5) top / 100% 2px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 2px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) left / 2px 100% no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) right / 2px 100% no-repeat,
+    linear-gradient(to right, #F1F1F1 0 28px, #E2E3E3 28px 29px, #FFFFFF 29px 30px, #F0F0F0 30px) !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) menupopup > :is(menuitem, menu) {
+  border-radius: 3px !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) menupopup > :is(menuitem, menu):is([_moz-menuactive], :hover) {
+  background: linear-gradient(to bottom, #F7F7F9 0 1px, #F2F4F6 1px 2px, #F1F3F6 2px 3px, #F0F3F6 3px 4px, #F0F2F6 4px 5px, #EFF2F6 5px 6px, #EEF2F6 6px 7px, #EDF1F6 7px 8px, #ECF1F6 8px 9px, #ECF0F6 9px 11px, #EBF0F6 11px 12px, #EAEFF6 12px 13px, #E9EFF6 13px 14px, #E8EEF6 14px 16px, #E7EEF6 16px 17px, #E6EDF6 17px 19px, #EEF3F9 19px 20px) !important;
+}
+
+/* a sub-menu opens with its first row level with the row that opened it (the popup's own frame is 3px: border + padding) */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) menupopup {
+  margin-top: -3px !important;
+}
+
+/* right-click menus: the same plain Windows popup as the sub-menus (979797 line, 2px #F5F5F5 frame, gutter line at x29, 22px rows, 3px-radius hover bar, 8px separators) */
+menupopup[ie8ctx2] {
+  --panel-border-color: #979797 !important;
+  --panel-background:
+    linear-gradient(#F5F5F5, #F5F5F5) top / 100% 2px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 2px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) left / 2px 100% no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) right / 2px 100% no-repeat,
+    linear-gradient(to right, #F1F1F1 0 28px, #E2E3E3 28px 29px, #FFFFFF 29px 30px, #F0F0F0 30px) !important;
+}
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu) { border-radius: 3px !important; }
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu):is([_moz-menuactive], :hover) {
+  background: linear-gradient(to bottom, #F7F7F9 0 1px, #F2F4F6 1px 2px, #F1F3F6 2px 3px, #F0F3F6 3px 4px, #F0F2F6 4px 5px, #EFF2F6 5px 6px, #EEF2F6 6px 7px, #EDF1F6 7px 8px, #ECF1F6 8px 9px, #ECF0F6 9px 11px, #EBF0F6 11px 12px, #EAEFF6 12px 13px, #E9EFF6 13px 14px, #E8EEF6 14px 16px, #E7EEF6 16px 17px, #E6EDF6 17px 19px, #EEF3F9 19px 20px) !important;
+}
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu) > .menu-iconic-text { margin-inline-start: -4px !important; }
+#main-window menupopup[ie8ctx2] > menuseparator {
+  margin: 0 0 0 28px !important;
+  background: linear-gradient(to bottom, transparent 0 4px, #E0E0E0 4px 5px, #FFFFFF 5px 6px, transparent 6px) !important;
+}
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu) > .menu-text { margin-inline-start: 1px !important; margin-block: 0 2px !important; }
+/* Windows right-aligns the shortcut texts of right-click menus against the right edge (22px from the window edge, 19px of it outside the item box); the command bar menus keep their left-aligned column */
+#main-window menupopup[ie8ctx2] > :is(menuitem, menu) > .menu-accel-container {
+  left: auto !important;
+  right: 1px !important;
+  justify-content: flex-end !important;
+}
+#tabContextMenu[ie8ctx2] { min-width: 269px !important; }
+
+/* the Feeds dropdown is a plain Windows popup in IE (the same look as the right-click menus: 979797 line, 2px #F5F5F5 frame, 8px separators, text at x35) */
+#ie8feeds-popup {
+  --panel-border-color: #979797 !important;
+  --panel-background:
+    linear-gradient(#F5F5F5, #F5F5F5) top / 100% 2px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 2px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) left / 2px 100% no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) right / 2px 100% no-repeat,
+    linear-gradient(to right, #F1F1F1 0 28px, #E2E3E3 28px 29px, #FFFFFF 29px 30px, #F0F0F0 30px) !important;
+}
+#ie8feeds-popup > menuseparator {
+  height: 8px !important;
+  min-height: 8px !important;
+  margin: 0 0 0 28px !important;
+  background: linear-gradient(to bottom, transparent 0 4px, #E0E0E0 4px 5px, #FFFFFF 5px 6px, transparent 6px) !important;
+}
+#ie8feeds-popup > :is(menuitem, menu) > .menu-iconic-left { margin: 0 3px 0 -2px !important; }
+/* END CMDMENU-OV */
+
+/* ===== Right-click menu fade-in (see JS/IE8MenuFade.uc.js) =====
+   The fade itself is the menu window's own alpha, stepped by the script (as Windows does it). The window must be a translucent one for the
+   script to be able to hold the first frame back: a corner radius that is too small to see makes Gecko give the menu such a window.
+   While the script is waiting for the window (ie8fadewait) the menu is painted empty, so no frame at full strength shows before the fade. */
+menupopup[ie8ctx2]:not(menu > menupopup) { border-radius: 0.01px !important; }
+menupopup[ie8ctx2][ie8fadewait]:not(menu > menupopup) { opacity: 0 !important; }

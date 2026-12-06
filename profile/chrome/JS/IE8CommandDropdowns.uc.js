@@ -151,6 +151,17 @@
 		try { p.activeChild = first; } catch (err) { /* the highlight below is still set */ }
 		first.setAttribute("_moz-menuactive", "true");
 	});
+	// A sub-menu overlaps the menu it opens from by 3px when it opens to the left and by 6px when it opens to the right (Windows menus). Gecko places both with a 3px overlap, so the ones opening to the right are moved 3px further left.
+	const SUB_OWNERS = new Set(["cBPageMenuPopUp", "cBSafetyMenuPopUp", "cBToolsMenuPopUp", "cBHelpMenuPopUp", "ie8home-popup", "ie8print-popup", "ie8search-popup", "ie8feeds-popup"]);
+	document.addEventListener("popupshown", e => {
+		const sub = e.target;
+		if (!sub || sub.localName !== "menupopup" || !sub.parentNode || sub.parentNode.localName !== "menu") return;
+		const owner = sub.parentNode.parentNode;
+		if (!owner || !SUB_OWNERS.has(owner.id)) return;
+		try {
+			if (sub.screenX > owner.screenX) sub.moveTo(sub.screenX - 3, sub.screenY);
+		} catch (err) { /* stays where Gecko put it */ }
+	});
 	document.addEventListener("click", onClick, true);
 	window.addEventListener("unload", () => document.removeEventListener("click", onClick, true), { once: true });
 })();

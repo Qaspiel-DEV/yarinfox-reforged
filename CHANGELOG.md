@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.26
++ Toolbar menu: Customize now has "Hide Favorites Buttons". It hides the Favorites button, the divider and the Add to Favorites button, whether or not the Favorites bar is shown. The choice is saved and applies to every window after a restart (asked for on Codeberg issue #2)
++ Right-click menus: the page, tab, toolbar and text-box menus now fade in as IE8's do (a linear fade of about 175 ms; sub-menus and closing stay instant)
+* Command bar menus: the Page, Safety, Tools, Help, Home, Print, Search and Feeds menus and their sub-menus are matched to IE8 pixel by pixel: widths (Safety and Help were too long), row and separator heights, hover bar, frame and sub-menu placement (reported by Codeberg issue #2)
 ## v1.0.25
 * Menus: the command bar menus, their sub-menus and the right-click menus now have Windows' own drop shadow and a single thin grey border, with no extra frame (reported by Codeberg issue #2)
 * Status bar: turning it off from Tools > Toolbars, the menu bar or the right-click menu no longer leaves an empty strip at the bottom of the window
