@@ -53,8 +53,9 @@
 		try {
 			for (let i = els.length - 1; i >= 0; i--) {
 				const el = els[i];
-				if (ref && el.nextElementSibling !== ref) {
-					// Only touch the element if something else sits between it and its successor, or it is after it.
+				if (ref && !(el.compareDocumentPosition(ref) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+						// Only touch the element if it is after its successor.  Non-widget nodes (toolbartabstop, the empty-bar hint) normally sit between them;
+						// treating those as misplacement re-inserted the button every ~300 ms, which dropped its hover and made it flicker.
 					bar.insertBefore(el, ref);
 				}
 				ref = el;

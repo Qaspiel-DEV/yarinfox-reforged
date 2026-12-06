@@ -2,6 +2,8 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.27
+* Favorites button: hovering it no longer flickers. The script that places the button kept re-inserting it into the Favorites bar about 13 times a second, which dropped its hover state and restarted the highlight fade every third of a second
 ## v1.0.26
 + Toolbar menu: Customize now has "Hide Favorites Buttons". It hides the Favorites button, the divider and the Add to Favorites button, whether or not the Favorites bar is shown. The choice is saved and applies to every window after a restart (asked for on Codeberg issue #2)
 + Right-click menus: the page, tab, toolbar and text-box menus now fade in as IE8's do (a linear fade of about 175 ms; sub-menus and closing stay instant)
