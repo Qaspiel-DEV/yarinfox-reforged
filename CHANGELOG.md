@@ -2,6 +2,8 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.24
+* Right-click menus (page, tab, toolbar and text boxes): the thick black frame around them is gone. v1.0.23 gave them a drop shadow, but Windows makes the window of a right-click menu opaque, so the shadow's margin was drawn black. They have the flat IE look again; the command bar menus keep their shadow (reported by Codeberg issue #2)
 ## v1.0.23
 + Menus: the command bar menus (Page, Safety, Tools, Help, Home, Print, Search, Feeds), their sub-menus and the IE8 right-click menus now have IE8's soft drop shadow at the right and bottom (reported by Codeberg issue #2)
 * Error pages: the web error pages (about:neterror, about:certerror) were being styled by two overlapping style sheets, which gave a broken gradient background and a boxed "Refresh the page." button. The old copy is removed, so they now show IE8's red cross, blue heading, white-to-grey gradient down the whole page and the blue bulleted "Refresh the page." link (reported by Codeberg issue #2)

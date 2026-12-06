@@ -846,7 +846,7 @@
 #ie8search-popup > menuitem[data-default] { font-weight: bold !important; }
 
 /* IE draws these menus with the plain Windows menu look: grey #F0F0F0, a lighter icon gutter with an etched line, 20px rows, a blue hover bar. */
-:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) {
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) {
   appearance: none !important;
   -moz-default-appearance: none !important;
   --panel-background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
@@ -860,6 +860,23 @@
   border-radius: 0 !important;
   padding: 0 !important;
   margin: -8px !important;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+/* Right-click menus keep the flat IE look, with no drop shadow: Windows makes their window opaque, so the shadow's transparent margin came out as a thick black frame. */
+menupopup[ie8ctx2] {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  --panel-background: transparent !important;
+  --panel-border-color: #A0A0A0 !important;
+  --panel-border-radius: 0 !important;
+  --panel-padding: 2px !important;
+  --panel-shadow: none !important;
+  background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
   color: #000 !important;
 }
@@ -964,7 +981,7 @@ menupopup[ie8ctx2]::part(content) {
 
 
 /* Sub-menus: the plain Windows popup look (grey border #979797, #F5F5F5 frame, 22px rows), as IE draws them. */
-:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup {
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup) menupopup {
   appearance: none !important;
   -moz-default-appearance: none !important;
   --panel-background:
@@ -981,6 +998,25 @@ menupopup[ie8ctx2]::part(content) {
   border-radius: 0 !important;
   padding: 0 !important;
   margin: -8px !important;
+  box-shadow: none !important;
+  color: #000 !important;
+}
+menupopup[ie8ctx2] menupopup {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  --panel-background: transparent !important;
+  --panel-border-color: #979797 !important;
+  --panel-border-radius: 0 !important;
+  --panel-padding: 2px !important;
+  --panel-shadow: none !important;
+  background:
+    linear-gradient(#F5F5F5, #F5F5F5) top / 100% 3px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 3px no-repeat,
+    linear-gradient(to right, #F5F5F5 0 3px, #F1F1F1 3px 29px, #E2E3E3 29px 30px, #FFFFFF 30px 31px, #F0F0F0 31px calc(100% - 3px), #F5F5F5 calc(100% - 3px)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
   color: #000 !important;
 }
