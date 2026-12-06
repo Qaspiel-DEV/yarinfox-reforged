@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.25
+* Menus: the command bar menus, their sub-menus and the right-click menus now have Windows' own drop shadow and a single thin grey border, with no extra frame (reported by Codeberg issue #2)
+* Status bar: turning it off from Tools > Toolbars, the menu bar or the right-click menu no longer leaves an empty strip at the bottom of the window
+* New tab page: add-on pages (Stylus, Tip Tab and other extension pages, the add-ons manager) no longer appear under Reopen closed tabs
 ## v1.0.24
 * Right-click menus (page, tab, toolbar and text boxes): the thick black frame around them is gone. v1.0.23 gave them a drop shadow, but Windows makes the window of a right-click menu opaque, so the shadow's margin was drawn black. They have the flat IE look again; the command bar menus keep their shadow (reported by Codeberg issue #2)
 ## v1.0.23

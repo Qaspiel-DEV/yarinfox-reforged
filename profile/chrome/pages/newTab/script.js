@@ -68,6 +68,13 @@ function showClosedTabs(container, currentSessionOnly) {
 		closedTabs = indexedTabs;
 	}
 
+	// Add-on pages (Stylus, Tip Tab and other extension pages, the add-ons manager) are not listed.
+	closedTabs = closedTabs.filter(({ closedTab }) => {
+		const entries = closedTab.state?.entries || [];
+		const url = (entries[(closedTab.state?.index || entries.length) - 1] || {}).url || "";
+		return !/^(moz-extension:|about:addons|about:debugging)/i.test(url);
+	});
+
 	if (!closedTabs.length) {
 		const empty = document.createElement("span");
 		empty.className = "empty";

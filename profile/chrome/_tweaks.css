@@ -853,13 +853,14 @@
   --panel-border-color: #A0A0A0 !important;
   --panel-border-radius: 0 !important;
   --panel-padding: 2px !important;
-  --panel-shadow: 3px 3px 4px rgb(0 0 0 / 50%) !important;
-  --panel-shadow-margin: 8px !important;
-  background: transparent !important;
+  --panel-shadow: none !important;
+  --panel-shadow-margin: 0px !important;
+  -moz-window-shadow: default !important;
+  background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
   border: 0 !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  margin: -8px !important;
+  margin: 0 !important;
   box-shadow: none !important;
   color: #000 !important;
 }
@@ -872,6 +873,7 @@ menupopup[ie8ctx2] {
   --panel-border-radius: 0 !important;
   --panel-padding: 2px !important;
   --panel-shadow: none !important;
+  -moz-window-shadow: default !important;
   background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -991,13 +993,17 @@ menupopup[ie8ctx2]::part(content) {
   --panel-border-color: #979797 !important;
   --panel-border-radius: 0 !important;
   --panel-padding: 2px !important;
-  --panel-shadow: 3px 3px 4px rgb(0 0 0 / 50%) !important;
-  --panel-shadow-margin: 8px !important;
-  background: transparent !important;
+  --panel-shadow: none !important;
+  --panel-shadow-margin: 0px !important;
+  -moz-window-shadow: default !important;
+  background:
+    linear-gradient(#F5F5F5, #F5F5F5) top / 100% 3px no-repeat,
+    linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 3px no-repeat,
+    linear-gradient(to right, #F5F5F5 0 3px, #F1F1F1 3px 29px, #E2E3E3 29px 30px, #FFFFFF 30px 31px, #F0F0F0 31px calc(100% - 3px), #F5F5F5 calc(100% - 3px)) !important;
   border: 0 !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  margin: -8px !important;
+  margin: 0 !important;
   box-shadow: none !important;
   color: #000 !important;
 }
@@ -1009,6 +1015,7 @@ menupopup[ie8ctx2] menupopup {
   --panel-border-radius: 0 !important;
   --panel-padding: 2px !important;
   --panel-shadow: none !important;
+  -moz-window-shadow: default !important;
   background:
     linear-gradient(#F5F5F5, #F5F5F5) top / 100% 3px no-repeat,
     linear-gradient(#F5F5F5, #F5F5F5) bottom / 100% 3px no-repeat,
@@ -1437,4 +1444,24 @@ menupopup[ie8ctx2] { min-width: 150px !important; }
     repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 2px),
     repeating-linear-gradient(0deg, #000 0 1px, transparent 1px 2px),
     linear-gradient(to bottom, rgb(160, 199, 248), rgb(239, 244, 251)) !important;
+}
+
+/* Windows' own drop shadow on the IE8 menus: the popup is an opaque window (a solid colour, so Windows treats it as a normal menu window and draws its standard shadow; no transparent shadow margin). The only border is the single 1px grey line on the content part. */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]),
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  -moz-window-shadow: menu !important;
+  background: #F0F0F0 !important;
+  --panel-shadow: none !important;
+  --panel-shadow-margin: 0px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2])::part(content),
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup::part(content) {
+  border: 1px solid #A0A0A0 !important;
+  margin: 0 !important;
+  background: linear-gradient(to right, #F0F0F0 0 3px, #F1F1F1 3px 30px, #E2E3E3 30px 31px, #FFFFFF 31px 32px, #F0F0F0 32px) !important;
 }
