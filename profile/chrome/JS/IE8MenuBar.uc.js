@@ -375,6 +375,62 @@
 		else BrowserAddonUI.openAddonsMgr();
 	};
 
+	// Underlined access keys, as in Windows: hidden until the keyboard is used (Alt pressed, or a key pressed while the
+	// menus are open), hidden again when menu mode ends. Hiding means taking the accesskey attribute off the element and
+	// keeping it in data-ie8-ak, then putting it back when the keyboard is used (before the key press is handled).
+	function cuesSetup() {
+		const bar = $("main-menubar");
+		if (!bar || bar._ie8Cues) return;
+		bar._ie8Cues = true;
+		let shown = true;
+		let menuMode = false;
+		let altOnly = false;
+
+		function apply(show, root) {
+			const scope = root || bar;
+			if (show) {
+				for (const el of scope.querySelectorAll("[data-ie8-ak]:not(label)")) {
+					el.setAttribute("accesskey", el.getAttribute("data-ie8-ak"));
+					el.removeAttribute("data-ie8-ak");
+				}
+			} else {
+				for (const el of scope.querySelectorAll("[accesskey]:not(label)")) {
+					el.setAttribute("data-ie8-ak", el.getAttribute("accesskey"));
+					el.removeAttribute("accesskey");
+				}
+			}
+		}
+		function setCues(show) {
+			if (show === shown) return;
+			shown = show;
+			apply(show);
+		}
+
+		window.addEventListener("keydown", safe(e => {
+			if (e.key === "Alt" && !e.ctrlKey && !e.shiftKey && !e.metaKey) {
+				altOnly = true;
+				setCues(true);
+			} else if (e.key === "Alt") {
+				altOnly = false;
+			} else {
+				altOnly = false;
+				if (menuMode || e.altKey) setCues(true);
+			}
+		}), true);
+		window.addEventListener("keyup", safe(e => {
+			if (e.key !== "Alt") return;
+			altOnly = false;
+			// Alt used with another key (Alt+Left...) and no menu mode started: the cues go again
+			setTimeout(() => { if (!menuMode && !bar.querySelector("[open]")) setCues(false); }, 80);
+		}), true);
+		window.addEventListener("mousedown", safe(() => { altOnly = false; if (!menuMode) setCues(false); }), true);
+		document.addEventListener("DOMMenuBarActive", safe(() => { menuMode = true; }), true);
+		document.addEventListener("DOMMenuBarInactive", safe(() => { menuMode = false; setCues(false); }), true);
+		// popups of the menu bar built later (Favorites) follow the current state
+		bar.addEventListener("popupshowing", safe(e => { if (!shown) apply(false, e.target); }), true);
+		setCues(false);
+	}
+
 	function start() {
 		const bar = $("main-menubar");
 		if (!bar || $("ie8-file-menu")) return;
@@ -399,6 +455,7 @@
 			history.setAttribute("ie8-hidden", "true");
 		}
 		arrangeFavorites();
+		cuesSetup();
 	}
 
 	if (window.gBrowserInit && gBrowserInit.delayedStartupFinished) {

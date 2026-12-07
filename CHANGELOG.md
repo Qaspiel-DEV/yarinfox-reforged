@@ -2,6 +2,15 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.28
+* Menu bar: pixel-matched to the IE8 shell. The bar is 20 rows plus its grey line, items touch and have 8px of text padding each side, and a hovered, keyboard-selected or open item is solid #0078D7 with white text over the full height. Underlined letters now follow Windows: hidden until Alt is pressed (or a key is used in an open menu) and hidden again when menu mode ends, so menus opened with the mouse show none
+* Menu bar: it no longer shows as a thin strip of menu names over the page in full screen (F11 or a page's video player)
+* Command bar buttons (Home, Feeds, Read Mail, Print, Page, Safety, Tools, Help, the added commands and extension buttons): the hover, pressed and menu-open frames are drawn in CSS from the exact pixels of IE8's own frames (_ie8hl.css) instead of stretched pictures. The same frame is now correct at every width and in every label mode (all text labels, selective text, no text labels) and with small or large icons, down to the divider and arrow half of Home, Feeds and Print. Checked pixel for pixel against the IE8 shell in all of those modes
+* Command bar buttons: the frame fades in and out in 4 steps of 62 ms, the same timing as IE8's, pressed and menu-open frames appear and go at once, and the frame no longer moves up or down during the fade
+* Command bar buttons: with all text labels, Home, Feeds, Read Mail and Print have IE8's widths and text position; with no text labels, Page, Safety and Tools are an icon and an arrow (33px, 41px large) as in IE8
+* Command bar buttons: the icon and label move 1px right and down while a button is pressed, as in IE8 (in a button with an arrow half, only the icon half moves). The arrow half of Home, Print, Feeds and the added commands is drawn pressed from the moment the mouse goes down on it, and its menu opens then, not when the mouse is let go
+* Command bar buttons: the translucent grey box behind a label while a button was pressed, and the pale box behind labels in all-text-labels mode, are gone
+* Home / Print arrow: the arrow half is the last 16px of the button in every mode (it was a fixed 29px from the left, so with text labels most of the button opened the menu)
 ## v1.0.27
 * Favorites button: hovering it no longer flickers. The script that places the button kept re-inserting it into the Favorites bar about 13 times a second, which dropped its hover state and restarted the highlight fade every third of a second
 ## v1.0.26

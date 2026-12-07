@@ -142,12 +142,27 @@
 		return e.clientX >= r.right - 15;
 	}
 
+	// As in IE8 the menu opens when the mouse goes down on the arrow half (or on the button when the page has several feeds); the click that follows does nothing.
+	let swallow = false;
+	function onMouseDown(e) {
+		const btn = button();
+		if (!btn || e.button !== 0 || !btn.contains(e.target) && e.target !== btn) return;
+		const feeds = feedsOfSelected();
+		if (!feeds.length || !(inArrow(btn, e) || feeds.length > 1)) return;
+		e.preventDefault();
+		e.stopPropagation();
+		swallow = true;
+		showPopup(btn);
+	}
+	window.addEventListener("mouseup", () => { if (swallow) setTimeout(() => { swallow = false; }, 40); }, true);
+
 	function onClick(e) {
 		const btn = button();
 		if (!btn || !btn.contains(e.target) && e.target !== btn) return;
 		if (e.button === 2) return; // context menu is left alone
 		e.preventDefault();
 		e.stopPropagation();
+		if (e.button === 0 && swallow) return;
 		const feeds = feedsOfSelected();
 		if (!feeds.length) return;
 		if (e.button === 1) { openFeed(feeds[0], "tab"); return; }
@@ -242,6 +257,7 @@
 		window.messageManager.loadFrameScript(PAGE_SCRIPT, true);
 		gBrowser.addTabsProgressListener(progress);
 		gBrowser.tabContainer.addEventListener("TabSelect", update);
+		document.addEventListener("mousedown", onMouseDown, true);
 		document.addEventListener("click", onClick, true);
 		document.addEventListener("command", onCommand, true);
 		document.addEventListener("keydown", onKey, true);

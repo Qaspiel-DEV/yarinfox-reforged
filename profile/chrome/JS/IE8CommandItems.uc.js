@@ -127,6 +127,7 @@
 				MENUS[name](p);
 				(p._btn || btn).setAttribute("open", "true");
 			});
+			p.addEventListener("popuphiding", e => { if (e.target === p) p._hideAt = Date.now(); });
 			p.addEventListener("popuphidden", e => {
 				if (e.target !== p) return;
 				(p._btn || btn).removeAttribute("open");
@@ -167,29 +168,49 @@
 	}
 	for (const it of ITEMS) if (!it.existing) makeWidget(it);
 
-	// Clicks: an "attached" button always opens its menu; a "split" button runs its command on the icon half and opens the menu on the arrow half.
-	function onClick(e) {
-		if (e.button !== 0) return;
+	// An "attached" button always opens its menu; a "split" button runs its command on the icon half and opens the menu on the arrow half.
+	// As in IE8 the menu opens when the mouse goes down; the click that follows does nothing.
+	function menuTarget(e) {
+		if (e.button !== 0) return null;
 		const btn = e.target.closest && e.target.closest("toolbarbutton.ie8cb");
-		if (!btn) return;
+		if (!btn) return null;
 		const it = byKey.get(btn.getAttribute("ie8cb-key"));
-		if (!it || btn.disabled || btn.getAttribute("disabled") === "true") return;
-		const type = it.type;
+		if (!it || btn.disabled || btn.getAttribute("disabled") === "true") return null;
 		let wantMenu = false;
-		if (type === T.attached) wantMenu = true;
-		else if (type === T.split && it.menu) {
+		if (it.type === T.attached) wantMenu = true;
+		else if (it.type === T.split && it.menu) {
 			const r = btn.getBoundingClientRect();
 			wantMenu = e.clientX >= r.right - 16;
 		}
-		if (!wantMenu) return;
-		e.preventDefault();
-		e.stopPropagation();
+		return wantMenu ? { btn, it } : null;
+	}
+	function toggleMenu(btn, it) {
 		const p = popupFor(btn, it.menu);
 		if (p.state === "open" || p.state === "showing") { p.hidePopup(); return; }
+		if (Date.now() - (p._hideAt || 0) < 350) { p._hideAt = 0; return; }   // the press that rolled the menu up must not reopen it
 		p.openPopup(btn, "after_start");
 	}
+	let swallow = null;
+	function onMouseDown(e) {
+		const t = menuTarget(e);
+		if (!t) return;
+		e.preventDefault();
+		e.stopPropagation();
+		swallow = t.btn;
+		toggleMenu(t.btn, t.it);
+	}
+	function onClick(e) {
+		const t = menuTarget(e);
+		if (!t) return;
+		e.preventDefault();
+		e.stopPropagation();
+		if (swallow === t.btn) return;
+		toggleMenu(t.btn, t.it);
+	}
+	window.addEventListener("mouseup", () => { if (swallow) setTimeout(() => { swallow = null; }, 40); }, true);
+	document.addEventListener("mousedown", onMouseDown, true);
 	document.addEventListener("click", onClick, true);
-	window.addEventListener("unload", () => document.removeEventListener("click", onClick, true), { once: true });
+	window.addEventListener("unload", () => { document.removeEventListener("click", onClick, true); document.removeEventListener("mousedown", onMouseDown, true); }, { once: true });
 
 	// ---- placement API (used by the Customize Toolbar window) ------------------------------------------------------
 	const isSep = id => /^customizableui-special-separator/.test(id);

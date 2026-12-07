@@ -11,7 +11,7 @@
 	window.__ie8CmdDropdowns = true;
 
 	const HOME_PREF = "browser.startup.homepage";
-	const DIVIDER_X = 29;   // the divider between the icon half and the arrow half, from the button's left edge
+	const ARROW_W = 16;   // the arrow half is the last 16px of the button (the divider sits 15px from the right edge), whatever the label mode or icon size
 	const ICON = "chrome://userchrome/content/images/ie_page.png";
 	const PRINT_ICON = "chrome://global/skin/icons/print.svg";
 	const DLG = "chrome://userchrome/content/ie8home/home.xhtml";
@@ -125,20 +125,40 @@
 		return p;
 	}
 
-	function onClick(e) {
-		if (e.button !== 0) return;
-		if (!document.documentElement.hasAttribute("data-rinfox-ie8")) return;
-		const btn = e.target.closest && e.target.closest("#home-button, #print-button");
-		if (!btn) return;
-		const r = btn.getBoundingClientRect();
-		if (r.width < 40 || e.clientX < r.left + DIVIDER_X) return;   // the icon half keeps running the button
-		e.preventDefault();
-		e.stopPropagation();
+	// IE8 opens the menu of an arrow half when the mouse goes down on it (not when it is let go), and the click that follows does nothing.
+	let swallow = null;
+	function toggleMenu(btn) {
 		const def = MENUS[btn.id];
 		const p = ensurePopup(btn, def);
 		if (p.state === "open" || p.state === "showing") { p.hidePopup(); return; }
 		if (Date.now() - (p._hideAt || 0) < 350) { p._hideAt = 0; return; }
 		p.openPopup(btn, "after_start");
+	}
+	function inArrow(e) {
+		if (e.button !== 0) return null;
+		if (!document.documentElement.hasAttribute("data-rinfox-ie8")) return null;
+		const btn = e.target.closest && e.target.closest("#home-button, #print-button");
+		if (!btn) return null;
+		const r = btn.getBoundingClientRect();
+		if (r.width < 40 || e.clientX < r.right - ARROW_W) return null;   // the icon half keeps running the button
+		return btn;
+	}
+	function onMouseDown(e) {
+		const btn = inArrow(e);
+		if (!btn) return;
+		e.preventDefault();
+		e.stopPropagation();
+		swallow = btn;
+		toggleMenu(btn);
+	}
+	window.addEventListener("mouseup", () => { if (swallow) setTimeout(() => { swallow = null; }, 40); }, true);
+	function onClick(e) {
+		const btn = inArrow(e);
+		if (!btn) return;
+		e.preventDefault();
+		e.stopPropagation();
+		if (swallow === btn) return;   // the press already did it
+		toggleMenu(btn);
 	}
 
 	// IE opens its command bar menus with the first entry already highlighted.
@@ -162,6 +182,32 @@
 			if (sub.screenX > owner.screenX) sub.moveTo(sub.screenX - 3, sub.screenY);
 		} catch (err) { /* stays where Gecko put it */ }
 	});
+	// The arrow half of a split button (Home, Print, Feeds, the added commands with a menu) is drawn pressed from the moment the mouse
+	// goes down on it, as in IE8 (the frame code reads [ie8-arrowpress]); it stays until the menu it opens has closed.
+	const SPLIT = "#home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #TabsToolbar toolbarbutton.ie8cb[ie8cb-type=\"split\"]";
+	let pressed = null;
+	function releaseArrow(btn) {
+		if (btn && !btn.hasAttribute("open")) btn.removeAttribute("ie8-arrowpress");
+	}
+	document.addEventListener("mousedown", e => {
+		if (e.button !== 0) return;
+		const btn = e.target.closest && e.target.closest(SPLIT);
+		if (!btn || btn.getAttribute("disabled") === "true" || btn.getAttribute("ie8feeds") === "none") return;
+		const r = btn.getBoundingClientRect();
+		if (e.clientX < r.right - ARROW_W) return;
+		btn.setAttribute("ie8-arrowpress", "true");
+		pressed = btn;
+	}, true);
+	window.addEventListener("mouseup", () => {
+		const btn = pressed; pressed = null;
+		if (btn) setTimeout(() => releaseArrow(btn), 150);
+	}, true);
+	// a menu that closes (or never opens) ends the pressed look
+	document.addEventListener("popuphidden", () => {
+		pressed = null;   // the menu took the mouse-up, so the window never saw it
+		for (const b of document.querySelectorAll("[ie8-arrowpress]")) setTimeout(() => releaseArrow(b), 0);
+	}, true);
+	document.addEventListener("mousedown", onMouseDown, true);
 	document.addEventListener("click", onClick, true);
-	window.addEventListener("unload", () => document.removeEventListener("click", onClick, true), { once: true });
+	window.addEventListener("unload", () => { document.removeEventListener("click", onClick, true); document.removeEventListener("mousedown", onMouseDown, true); }, { once: true });
 })();

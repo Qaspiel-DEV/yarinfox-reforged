@@ -15,6 +15,7 @@
 @import url("_yarinfox.css");
 @import url("_autoscroll.css");
 @import url("_ie8cb.css");
+@import url("_ie8hl.css");
 
 #identity-box[pageproxystate="invalid"] {
     display: none !important;
@@ -4096,3 +4097,60 @@ html#main-window#main-window #bookmarksSidebarButton::before {
 }
 html#main-window#main-window #bookmarksSidebarButton:is(:hover, :active, [open="true"]):not([disabled="true"])::before { opacity: 1 !important; transition: opacity 0.224s steps(4, jump-start) 0.028s !important; }
 html#main-window#main-window #bookmarksSidebarButton:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fS-simple-down.png") !important; transition: none !important; }
+
+/* ---- Menu bar: pixel match to the IE8 shell (measured against a real IE8 window, 7 Dec 2026) ----
+   Bar: 20 rows (white rim, soft gradient, flat #E3EEFB, white rim) and a 1px #9196A2 line under it.
+   Items: touching, 8px text padding each side; hovered, keyboard-selected or open = solid #0078D7 with white text,
+   drawn over the bar's bottom line too (21 rows). */
+@media (-moz-platform: windows) {
+  html#main-window#main-window #toolbar-menubar:not([inactive="true"]) {
+    padding: 0 2px !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid #9196A2 !important;
+    background-color: #E3EEFB !important;
+    background-image: linear-gradient(to bottom, #FFFFFF 0 1px, #F2F7FD 1px 2px, #E1F4FD 2px 3px, #EDF4FC 3px 4px, #E9F2FC 4px 5px, #E3EEFB 5px 19px, #FFFFFF 19px 20px) !important;
+  }
+  html#main-window#main-window #main-menubar,
+  html#main-window#main-window #menubar-items {
+    height: 20px !important;
+    min-height: 20px !important;
+    max-height: 20px !important;
+    align-items: stretch !important;
+    background: transparent !important;
+    --nocturne-menubar-background: transparent !important;
+    --nocturne-menubar-hover-background: #0078D7 !important;
+  }
+  html#main-window#main-window #main-menubar > menu {
+    height: 20px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #000 !important;
+  }
+  html#main-window#main-window #main-menubar > menu > .menubar-text {
+    margin-inline: 8px !important;
+    color: inherit !important;
+  }
+  html#main-window#main-window #main-menubar > menu#ie8-tools-menu > .menubar-text { margin-inline-end: 9px !important; }
+  html#main-window#main-window #main-menubar > menu:is([_moz-menuactive], [open], :hover) {
+    background: #0078D7 !important;
+    box-shadow: 0 1px 0 #0078D7 !important;
+    color: #FFF !important;
+  }
+}
+
+/* Full screen (F11 or a page's video/player): the menu bar must stay hidden with the rest of the toolbox. Its own
+   "visibility: visible" rule kept the menu names showing on top of the page as a thin strip. */
+html#main-window#main-window:is([inFullscreen], [inDOMFullscreen]) #toolbar-menubar {
+  visibility: collapse !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}

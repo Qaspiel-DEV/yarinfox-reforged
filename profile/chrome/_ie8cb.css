@@ -26,29 +26,7 @@ html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb:is([ie8cb-type="at
 }
 html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb:is([ie8cb-type="attached"], [ie8cb-type="split"])::after { top: 14px !important; }
 
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb::before {
-  content: '' !important; display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; right: 0 !important; bottom: 0 !important; z-index: -1 !important;
-  background: none !important; pointer-events: none !important; box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; transform: none !important;
-  border-style: solid !important; border-color: transparent !important; opacity: 0 !important; transition: opacity 0.25s steps(4, end) !important;
-}
-
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="simple"]::before { border-width: 4px !important; border-image: url("images/ie8cb/fS-simple-hover.png") 4 fill / 4px stretch !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="simple"]:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fS-simple-down.png") !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="attached"]::before { border-width: 4px 3px 4px 4px !important; border-image: url("images/ie8cb/fS-att-hover.png") 4 3 4 4 fill / 4px 3px 4px 4px stretch !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="attached"]:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fS-att-down.png") !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="split"]::before { border-width: 4px 16px 4px 4px !important; border-image: url("images/ie8cb/fS-split-hover.png") 4 16 4 4 fill / 4px 16px 4px 4px stretch !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="split"]:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fS-split-down.png") !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="split"][open="true"]:not([disabled="true"]):not(:active)::before { border-image-source: url("images/ie8cb/fS-split-open.png") !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="simple"]::before { border-width: 4px !important; border-image: url("images/ie8cb/fL-simple-hover.png") 4 fill / 4px stretch !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="simple"]:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fL-simple-down.png") !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="attached"]::before { border-width: 4px 3px 4px 4px !important; border-image: url("images/ie8cb/fL-att-hover.png") 4 3 4 4 fill / 4px 3px 4px 4px stretch !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="attached"]:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fL-att-down.png") !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="split"]::before { border-width: 4px 16px 4px 4px !important; border-image: url("images/ie8cb/fL-split-hover.png") 4 16 4 4 fill / 4px 16px 4px 4px stretch !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="split"]:is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fL-split-down.png") !important; }
-html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb[ie8cb-type="split"][open="true"]:not([disabled="true"]):not(:active)::before { border-image-source: url("images/ie8cb/fL-split-open.png") !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb:is(:hover, :active, [open="true"]):not([disabled="true"])::before { opacity: 1 !important; transition: opacity 0.224s steps(4, jump-start) 0.028s !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb:is(:active, [open="true"]):not([disabled="true"])::before { transition: none !important; }
-html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb:active:not([disabled="true"]) > :is(.toolbarbutton-icon, .toolbarbutton-text) { transform: translate(1px, 1px) !important; }
+/* The hover / pressed / open frame of these buttons (and of the original command bar buttons) is drawn by _ie8hl.css. */
 
 html#main-window#main-window #TabsToolbar toolbarbutton.ie8cb#ie8cb-textsize .toolbarbutton-icon { list-style-image: url("images/ie8cb/textsize.png") !important; }
 html#main-window#main-window[commandbarlarge] #TabsToolbar toolbarbutton.ie8cb#ie8cb-textsize .toolbarbutton-icon { list-style-image: url("images/ie8cb/textsize-l.png") !important; }

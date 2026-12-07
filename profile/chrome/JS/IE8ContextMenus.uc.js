@@ -39,6 +39,10 @@
 	const bar = id => { const t = $(id); return !!t && !t.collapsed && t.getAttribute("collapsed") !== "true" && !t.hasAttribute("inactive"); };
 	const toggleBar = id => { const t = $(id); if (t) setToolbarVisibility(t, !bar(id), true, false); };
 
+	// whether the last right button press had Shift held (the toolbar menu has an extra entry then)
+	let shiftMenu = false;
+	for (const t of ["mousedown", "mouseup", "contextmenu"]) window.addEventListener(t, e => { if (e.button === 2) shiftMenu = e.shiftKey; }, true);
+
 	function toolbarMenu() {
 		const mode = Services.prefs.getIntPref(LABEL_PREF, 0);
 		const setMode = m => Services.prefs.setIntPref(LABEL_PREF, m);
@@ -58,8 +62,8 @@
 				item("Show Only Icons", () => setMode(3), { type: "radio", name: "ie8cb", checked: mode === 3 }),
 				sep(),
 				item("Add or Remove Commands...", () => { if (window.ie8cbOpenDialog) window.ie8cbOpenDialog(); else { try { gCustomizeMode.enter(); } catch (e) {} } }, { disabled: window.cbCommandBarShown ? !window.cbCommandBarShown() : false }),
-				sep(),
-				item("Hide Favorites Buttons", () => flip("Yarinfox.HideFavButtons"), { type: "checkbox", checked: Services.prefs.getBoolPref("Yarinfox.HideFavButtons", false) }),
+				// not in IE8: only offered when the menu was opened with Shift + right-click
+				...(shiftMenu ? [sep(), item("Hide Favorites Buttons", () => flip("Yarinfox.HideFavButtons"), { type: "checkbox", checked: Services.prefs.getBoolPref("Yarinfox.HideFavButtons", false) })] : []),
 			]),
 		];
 	}
