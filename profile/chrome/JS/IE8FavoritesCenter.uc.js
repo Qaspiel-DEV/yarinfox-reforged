@@ -121,7 +121,37 @@
 					document.createXULElement("menuseparator"),
 					item("Organize Favorites...", by("bookmarksShowAll"))
 				);
-				pop.addEventListener("popupshown", e => { if (e.target === pop) arrow.setAttribute("ie8fc-open", "true"); });
+				// Extension sidebars (Stylus and so on) and Firefox's other sidebars, listed live each time the menu opens.
+					const sideSep = document.createXULElement("menuseparator");
+					const sideMenu = document.createXULElement("menu");
+					sideMenu.setAttribute("label", "Other Sidebars");
+					const sidePop = document.createXULElement("menupopup");
+					sidePop.setAttribute("ie8ctx2", "true");
+					sideMenu.append(sidePop);
+					pop.append(sideSep, sideMenu);
+					pop.addEventListener("popupshowing", e => {
+						if (e.target !== pop) return;
+						sidePop.replaceChildren();
+						const skip = new Set(["viewBookmarksSidebar", "viewHistorySidebar", FEEDS_ID]);
+						const current = SidebarController.isOpen ? SidebarController.currentID : "";
+						for (const [id, def] of SidebarController.sidebars) {
+							if (skip.has(id)) continue;
+							const title = def.title || def.label;
+							if (!title) continue;
+							const mi = document.createXULElement("menuitem");
+							mi.setAttribute("label", title);
+							mi.setAttribute("type", "radio");
+							mi.setAttribute("name", "ie8fc-other-sidebar");
+							if (id === current) mi.setAttribute("checked", "true");
+							mi.addEventListener("command", () => {
+								if (SidebarController.isOpen && SidebarController.currentID === id) { SidebarController.hide(); return; }
+								SidebarController.show(id).catch(err => console.error("IE8 Favorites Center: sidebar", err));
+							});
+							sidePop.append(mi);
+						}
+						sideSep.hidden = sideMenu.hidden = !sidePop.childElementCount;
+					});
+					pop.addEventListener("popupshown", e => { if (e.target === pop) arrow.setAttribute("ie8fc-open", "true"); });
 				pop.addEventListener("popuphidden", e => { if (e.target === pop) { arrow.removeAttribute("ie8fc-open"); pop._hiddenAt = Date.now(); } });
 				document.getElementById("mainPopupSet").appendChild(pop);
 				const swallow = e => {

@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.33
+* Docked pane: the address bar's suggestion dropdown now shows above it instead of underneath
++ Add to Favorites (pane): the arrow menu has an "Other Sidebars" submenu listing extension sidebars (such as Stylus) and Firefox's other sidebars; it is hidden when there are none
+
 ## v1.0.32
 * Favorites pane: the list is white all the way down with a bottom border, level with the Feeds and History panes
 * Docked pane: it can be resized again (its splitter was hidden under the raised pane); the tab row follows as it is dragged

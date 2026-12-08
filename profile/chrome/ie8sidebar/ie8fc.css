@@ -899,3 +899,9 @@ toolbar #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
   z-index: 4 !important;
   margin-top: var(--ie8fc-pane-lift, 0px) !important;
 }
+
+/* the address bar's suggestion dropdown must show above the raised docked pane: while it is open the toolbox is raised over the pane */
+:root[ie8fc-docked]:has(#urlbar[open], #urlbar[breakout-extend]) #navigator-toolbox {
+  position: relative !important;
+  z-index: 10 !important;
+}
