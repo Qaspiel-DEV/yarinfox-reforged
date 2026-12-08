@@ -75,9 +75,14 @@
     padding-inline: 7px 11px !important;
     gap: 5px !important;
   }
+  /* on the tab row (Favorites bar hidden) IE8 puts the star 3px further right, the text 1px further from it, and the first tab 13px further right (measured in the IE8 shell) */
   #TabsToolbar #bookmarksSidebarButton {
-    margin-left: -5px !important;
-    margin-right: 10px !important;  
+    margin-left: -2px !important;
+    margin-right: 19px !important;
+    gap: 6px !important;
+  }
+  #TabsToolbar #bookmarksSidebarButton > .toolbarbutton-text {
+    margin-bottom: 4px !important;
   }
   #bookmarksSidebarButton > .toolbarbutton-text {
     background-color: transparent !important;
@@ -1095,6 +1100,18 @@ menupopup[ie8ctx2] menupopup {
 }
 :is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > menuitem:is([type="checkbox"], [type="radio"])[disabled="true"]:is([checked="true"], [checked=""]) > .menu-iconic-left,
 :is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) > menuitem:is([type="checkbox"], [type="radio"])[disabled="true"]:is([checked="true"], [checked=""]) > .menu-iconic-left { opacity: .45 !important; }
+/* sub-menus without a measured width of their own (Home > Remove, the context menus' sub-menus, ...) are never narrower than this */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup { min-width: 150px !important; }
+/* IE8 keeps 23px free to the right of the text of a sub-menu item (where an arrow or shortcut would go); its sub-menus are as wide as their longest item needs */
+:is(#cBPageMenuPopUp, #cBSafetyMenuPopUp, #cBToolsMenuPopUp, #cBHelpMenuPopUp, #ie8home-popup, #ie8print-popup, #ie8search-popup, #ie8feeds-popup, menupopup[ie8ctx2]) menupopup > :is(menuitem, menu) > .menu-iconic-text { padding-right: 23px !important; }
+/* Home > Remove is drawn like the command bar's own menus: its separator is 12px high, not 8px as in the other sub-menus */
+#ie8home-popup > menu > menupopup > menuseparator {
+  margin: 0 0 0 29px !important; height: 12px !important; min-height: 12px !important;
+  background: linear-gradient(to bottom, transparent 0 6px, #E0E0E0 6px 7px, #FFFFFF 7px 8px, transparent 8px) !important;
+}
+/* Tools > Explorer Bars: the shortcuts (Ctrl+Shift+I ...) are right-aligned, as in IE8 */
+#cBTools_explorerBars > menupopup > menuitem > .menu-accel-container { left: auto !important; right: 19px !important; }
+#cBTools_explorerBars > menupopup { min-width: 190px !important; }
 #cBPage_zoom > menupopup { min-width: 176px !important; }
 #cBPage_textSize > menupopup { min-width: 135px !important; }
 #cBPage_style > menupopup { min-width: 155px !important; }
@@ -1348,3 +1365,9 @@ menupopup[ie8ctx2] {
    While the script is waiting for the window (ie8fadewait) the menu is painted empty, so no frame at full strength shows before the fade. */
 menupopup[ie8ctx2]:not(menu > menupopup) { border-radius: 0.01px !important; }
 menupopup[ie8ctx2][ie8fadewait]:not(menu > menupopup) { opacity: 0 !important; }
+
+/* Large icons: the tab row is 2px taller. The tabs and the tab-list arrow grow with it, so that the arrow is no taller than the Quick Tabs button
+   (its top lines up with the tabs), the tabs end on the row's bottom line, and the selected tab covers that line instead of leaving a line under itself. */
+html#main-window#main-window[commandbarlarge] .tabbrowser-tab:not([visuallyselected]):not([selected]) .tab-background { min-height: 25px !important; }
+html#main-window#main-window[commandbarlarge] .tabbrowser-tab:is([visuallyselected], [selected]) .tab-background { min-height: 28px !important; }
+html#main-window#main-window[commandbarlarge] #alltabs-button { margin-top: 5px !important; }

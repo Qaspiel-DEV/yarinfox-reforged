@@ -79,14 +79,14 @@
 		const list = homePages().filter(u => u !== "about:blank");
 		for (const u of list) pageIcon(item(popup, u, { command: () => openURL(u) }), u);
 		if (list.length) sep(popup);
-		item(popup, "Add or change home page...", { command: addOrChangeHome });
+		item(popup, "Add or Change Home Page...", { command: addOrChangeHome });
 		const rm = document.createXULElement("menu");
 		rm.setAttribute("label", "Remove");
 		if (!list.length) rm.setAttribute("disabled", "true");
 		const rp = document.createXULElement("menupopup");
 		for (const u of list) pageIcon(item(rp, u, { command: () => setHomePages(homePages().filter(x => x !== u)) }), u);
 		if (list.length) sep(rp);
-		item(rp, "Remove all", { command: () => setHomePages([]) });
+		item(rp, "Remove All...", { command: () => setHomePages([]) });
 		rm.appendChild(rp);
 		popup.appendChild(rm);
 	}

@@ -139,9 +139,6 @@ var AddAddonbar = {
           tb_addonbar.style.removeProperty('transform');
         });
 
-        try {
-          setToolbarVisibility(document.getElementById('addonbar'), Services.prefs.getBranch('browser.addonbar.').getBoolPref('enabled'));
-        } catch (e) {}
       }
     } catch (e) {}
   }

@@ -38,6 +38,10 @@
 		if (!t.closest("#navigator-toolbox")) return false;
 		const hit = t.closest(INTERACTIVE);
 		if (!hit) return true;
+		// The Favorites bar's own item (it spans all the free width of the bar): anything in it that is not a bookmark, folder or button is empty space.
+		if (hit.id == "personal-bookmarks" || hit.id == "PlacesToolbar") {
+			return !t.closest("toolbarbutton, menu, menuitem, .bookmark-item, #PlacesChevron");
+		}
 		return hit.localName == "toolbarbutton" && !hit.closest(".tabbrowser-tab, tab") && !overArt(hit, e);
 	}
 

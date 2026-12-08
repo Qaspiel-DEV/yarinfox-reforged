@@ -198,8 +198,7 @@
 					{
 						label: "Status Bar", key: "S", check: true,
 						run: () => {
-							const bar = $("addonbar");
-							if (bar) bar.collapsed = !bar.collapsed;
+							if (window.ie8ToggleStatusBar) window.ie8ToggleStatusBar();
 						},
 						onshow: el => el.toggleAttribute("checked", !($("addonbar")?.collapsed)),
 					},
@@ -208,9 +207,10 @@
 			{ label: "Quick Tabs", key: "Q", accel: "Ctrl+Q", run: () => (window.gTabsPanel ? gTabsPanel.showAllTabsPanel() : $("alltabs-button")?.click()) },
 			{
 				label: "Explorer Bars", key: "E", sub: [
-					sidebarItem("Favorites", "F", "Ctrl+I", "viewBookmarksSidebar"),
+					sidebarItem("Favorites", "F", "Ctrl+Shift+I", "viewBookmarksSidebar"),
+					sidebarItem("History", "H", "Ctrl+Shift+H", "viewHistorySidebar"),
 					{
-						...sidebarItem("Feeds", "e", "Ctrl+J", FEEDS_ID),
+						...sidebarItem("Feeds", "e", "Ctrl+Shift+J", FEEDS_ID),
 						onshow: async el => {
 							el.toggleAttribute("checked", SidebarController.isOpen && SidebarController.currentID === FEEDS_ID);
 							// the Feeds pane is available only when FeedBro is installed
@@ -222,7 +222,6 @@
 							el.toggleAttribute("disabled", !ok);
 						},
 					},
-					sidebarItem("History", "H", "Ctrl+H", "viewHistorySidebar"),
 				],
 			},
 			"-",

@@ -97,6 +97,7 @@ function cbIsToolbarShown(toolbar) {
 function cbToggleToolbar(toolbarId) {
     const toolbar = document.getElementById(toolbarId);
     if (!toolbar) return;
+    if (toolbarId === 'addonbar' && window.ie8ToggleStatusBar) return window.ie8ToggleStatusBar();
     setToolbarVisibility(toolbar, !cbIsToolbarShown(toolbar), true, false);
 }
 
@@ -329,7 +330,7 @@ const cBToolsMenu = createMenu({
                 { type: 'app', id: 'cBTools_popUpBlockerSettings', name: 'Pop-up Blocker settings', command: () => _ucUtils.loadURI(window, { url: 'about:preferences#privacy', where: 'tab' }) },
             ]
         },
-        { type: 'app', id: 'cBTools_viewDownloads', name: 'View downloads', accelText: 'Ctrl+J', command: () => (window.ie8OpenDownloadsFolder ? window.ie8OpenDownloadsFolder() : PlacesCommandHook.showPlacesOrganizer('Downloads')) },
+        { type: 'app', id: 'cBTools_viewDownloads', name: 'View downloads', command: () => (window.ie8OpenDownloadsFolder ? window.ie8OpenDownloadsFolder() : PlacesCommandHook.showPlacesOrganizer('Downloads')) },
         { type: 'app', id: 'cBTools_manageAddOns', name: 'Manage add-ons', image: 'chrome://devtools/skin/images/debugging-addons.svg', command: () => (window.ie8OpenAddons ? window.ie8OpenAddons() : _ucUtils.loadURI(window, { url: 'about:addons', where: 'tab' })) },
         { type: 'separator' },
         { type: 'app', id: 'cBTools_compatibilityViewSettings', name: 'Compatibility View settings', disabled: true },
@@ -356,8 +357,9 @@ const cBToolsMenu = createMenu({
             id: 'cBTools_explorerBars',
             name: 'Explorer bars',
             items: [
-                { type: 'app', id: 'cBTools_favorites', name: 'Favorites', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewBookmarksSidebar') : SidebarController.toggle('viewBookmarksSidebar')) },
-                { type: 'app', id: 'cBTools_history', name: 'History', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewHistorySidebar') : SidebarController.toggle('viewHistorySidebar')) },
+                { type: 'app', id: 'cBTools_favorites', name: 'Favorites', accelText: 'Ctrl+Shift+I', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewBookmarksSidebar') : SidebarController.toggle('viewBookmarksSidebar')) },
+                { type: 'app', id: 'cBTools_history', name: 'History', accelText: 'Ctrl+Shift+H', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewHistorySidebar') : SidebarController.toggle('viewHistorySidebar')) },
+                { type: 'app', id: 'cBTools_feeds', name: 'Feeds', accelText: 'Ctrl+Shift+J', command: () => (window.ie8fcExplorerBar ? ie8fcExplorerBar('viewIE8FeedsSidebar') : null) },
             ]
         },
         { type: 'separator' },

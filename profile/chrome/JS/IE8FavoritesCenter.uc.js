@@ -98,6 +98,45 @@
 			header.prepend(add);
 		}
 
+		// The arrow half: IE8's own menu (not Firefox's sidebar switcher), opened when the mouse goes down, under the whole button
+		{
+			const arrow = document.getElementById("sidebar-switcher-target");
+			const addBtn = document.getElementById("ie8fc-add");
+			if (arrow && addBtn && !document.getElementById("ie8fc-addmenu")) {
+				const pop = document.createXULElement("menupopup");
+				pop.id = "ie8fc-addmenu";
+				pop.setAttribute("ie8ctx2", "true");
+				const item = (label, fn) => {
+					const mi = document.createXULElement("menuitem");
+					mi.setAttribute("label", label);
+					mi.addEventListener("command", () => { try { fn(); } catch (e) { console.error("IE8 Favorites Center menu", e); } });
+					return mi;
+				};
+				const by = id => () => document.getElementById(id)?.doCommand();
+				pop.append(
+					item("Add to Favorites Bar", () => { if (typeof addToBookmarksBar === "function") addToBookmarksBar(); else PlacesCommandHook.bookmarkPage(); }),
+					item("Add Current Tabs to Favorites...", by("menu_bookmarkAllTabs")),
+					document.createXULElement("menuseparator"),
+					item("Import and Export...", by("menu_importFromAnotherBrowser")),
+					document.createXULElement("menuseparator"),
+					item("Organize Favorites...", by("bookmarksShowAll"))
+				);
+				pop.addEventListener("popupshown", e => { if (e.target === pop) arrow.setAttribute("ie8fc-open", "true"); });
+				pop.addEventListener("popuphidden", e => { if (e.target === pop) { arrow.removeAttribute("ie8fc-open"); pop._hiddenAt = Date.now(); } });
+				document.getElementById("mainPopupSet").appendChild(pop);
+				const swallow = e => {
+					if (e.button !== 0) return;
+					e.preventDefault();
+					e.stopPropagation();
+					if (e.type !== "mousedown") return;
+					if (pop.state === "open" || pop.state === "showing") { pop.hidePopup(); return; }
+					if (pop._hiddenAt && Date.now() - pop._hiddenAt < 200) return;
+					pop.openPopup(addBtn, "after_start", 2, 0, false, false, e);
+				};
+				for (const t of ["mousedown", "mouseup", "click", "command"]) arrow.addEventListener(t, swallow, true);
+			}
+		}
+
 		// IE8's two modes. Pressing Favorites normally opens the pane unpinned: a floating rectangle over the page
 		// with the pin arrow where the X is. Pressing the pin docks it (the X returns); closing resets to unpinned.
 		const closeBtn = document.getElementById("sidebar-close");
@@ -239,6 +278,15 @@
 			if (SidebarController.isOpen) { setFloating(false); sync(); }
 			else pinNext = true;
 			try { await SidebarController.show(id); } catch (e) { pinNext = false; }
+		};
+
+		// Keyboard (Ctrl+I / Ctrl+J / Ctrl+H): the pane opens floating like the Favorites button, and the same key closes it.
+		// With Shift (Ctrl+Shift+I / J / H) it opens pinned.
+		window.ie8fcKey = async function (id, pin) {
+			if (pin) return window.ie8fcExplorerBar(id);
+			if (id === FEEDS_ID) registerFeedsSidebar();
+			if (SidebarController.isOpen && SidebarController.currentID === id) { SidebarController.hide(); return; }
+			try { await SidebarController.show(id); } catch (e) { /* ignore */ }
 		};
 
 		let quitting = false;

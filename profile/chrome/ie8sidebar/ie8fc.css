@@ -152,8 +152,30 @@
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / calc(var(--ie8fc-hot) * 0.55));
 }
 
-#sidebar-header:has(#ie8fc-add:active, #sidebar-switcher-target:active) :is(#ie8fc-add, #sidebar-switcher-target) {
-  background-image: linear-gradient(#D0D8E3 0%, #DCE3EE 50%, #E9EEF6 100%) !important;
+/* While the arrow's menu is open the other half stays hot (IE8) */
+#sidebar-header:has(#sidebar-switcher-target[ie8fc-open]) { --ie8fc-hot: 1; }
+
+/* Pressed frames, as drawn by the IE8 shell (colours measured from it): each half has its own pressed look; the other half stays hot.
+   Add half: the content moves 1px right and down. Arrow half: pressed while the mouse is down and while its menu is open. */
+#sidebar-box #ie8fc-add:active {
+  border: 1px solid #4F5357 !important;
+  padding: 2px 3px 0 5px !important;
+  background-color: #D8E2EE !important;
+  background-image:
+    linear-gradient(to right, #A4ABB3 0 1px, #BDC6D0 1px 2px, transparent 2px),
+    linear-gradient(to bottom, #949AA1 0 1px, #ABB2BB 1px 2px, #BEC6D1 2px 3px, #C6CEDA 3px 4px, #CBD4E0 4px 5px, #CFD9E4 5px 6px, #D3DCE8 6px 7px, #D6DFEB 7px 8px, #D7E1ED 8px 11px, transparent 11px calc(100% - 2px), #D9E3EF calc(100% - 2px) calc(100% - 1px), #D7E0EC calc(100% - 1px)) !important;
+  background-origin: padding-box !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+}
+#sidebar-box #sidebar-switcher-target:is(:active, [ie8fc-open]) {
+  border-color: #64686E #4F5357 #61656B #4F5357 !important;
+  background-color: #D3DCE8 !important;
+  background-image:
+    linear-gradient(to bottom, #878C93 0 1px, #AEB5BE 1px 2px, #C1CAD5 2px 3px, #C7D0DC 3px 4px, #CBD4E0 4px 5px, #CFD9E4 5px 6px, #D3DCE8 6px 7px, #D6DFEB 7px 8px, #D7E1ED 8px 11px, #D3DCE8 11px calc(100% - 4px), #D6DFEB calc(100% - 4px) calc(100% - 3px), #D8E2EE calc(100% - 3px) calc(100% - 1px), #C7CFDB calc(100% - 1px)) !important;
+  background-origin: padding-box !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
 }
 
 /* close button: IE8's own grey / hot / pressed images */
@@ -216,7 +238,7 @@
 
 /* The docked pane cannot be dragged narrower than IE8's own width (230 px, measured in the IE8 shell), so dragging it back to the edge restores the default. */
 #sidebar-box:not([ie8fc-float]) {
-  min-width: 230px !important;
+  min-width: 231px !important;
 }
 
 #sidebar-box[ie8fc-float] ~ #sidebar-splitter {
@@ -380,10 +402,10 @@
     align-items: center;
     gap: 4px;
     /* the box's top line sits directly under the tabs (no gap); gutters measured in the IE8 shell: 5 px left, 7 px right */
-    margin: 0 5px 0 5px !important;
+    margin: 0 7px 0 5px !important;
     padding: 4px 4px 4px 5px !important;
     background: Field !important;
-    border: 1px solid #828790 !important;
+    border: 1px solid #898C95 !important;
     border-bottom: 0 !important;
   }
 
@@ -392,8 +414,8 @@
     appearance: none !important;
     -moz-appearance: none !important;
     margin-top: 0 !important;
-    margin-inline: 5px 5px !important;
-    border: 1px solid #828790 !important;
+    margin-inline: 5px 7px !important;
+    border: 1px solid #898C95 !important;
     border-top: 0 !important;
     background: Field !important;
   }
@@ -597,8 +619,8 @@
     min-height: 0;
     box-sizing: border-box;
     background: Field;
-    margin-inline: 5px 5px;
-    border: 1px solid #828790;
+    margin-inline: 5px 7px;
+    border: 1px solid #898C95;
     border-top: 0;
   }
 
@@ -620,6 +642,19 @@
 
 /* ---- Favorites list: IE8 draws no expander on the left; the blue arrow sits at the right of the hovered row ---- */
 @-moz-document url("chrome://browser/content/places/bookmarksSidebar.xhtml") {
+  /* the list box edge is #898C95 like the other two panes, with IE8's gutters (5 px left, 7 px right) */
+  #bookmarks-view {
+    appearance: none !important;
+    -moz-appearance: none !important;
+    border: 1px solid #898C95 !important;
+    margin-inline: 5px 7px !important;
+    margin-bottom: 6px !important;
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+  }
+  /* the empty part of the list below the last favorite is white too, as in the Feeds and History panes */
+  #bookmarks-view treechildren { background: #FFFFFF !important; }
+
   treechildren::-moz-tree-twisty {
     width: 0 !important;
     min-width: 0 !important;
@@ -814,3 +849,53 @@ toolbar #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
 
 
 
+
+
+/* ---- docked pane: the tab row sits to the right of it (JS/IE8TabShift.uc.js sets the amounts) ---- */
+:root[ie8fc-docked] #TabsToolbar [ie8fc-shift-first] {
+  margin-inline-start: var(--ie8fc-tab-shift, 0px) !important;
+}
+:root[ie8fc-docked] #sidebar-box {
+  /* IE8 draws a 1px line (#8B919F) down the page's left edge, up beside the tab row too */
+  box-shadow: 1px 0 0 #8B919F !important;
+  margin-top: var(--ie8fc-pane-lift, 0px) !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+/* IE8's docked pane has a 33px title row; the pane starts one row higher (it covers the tab row's bottom line), hence the padding */
+:root[ie8fc-docked] #sidebar-box #sidebar-header {
+  box-sizing: border-box !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  max-height: 34px !important;
+  padding-top: 7px !important;
+  padding-inline-start: 5px !important;
+}
+
+/* ---- Favorites / Feeds / History tab widths as drawn by IE8 (borders at x = 13, 75, 115 | 116, 163 in the shell with Favorites selected) ---- */
+#ie8fc-tabrow { padding-left: 5px; }
+#ie8fc-tabrow > button { padding-left: 0; padding-right: 0; justify-content: center; text-align: center; }
+#ie8fc-tabrow > button:nth-child(1) { width: 63px; }
+#ie8fc-tabrow > button:nth-child(2) { width: 41px; }
+#ie8fc-tabrow > button:nth-child(3) { width: 48px; margin-left: 1px; }
+
+/* the dropdown arrow beside "Add to Favorites..." is near black in IE8 (#282828) */
+#sidebar-box #sidebar-switcher-target > #sidebar-switcher-arrow {
+  -moz-context-properties: fill, fill-opacity !important;
+  fill: #282828 !important;
+  fill-opacity: 1 !important;
+  opacity: 1 !important;
+}
+#ie8fc-tabrow > button:not([selected]) { padding-top: 0; }
+#ie8fc-tabrow > button:nth-child(2) { padding-right: 2px; }
+#ie8fc-tabrow > button:nth-child(3) { padding-left: 2px; }
+
+/* the menu of the arrow half is 270px wide in IE8 */
+#ie8fc-addmenu { min-width: 270px !important; }
+
+/* the docked pane is raised above the tab row (z-index), so its splitter must be raised too, and be as tall as the pane, or the pane cannot be resized */
+:root[ie8fc-docked] #sidebar-splitter {
+  position: relative !important;
+  z-index: 4 !important;
+  margin-top: var(--ie8fc-pane-lift, 0px) !important;
+}

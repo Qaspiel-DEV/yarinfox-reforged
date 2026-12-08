@@ -51,7 +51,7 @@
 			item("Favorites Bar", () => toggleBar("PersonalToolbar"), { type: "checkbox", checked: bar("PersonalToolbar") }),
 			item("Compatibility View Button", null, { type: "checkbox" }),
 			item("Command Bar", () => window.cbToggleCommandBar && window.cbToggleCommandBar(), { type: "checkbox", checked: window.cbCommandBarShown ? window.cbCommandBarShown() : true }),
-			item("Status Bar", () => { const b = $("addonbar"); if (b) b.collapsed = !b.collapsed; }, { type: "checkbox", checked: !$("addonbar")?.collapsed }),
+			item("Status Bar", () => window.ie8ToggleStatusBar && window.ie8ToggleStatusBar(), { type: "checkbox", checked: !$("addonbar")?.collapsed }),
 			sep(),
 			sub("Customize", [
 				item("Use Large Icons", () => flip(LARGE_PREF), { type: "checkbox", checked: Services.prefs.getBoolPref(LARGE_PREF, false) }),

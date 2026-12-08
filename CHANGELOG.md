@@ -2,6 +2,18 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.32
+* Favorites pane: the list is white all the way down with a bottom border, level with the Feeds and History panes
+* Docked pane: it can be resized again (its splitter was hidden under the raised pane); the tab row follows as it is dragged
+* Window drag: any empty space on the Favorites bar (not only the strip beside the Favorites button) drags the window and double-click maximizes it; bookmarks still behave as before
+* Add to Favorites (pane): the arrow half is a real split button: separate pressed looks for each half as drawn by IE8 (the Add half moves its content 1px; the arrow half stays pressed while its menu is open, the Add half stays hot), and it opens IE8's own menu (Add to Favorites Bar, Add Current Tabs to Favorites..., Import and Export..., Organize Favorites...) on mouse down, instead of Firefox's sidebar switcher
+* Large icons: the tab-list arrow is no taller than the Quick Tabs button, the tabs end on the row's bottom line, and the selected tab no longer has a line under it
+* Favorites Center (docked): the tab row now sits to the right of the pane, as in IE8, with the first tab 11px from the page's left edge; with the Favorites bar shown the pane starts beside the tab row. The TipTab and Quick Tabs buttons move with the tabs. The pane has IE8's 231px width, 33px title row, #898C95 list edges (all three panes) with 5px / 7px gutters, the 1px page edge line, and the Favorites / Feeds / History tab widths. The dropdown arrow is near black. The Favorites button on the tab row has IE8's position
+* Add to Favorites icon (pane and page menu): IE8's own icon (star with the plus at lower right); it was mirrored
+* Status bar: showing or hiding it is remembered (in its own preference) and applied to every window; it no longer comes back or disappears after a restart
+* Sub-menus: Home > Remove is now as wide and as tall as IE8's (its entries and "Add or Change Home Page..." / "Remove All..." worded as in IE8); every sub-menu is at least 150px wide; Tools > Explorer Bars lists Favorites, History and Feeds with IE8's shortcuts (Ctrl+Shift+I / H / J, right-aligned)
+* Shortcuts: Ctrl+I / J / H open the Favorites, Feeds and History panes (with Shift, pinned), Ctrl+K duplicates the tab, Ctrl+Q shows Quick Tabs, Alt+C opens Favorites; Page Info, Downloads, the Library windows (Ctrl+Shift+O, Ctrl+Shift+Y) and the bookmarks sidebar (Ctrl+B) no longer have a shortcut
+
 ## v1.0.31
 * Favorites: a bookmark with no icon, or with Firefox's grey default, shows IE8's blank page icon (as the tab does) on the Favorites bar, in the menus and in the Favorites and History sidebars, instead of the grey globe
 * Favorites: the old-era site icon lookup is for History only; Favorites in the sidebar no longer use it, so the sidebar and the toolbar show the same icon
