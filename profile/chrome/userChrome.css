@@ -4136,6 +4136,10 @@ html#main-window#main-window #bookmarksSidebarButton:is(:active, [open="true"]):
     color: inherit !important;
   }
   html#main-window#main-window #main-menubar > menu#ie8-tools-menu > .menubar-text { margin-inline-end: 9px !important; }
+  /* window not in front: the menu names turn grey, as in the IE8 shell */
+  html#main-window#main-window:-moz-window-inactive #main-menubar > menu:not([_moz-menuactive], [open]) {
+    color: #6D6D6D !important;
+  }
   html#main-window#main-window #main-menubar > menu:is([_moz-menuactive], [open], :hover) {
     background: #0078D7 !important;
     box-shadow: 0 1px 0 #0078D7 !important;
