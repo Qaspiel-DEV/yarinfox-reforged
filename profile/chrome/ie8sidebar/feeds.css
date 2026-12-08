@@ -9,15 +9,14 @@ window.sidebar-panel {
 /* the list is IE8's white inner box with its edge, 5 px in from the left and 7 px from the right, running to the bottom (same as the History and Favorites lists) */
 #ie8-feeds {
   list-style: none;
-  margin: 0 7px 0 5px;
+  margin: 0 5px 6px 5px;
   padding: 0;
   overflow-y: auto;
   flex: 1;
   min-height: 0;
   box-sizing: border-box;
   background: #FFFFFF;
-  border: 1px solid #898C95;
-  box-shadow: 2px 0 0 #FFFFFF;
+  border: 1px solid #828790;
 }
 
 #ie8-feeds li {

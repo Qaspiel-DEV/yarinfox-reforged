@@ -2,6 +2,12 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.29
+* Feeds and History side panels: their list boxes now have the same edges as the Favorites panel. The border colour is #828790, the box runs to the same right edge (the 2px white strip outside it is gone), and the Feeds box ends at the same row as the others, with the panel background below it
+* History panel: its box started one row higher than the Favorites and Feeds boxes; the tab row is 1px taller so everything below it sits where it does there, with no gap
+* Command bar, all text labels: the arrows of Home, Feeds and Print were 1px too far right, and the arrows of Page, Safety and Tools sat off-centre in frames 4px too narrow. They now sit where IE8's do
+* Toolbar menu: Customize > Hide Favorites Buttons only appears when the menu is opened with Shift + right-click
+
 ## v1.0.28
 * Menu bar: pixel-matched to the IE8 shell. The bar is 20 rows plus its grey line, items touch and have 8px of text padding each side, and a hovered, keyboard-selected or open item is solid #0078D7 with white text over the full height. Underlined letters now follow Windows: hidden until Alt is pressed (or a key is used in an open menu) and hidden again when menu mode ends, so menus opened with the mouse show none
 * Menu bar: it no longer shows as a thin strip of menu names over the page in full screen (F11 or a page's video player)

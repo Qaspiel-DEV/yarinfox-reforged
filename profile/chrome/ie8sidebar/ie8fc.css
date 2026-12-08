@@ -62,11 +62,11 @@
 /* History pane: the white box below draws the line under the tabs (as in IE8), and the selected tab's white edge opens it.
    Pixel rows measured in the IE8 shell: selected tab 23 rows, other tabs 20 rows, ending just above the box's top line. */
 #sidebar-box[sidebarcommand="viewHistorySidebar"] #ie8fc-tabrow > button:not([selected]) {
-  height: 20px;
+  height: 21px;
   border-bottom-width: 0;
 }
 #sidebar-box[sidebarcommand="viewHistorySidebar"] #ie8fc-tabrow > button[selected] {
-  height: 23px;
+  height: 24px;
 }
 
 /* header: "Add to Favorites..." button, with the sidebar switcher shrunk to the small dropdown beside it */
@@ -380,10 +380,10 @@
     align-items: center;
     gap: 4px;
     /* the box's top line sits directly under the tabs (no gap); gutters measured in the IE8 shell: 5 px left, 7 px right */
-    margin: 0 7px 0 5px !important;
+    margin: 0 5px 0 5px !important;
     padding: 4px 4px 4px 5px !important;
     background: Field !important;
-    border: 1px solid #898C95 !important;
+    border: 1px solid #828790 !important;
     border-bottom: 0 !important;
   }
 
@@ -392,8 +392,8 @@
     appearance: none !important;
     -moz-appearance: none !important;
     margin-top: 0 !important;
-    margin-inline: 5px 7px !important;
-    border: 1px solid #898C95 !important;
+    margin-inline: 5px 5px !important;
+    border: 1px solid #828790 !important;
     border-top: 0 !important;
     background: Field !important;
   }
@@ -528,7 +528,7 @@
   #history-panel > #sidebar-search-container,
   #history-panel > #historyTree,
   #ie8h-filler {
-    box-shadow: 2px 0 0 Field;
+    box-shadow: none;
   }
 
   /* 197 x 23, Windows 7 text-box edge colours (top darker, the other sides pale) */
@@ -597,7 +597,8 @@
     min-height: 0;
     box-sizing: border-box;
     background: Field;
-    border: 1px solid #898C95;
+    margin-inline: 5px 5px;
+    border: 1px solid #828790;
     border-top: 0;
   }
 
