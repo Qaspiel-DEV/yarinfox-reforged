@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.30
+* Tip Tab button: the command bar button highlights (v1.0.29) were also applied to it and broke its look; it is left alone again
+
 ## v1.0.29
 * Feeds and History side panels: their list boxes now have the same edges as the Favorites panel. The border colour is #828790, the box runs to the same right edge (the 2px white strip outside it is gone), and the Feeds box ends at the same row as the others, with the panel background below it
 * History panel: its box started one row higher than the Favorites and Feeds boxes; the tab row is 1px taller so everything below it sits where it does there, with no gap

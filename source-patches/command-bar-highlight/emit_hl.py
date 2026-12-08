@@ -44,7 +44,7 @@ def layers(sz,L,R,F,Dn=None):
 P='html#main-window#main-window#main-window#main-window[data-rinfox-ie8]'
 SPLIT='toolbarbutton.ie8cb[ie8cb-type="split"], #home-button, #print-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP'
 ATT='toolbarbutton.ie8cb[ie8cb-type="attached"], #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton, #suggestedsites_bruni_com-BAP'
-SIMPLE='toolbarbutton.ie8cb[ie8cb-type="simple"], #email-link-button, #tiptab_william_wong-BAP, toolbarbutton.unified-extensions-item-action:not(#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP,#suggestedsites_bruni_com-BAP)'
+SIMPLE='toolbarbutton.ie8cb[ie8cb-type="simple"], #email-link-button, toolbarbutton.unified-extensions-item-action:not(#_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP,#suggestedsites_bruni_com-BAP,#tiptab_william_wong-BAP)'
 def sel(lst,suffix='',pre=''):
     return ',\n'.join(f'{P}{pre} #TabsToolbar {s.strip()}{suffix}' for s in lst.split(', ') if s.strip())
 # selectors need the commandbar scope; use #TabsToolbar descendants
@@ -56,7 +56,7 @@ NOTDIS=':not([disabled="true"]):not([ie8feeds="none"])'
 # 1. frame box, rest state (invisible), art = hover
 out.append(S_(ALL,'::before')+' {\n  content: "" !important; display: block !important; position: absolute !important; left: 0 !important; right: auto !important; width: auto !important; top: var(--hl-top, 0px) !important; bottom: auto !important; height: 24px !important;\n  inset-inline: 0 !important; z-index: -1 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; transform: none !important;\n  pointer-events: none !important; box-sizing: border-box !important; background-color: transparent !important; background-repeat: no-repeat !important;\n  opacity: 0 !important; transition: opacity 0.25s steps(4, end) -0.014s !important;\n}')
 out.append(S_(ALL,'',' ')+'' if False else '')
-out.append(P+' :is(#home-button, #print-button, #email-link-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #suggestedsites_bruni_com-BAP, #tiptab_william_wong-BAP, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) { position: relative !important; isolation: isolate !important; }')
+out.append(P+' :is(#home-button, #print-button, #email-link-button, #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP, #suggestedsites_bruni_com-BAP, #cBPageMenuButton, #cBSafetyMenuButton, #cBToolsMenuButton, #cBHelpMenuButton) { position: relative !important; isolation: isolate !important; }')
 for typ,lst,split in (('split',SPLIT,True),('att',ATT,False),('simple',SIMPLE,False)):
     for large in (False,True):
         sz='l' if large else 's'; pre=':is([commandbarlarge])' if large else ':not([commandbarlarge])'
