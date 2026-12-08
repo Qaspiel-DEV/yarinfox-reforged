@@ -41,7 +41,13 @@
 	function apply(el, restore) {
 		const node = el && el._placesNode;
 		if (!node || !node.bookmarkGuid) return;
-		const icon = F.iconFor(node.bookmarkGuid);
+		let icon = F.iconFor(node.bookmarkGuid);
+		const isLink = !!node.uri && !PlacesUtils.nodeIsContainer(node);
+		// no icon (or Firefox's grey default): the blank page, as the tab shows it
+		if (!icon && isLink && Era.tabIcon) {
+			const t = Era.tabIcon(node.icon);
+			if (t !== node.icon) icon = t;
+		}
 		if (icon) {
 			if (el.getAttribute("image") !== icon) el.setAttribute("image", icon);
 		} else if (restore) {
@@ -93,7 +99,7 @@
 						const icon = g && F.iconFor(g);
 						if (icon) return icon;
 						// History: the site's icon from late 2009 / early 2010 (looked up in the background the first time)
-						if (node.uri && /^https?:/.test(node.uri)) {
+						if (!g && node.uri && /^https?:/.test(node.uri)) {
 							const era = Era.iconFor(node.uri);
 							if (era) return era;
 							if (era === undefined) {
@@ -101,6 +107,8 @@
 								Era.lookup(node.uri).then(() => { try { tree._tree?.invalidate(); } catch (e) {} }).catch(() => {});
 							}
 						}
+						// no icon, or Firefox's grey default: the blank page, as the tab shows it
+						if (node.uri && !PlacesUtils.nodeIsContainer(node) && Era.tabIcon) return Era.tabIcon(src);
 					} catch (e) { /* default icon */ }
 					return src;
 				};

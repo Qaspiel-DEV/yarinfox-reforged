@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.31
+* Favorites: a bookmark with no icon, or with Firefox's grey default, shows IE8's blank page icon (as the tab does) on the Favorites bar, in the menus and in the Favorites and History sidebars, instead of the grey globe
+* Favorites: the old-era site icon lookup is for History only; Favorites in the sidebar no longer use it, so the sidebar and the toolbar show the same icon
+
 ## v1.0.30
 * Tip Tab button: the command bar button highlights (v1.0.29) were also applied to it and broke its look; it is left alone again
 
