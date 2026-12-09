@@ -203,14 +203,35 @@
   fill: initial !important;
 }
 
-#sidebar-box #sidebar-close:hover {
-  list-style-image: url("chrome://userchrome/content/ie8sidebar/close-hot.png") !important;
-  background: transparent !important;
+/* IE8 fades the hot frame and the red X in over the grey X in 4 steps of 62 ms, and back out the same way (measured in the shell);
+   pressed is drawn at once, and leaving the button while it is held ends it at once. The hot image is laid over the grey one with its
+   opacity stepped, which gives the same blend of grey and red as IE8's. */
+#sidebar-box #sidebar-close {
+  position: relative !important;
 }
-
-#sidebar-box #sidebar-close:hover:active {
-  list-style-image: url("chrome://userchrome/content/ie8sidebar/close-pressed.png") !important;
-  transform: none !important;
+#sidebar-box #sidebar-close::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  background: url("chrome://userchrome/content/ie8sidebar/close-hot.png") no-repeat 0 0 !important;
+  opacity: 0 !important;
+  transition: opacity 248ms steps(4, end) !important;
+  pointer-events: none !important;
+}
+#sidebar-box #sidebar-close:hover::before {
+  opacity: 1 !important;
+}
+#sidebar-box #sidebar-close:hover:active::before {
+  background-image: url("chrome://userchrome/content/ie8sidebar/close-pressed.png") !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+#sidebar-box #sidebar-close:active:not(:hover)::before {
+  opacity: 0 !important;
+  transition: none !important;
+}
+#sidebar-box[ie8fc-float] #sidebar-close::before {
+  display: none !important;
 }
 
 /* ---- Unpinned (floating) Favorites Center, like IE8 when Favorites is pressed normally:
@@ -862,6 +883,11 @@ toolbar #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
   position: relative !important;
   z-index: 3 !important;
 }
+/* the splitter's own light edge (#CCD5E1) drew a second line beside IE8's #8B919F one, up beside the tab row too: IE8 has only the one line */
+:root[ie8fc-docked] #sidebar-splitter {
+  border: 0 !important;
+  background: transparent !important;
+}
 /* IE8's docked pane has a 33px title row; the pane starts one row higher (it covers the tab row's bottom line), hence the padding */
 :root[ie8fc-docked] #sidebar-box #sidebar-header {
   box-sizing: border-box !important;
@@ -904,4 +930,8 @@ toolbar #_a9c2ad37-e940-4892-8dce-cd73c6cbbc0c_-BAP .toolbarbutton-icon {
 :root[ie8fc-docked]:has(#urlbar[open], #urlbar[breakout-extend]) #navigator-toolbox {
   position: relative !important;
   z-index: 10 !important;
+}
+/* IE8's X ends 6px before the pane's right line (its frame is 17px wide) */
+#sidebar-box:not([ie8fc-float]) #sidebar-close {
+  margin-inline-end: 1px !important;
 }

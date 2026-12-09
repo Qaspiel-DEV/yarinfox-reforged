@@ -3712,7 +3712,7 @@ margin-bottom: 0 !important;
     border-top-color: #919191 !important;
     background-color: #F1EDED !important;
     height: 23px !important; min-height: 23px !important; max-height: 23px !important;
-    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #fff !important;
+    box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 #fff, inset -1px 0 0 #fff !important;
   }
   html#main-window#main-window:not([inDOMFullscreen], [inFullscreen]):has(#addonbar:not([collapsed="true"])) #browser { padding-bottom: 23px !important; }
   html#main-window#main-window #addonbar[collapsed="true"] { display: none !important; }
@@ -3720,14 +3720,9 @@ margin-bottom: 0 !important;
   @supports (-moz-bool-pref("rinfox.statusbar.disabled")) {
     html#main-window#main-window:not([inDOMFullscreen], [inFullscreen]) #browser { padding-bottom: 0 !important; }
   }
-  html#main-window#main-window .zoom-button { padding-left: 7px !important; }
-  html#main-window#main-window .zoom-button::after { margin-left: 13px !important; }
 }
 @media (-moz-platform: windows) {
   /* Status bar details taken from the IE8 shell: its own zoom magnifier, text one pixel higher, and the size grip two pixels further right and one lower. */
-  html#main-window#main-window .zoom-button { padding-bottom: 2px !important; }
-  html#main-window#main-window .zoom-button::before { background: url('images/zoom-ie8.png') no-repeat 2px 0 !important; position: relative !important; top: 1px !important; }
-  html#main-window#main-window .zoom-button::after { position: relative !important; top: 1px !important; }
   html#main-window#main-window .corner-icon::before { margin-top: 6px !important; position: relative !important; left: 2px !important; }
 }
 @media (-moz-platform: windows) {
@@ -4138,7 +4133,7 @@ html#main-window#main-window #bookmarksSidebarButton:is(:active, [open="true"]):
   html#main-window#main-window #main-menubar > menu#ie8-tools-menu > .menubar-text { margin-inline-end: 9px !important; }
   /* window not in front: the menu names turn grey, as in the IE8 shell */
   html#main-window#main-window:-moz-window-inactive #main-menubar > menu:not([_moz-menuactive], [open]) {
-    color: #6D6D6D !important;
+    color: #A0A0A0 !important;
   }
   html#main-window#main-window #main-menubar > menu:is([_moz-menuactive], [open], :hover) {
     background: #0078D7 !important;
@@ -4157,4 +4152,32 @@ html#main-window#main-window:is([inFullscreen], [inDOMFullscreen]) #toolbar-menu
   padding: 0 !important;
   border: 0 !important;
   overflow: hidden !important;
+}
+@media (-moz-platform: windows) {
+  /* Status bar zoom control, measured from the IE8 shell: a 79x21 frame (hover only, fading in 4 steps of 62 ms like the command bar buttons) holding the magnifier, the percentage and an arrow half that opens the zoom menu. */
+  html#main-window#main-window .zoom-button {
+    position: relative !important; box-sizing: border-box !important; display: block !important; flex: 0 0 79px !important;
+    width: 79px !important; min-width: 79px !important; height: 21px !important; min-height: 21px !important;
+    margin: 0 !important; padding: 0 !important; top: -1px !important; font: menu !important; cursor: default !important;
+    appearance: none !important; -moz-default-appearance: none !important; background: none !important; border: 0 !important; box-shadow: none !important; outline: none !important;
+  }
+  html#main-window#main-window .zoom-button::before,
+  html#main-window#main-window .zoom-button::after { display: none !important; content: none !important; }
+  html#main-window#main-window .zoom-button > * { position: absolute !important; display: block !important; }
+  html#main-window#main-window .zoom-button > .zoom-frame {
+    inset: 0 !important; background: url('images/zoom-frame.png') no-repeat 0 0 !important; opacity: 0 !important;
+    transition: opacity 248ms steps(4, end) !important;
+  }
+  html#main-window#main-window .zoom-button:hover:not([open]) > .zoom-frame { opacity: 1 !important; }
+  html#main-window#main-window .zoom-button > .zoom-icon { left: 7px !important; top: 3px !important; width: 16px !important; height: 16px !important; background: url('images/zoom-ie8-alpha.png') no-repeat 0 0 !important; }
+  html#main-window#main-window .zoom-button > .zoom-text { left: 24px !important; top: 3px !important; line-height: 15px !important; white-space: nowrap !important; color: #000 !important; }
+  html#main-window#main-window .zoom-button > .zoom-arrow { left: 68px !important; top: 9px !important; width: 7px !important; height: 4px !important; background: url('images/zoom-arrow-ie8.png') no-repeat 0 0 !important; }
+}
+@media (-moz-platform: windows) {
+  #ie8zoom-popup { min-width: 143px !important; }
+}
+@media (-moz-platform: windows) {
+  /* IE8's divider in front of the zoom control is 1px #D7D7D7, 2px before the frame; the zone panel's right border sat against the frame in #DADADA */
+  html#main-window#main-window .internet-options { margin-right: 2px !important; border-right-color: #D7D7D7 !important; }
+  html#main-window#main-window .internet-options::after { padding-right: 64px !important; }
 }

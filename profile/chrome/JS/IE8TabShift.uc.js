@@ -13,6 +13,10 @@
 	const $ = id => document.getElementById(id);
 	// IE8: the first tab starts this far right of the page area's left edge
 	const TAB_INSET = 11;
+	// with only one tab there is no Quick Tabs button: IE8's tab then starts right at the page area's left edge
+	const TAB_ONLY_INSET = 1;
+	// ...but with the Favorites bar shown, IE8 keeps a gap of 9px between the pane line and the lone tab
+	const TAB_ONLY_INSET_BAR = 10;
 	let queued = false;
 
 	const GROUP = ["tiptab_william_wong-browser-action", "alltabs-button", "tabbrowser-tabs"];
@@ -46,7 +50,7 @@
 			if (first) {
 				first.setAttribute("ie8fc-shift-first", "");
 				const natural = first.getBoundingClientRect().left;
-				const left = panels.getBoundingClientRect().left + TAB_INSET;
+				const left = panels.getBoundingClientRect().left + (first.id === "tabbrowser-tabs" ? (barOn ? TAB_ONLY_INSET_BAR : TAB_ONLY_INSET) : TAB_INSET);
 				root.style.setProperty("--ie8fc-tab-shift", Math.max(0, Math.round(left - natural)) + "px");
 			}
 			// IE8: the pane starts at the Favorites bar's lower edge, or (bar hidden) two rows above the lower edge of the tab row (one row of it covers the tab row's bottom line)

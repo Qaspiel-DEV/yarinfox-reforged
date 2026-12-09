@@ -2,6 +2,18 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.35
+* Status bar: the zoom menu opens when the mouse button is let go on the arrow (not when it goes down), and the hover frame fades out as it opens, as in IE8; pressing the arrow while the menu is open closes it at once and letting go opens it again, with no highlight coming back
+* Docked pane: the X button's hot frame and red X fade in and out over the grey X in IE8's four 62 ms steps (they appeared at once); pressed is still drawn at once, and the X ends 6px before the pane's line as in IE8 (it was 5px)
+* Status bar: the zoom control's hover frame now fades out in IE8's four steps and then goes with the last one; the native toolbar-button theme under it kept its own fade and made the frame vanish one step late
+* Status bar: the zoom control's frame, magnifier, percentage and arrow sit exactly where IE8's do (the frame was 3px too low, so its bottom was cut off by the window edge)
+* Status bar: the divider in front of the zoom control is IE8's (1px #D7D7D7, 2px before the frame), the zoom arrow is IE8's #282828 instead of black, and the bar has IE8's white line along its right edge
+* Status bar: the whole arrow half of the zoom control opens the zoom menu (only the 7px glyph did)
+* Docked pane: the line along its right edge, up beside the tab row, no longer has a second, lighter line (#CCD5E1) next to it; IE8 draws only the one #8B919F line
+* Docked pane: the gap between the pane's right-edge line and the first tab or Quick Tabs button is IE8's (a lone tab is 10px from the line with the Favorites bar shown, 1px with it hidden; the Quick Tabs button 11px; the lone tab was 11px and the button 10px)
++ Status bar: the zoom control is now IE8's two-part button (reported by Codeberg issue #2): the magnifier and percentage cycle 100, 125, 150 and 75% when clicked, and the arrow opens the zoom menu (Zoom in, Zoom out, 400% to 50%, the current size checked). Its frame appears on hover and fades in and out in 4 steps of 62 ms like IE8's, drawn from the exact pixels of the IE8 shell
+* Menu bar: the inactive-window grey now matches the IE8 shell exactly (#A0A0A0, measured; it was a darker #6D6D6D)
+
 ## v1.0.34
 * Menu bar: the menu names turn grey while the window is not in front, as in IE8 (they stayed black)
 
