@@ -46,6 +46,9 @@
 			SetLayeredWindowAttributes: u32.declare("SetLayeredWindowAttributes", A, I, P, U, ctypes.uint8_t, U),
 			IsWindow: u32.declare("IsWindow", A, I, P),
 			GetClassNameW: u32.declare("GetClassNameW", A, I, P, ctypes.char16_t.ptr, I),
+			IsWindowVisible: u32.declare("IsWindowVisible", A, I, P),
+			GetWindowRect: u32.declare("GetWindowRect", A, I, P, ctypes.int32_t.array(4).ptr),
+			EnumWindows: u32.declare("EnumWindows", A, I, ctypes.FunctionType(ctypes.stdcall_abi, I, [P, P]).ptr, P),
 			SystemParametersInfoW: u32.declare("SystemParametersInfoW", A, I, U, U, ctypes.int32_t.ptr, U),
 		};
 		try {
@@ -68,12 +71,31 @@
 		const a = api;
 		const r = popup.getOuterScreenRect();
 		const s = (window.devicePixelRatio || 1);
+		const mainH = window.docShell.treeOwner.QueryInterface(Ci.nsIBaseWindow).nativeHandle;
+		const mainN = mainH ? parseInt(mainH, 16) : 0;
 		const x = Math.round((r.x + r.width / 2) * s), y = Math.round((r.y + r.height / 2) * s);
-		// the point must be inside the menu window itself
-		const pt = a.ctypes.Int64.join(y, x >>> 0);
-		const h = a.WindowFromPoint(pt);
-		if (!h) return 0;
-		return a.GetAncestor(h, GA_ROOT);
+		const h = a.WindowFromPoint(a.ctypes.Int64.join(y, x >>> 0));
+		const root = h ? a.GetAncestor(h, GA_ROOT) : 0;
+		if (root && Number(root) !== mainN) return root;
+		try {
+			const C = a.ctypes;
+			let found = 0;
+			const cb = C.FunctionType(C.stdcall_abi, C.int32_t, [C.uintptr_t, C.uintptr_t]).ptr(function (hh, l) {
+				try {
+					if (Number(hh) === mainN || !a.IsWindowVisible(hh)) return 1;
+					const buf = new (C.ArrayType(C.char16_t, 64))();
+					a.GetClassNameW(hh, buf, 64);
+					if (!/^Mozilla/.test(buf.readString())) return 1;
+					const rc = new (C.ArrayType(C.int32_t, 4))();
+					a.GetWindowRect(hh, rc.address());
+					if (Math.abs(rc[0] - r.x * s) <= 14 && Math.abs(rc[1] - r.y * s) <= 14 && Math.abs(rc[2] - rc[0] - r.width * s) <= 28 && Math.abs(rc[3] - rc[1] - r.height * s) <= 28) { found = hh; return 0; }
+				} catch (e) { /* skip */ }
+				return 1;
+			});
+			a.EnumWindows(cb, 0);
+			if (found) return found;
+		} catch (e) { /* none */ }
+		return root;
 	}
 
 	const alphaByte = v => Math.max(0, Math.min(255, Math.round(v * 255)));

@@ -56,6 +56,7 @@ window.addEventListener("load", function() {
 
   const zoomPopup = document.createXULElement('menupopup');
   zoomPopup.id = 'ie8zoom-popup';
+  zoomPopup.setAttribute('ie8ctx2', 'true');
 
   function zoomItem(label, command, opts = {}) {
     const mi = document.createXULElement('menuitem');

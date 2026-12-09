@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.36
+* Status bar: the zoom menu fades in as IE8's does (a straight 155 ms fade, the same as the right-click menus), also when it opens again after a second press on the arrow; its window is found by position when the system does not report it under the menu's middle
+
 ## v1.0.35
 * Status bar: the zoom menu opens when the mouse button is let go on the arrow (not when it goes down), and the hover frame fades out as it opens, as in IE8; pressing the arrow while the menu is open closes it at once and letting go opens it again, with no highlight coming back
 * Docked pane: the X button's hot frame and red X fade in and out over the grey X in IE8's four 62 ms steps (they appeared at once); pressed is still drawn at once, and the X ends 6px before the pane's line as in IE8 (it was 5px)
