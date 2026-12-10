@@ -39,3 +39,7 @@ window { background: #F0F0F0 !important; margin: 0; padding: 0; overflow: hidden
 #small { width: 16px; height: 16px; }
 #msg { min-height: 30px; color: #444; line-height: 15px; }
 #msg.err { color: #B00020; }
+#msgcol { flex: 1; min-width: 0; }
+#eralink { display: inline-block; color: #0066CC; text-decoration: underline; cursor: pointer; }
+#eralink:hover { color: #3399FF; }
+#eralink[hidden] { display: none; }

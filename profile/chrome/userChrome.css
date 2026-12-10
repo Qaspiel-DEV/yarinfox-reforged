@@ -3063,16 +3063,10 @@ margin-left: -4px !important;
 }
 
 #PlacesToolbarItems > .bookmark-item[label="Web Slice Gallery"] > .toolbarbutton-icon {
-visibility: collapse !important;
-}
-
-#PlacesToolbarItems > .bookmark-item[label="Web Slice Gallery"]::before {
-content: '' !important;
-background-image: url('images/ie_page.png') !important;
-background-repeat: no-repeat !important;
-height: 16px !important;
+list-style-image: url('images/ie_page.png') !important;
 width: 16px !important;
-padding-right: 4px !important;
+height: 16px !important;
+margin: 0 4px 0 0 !important;
 }
 
 #PlacesToolbarItems > .bookmark-item[label="Web Slice Gallery"]::after {
@@ -3667,9 +3661,9 @@ margin-top: 0 !important;
 margin-bottom: 0 !important;
 }
 
-/* Suggested Sites: IE8 shows the Internet Explorer logo on this button (checked against IE8 screenshots from 2010), not a page icon. */
+/* Suggested Sites: the IE page icon (the "e" on a page sheet), as for any favorite without an icon. */
 #suggestedsites_bruni_com-BAP .toolbarbutton-icon {
-  content: url('images/blank-page.png') !important;
+  content: url('images/ie_page.png') !important;
 }
 
 /* ---- IE8 alignment pass: positions measured against a real IE8 window at the same size ---- */
@@ -4181,3 +4175,31 @@ html#main-window#main-window:is([inFullscreen], [inDOMFullscreen]) #toolbar-menu
   html#main-window#main-window .internet-options { margin-right: 2px !important; border-right-color: #D7D7D7 !important; }
   html#main-window#main-window .internet-options::after { padding-right: 64px !important; }
 }
+/* A favorite without an icon of its own shows IE8's blank page icon (as the tabs do), not Firefox's globe */
+:root:not([data-rinfox-stock-favicons]) :is(#PlacesToolbarItems, #bookmarksMenuPopup, #BMB_bookmarksPopup) .bookmark-item:not([image], [container]) {
+  list-style-image: url('images/ie_page.png') !important;
+}
+
+
+/* Favorites bar items (Add to Favorites Bar, Suggested Sites, every favorite): the highlight fades in and out like the Favorites button; the pressed frame appears and goes at once. */
+html#main-window#main-window #PersonalToolbar :is(#PlacesToolbarItems > .bookmark-item, #addToBookmarksBarButton, #suggestedsites_bruni_com-BAP) {
+  appearance: none !important; -moz-default-appearance: none !important; background: none !important; border: 0 !important; border-radius: 0 !important;
+  box-shadow: none !important; outline: 0 !important; position: relative !important; isolation: isolate !important;
+}
+html#main-window#main-window #PersonalToolbar :is(#PlacesToolbarItems > .bookmark-item, #addToBookmarksBarButton, #suggestedsites_bruni_com-BAP)::before {
+  content: '' !important; display: block !important; position: absolute !important; left: 0 !important; top: 0 !important; right: 0 !important; bottom: 0 !important; z-index: -1 !important;
+  background: none !important; pointer-events: none !important; box-sizing: border-box !important; margin: 0 !important; padding: 0 !important; transform: none !important;
+  border-style: solid !important; border-color: transparent !important; border-width: 4px !important;
+  border-image: url("images/ie8cb/fS-simple-hover.png") 4 fill / 4px stretch !important;
+  opacity: 0 !important; transition: opacity 0.25s steps(4, end) !important;
+}
+html#main-window#main-window #PersonalToolbar :is(#PlacesToolbarItems > .bookmark-item, #addToBookmarksBarButton, #suggestedsites_bruni_com-BAP):is(:hover, :active, [open="true"]):not([disabled="true"])::before { opacity: 1 !important; transition: opacity 0.224s steps(4, jump-start) 0.028s !important; }
+html#main-window#main-window #PersonalToolbar :is(#PlacesToolbarItems > .bookmark-item, #addToBookmarksBarButton, #suggestedsites_bruni_com-BAP):is(:active, [open="true"]):not([disabled="true"])::before { border-image-source: url("images/ie8cb/fS-simple-down.png") !important; transition: none !important; }
+
+/* Favorites button: in IE8 its inside is the same on the Favorites bar and on the tab row (frame 85 x 24, star 10px and text 29px from the frame's left edge, text 7px
+   from its top), and the whole button just sits in another place. The star and the text stay where they were; the frame now has IE8's size. */
+html#main-window#main-window #bookmarksSidebarButton { padding-inline: 7px 11px !important; gap: 0 !important; }
+html#main-window#main-window #bookmarksSidebarButton > .toolbarbutton-icon { margin: 0 !important; }
+html#main-window#main-window #bookmarksSidebarButton > .toolbarbutton-text { margin: 0 0 4px 4px !important; }
+html#main-window#main-window #PersonalToolbar #bookmarksSidebarButton { margin-left: 0 !important; margin-right: -5px !important; }
+html#main-window#main-window #TabsToolbar #bookmarksSidebarButton { margin-left: -5px !important; margin-right: 12px !important; }

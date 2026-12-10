@@ -77,6 +77,8 @@
 		const h = a.WindowFromPoint(a.ctypes.Int64.join(y, x >>> 0));
 		const root = h ? a.GetAncestor(h, GA_ROOT) : 0;
 		if (root && Number(root) !== mainN) return root;
+		// only the status bar's zoom menu needs this; for the other menus the windows found this way are not ones the fade can drive
+		if (popup.id !== "ie8zoom-popup") return first;
 		try {
 			const C = a.ctypes;
 			let found = 0;

@@ -37,12 +37,26 @@
 		};
 	}
 
+	const noIcon = new Map();   // page address -> true when the icon service has no icon for it
+	// true when the icon service has no icon for the page (asked once; until the answer comes it says false, then calls again())
+	function noStoredIcon(uri, again) {
+		const known = noIcon.get(uri);
+		if (known !== undefined) return known;
+		noIcon.set(uri, false);
+		const done = () => { noIcon.set(uri, true); try { again(); } catch (e) { /* closed */ } };
+		try {
+			PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(uri)).then(f => { if (!f) done(); }, done);
+		} catch (e) { /* keep the icon */ }
+		return false;
+	}
+
 	// ---- custom icons on the bar and in menus ----
 	function apply(el, restore) {
 		const node = el && el._placesNode;
 		if (!node || !node.bookmarkGuid) return;
 		let icon = F.iconFor(node.bookmarkGuid);
 		const isLink = !!node.uri && !PlacesUtils.nodeIsContainer(node);
+		if (!icon && isLink && typeof node.icon === "string" && node.icon.startsWith("page-icon:") && noStoredIcon(node.uri, () => apply(el))) icon = "chrome://userchrome/content/images/ie_page.png";
 		// no icon (or Firefox's grey default): the blank page, as the tab shows it
 		if (!icon && isLink && Era.tabIcon) {
 			const t = Era.tabIcon(node.icon);
@@ -106,6 +120,11 @@
 								const tree = this;
 								Era.lookup(node.uri).then(() => { try { tree._tree?.invalidate(); } catch (e) {} }).catch(() => {});
 							}
+						}
+						// a "page-icon:" address shows the browser's own icon when the page has no stored icon: use the blank page for those
+						if (typeof src === "string" && src.startsWith("page-icon:") && node.uri && !PlacesUtils.nodeIsContainer(node)) {
+							const tree = this;
+							if (noStoredIcon(node.uri, () => { try { tree._tree?.invalidate(); } catch (e) {} })) return "chrome://userchrome/content/images/ie_page.png";
 						}
 						// no icon, or Firefox's grey default: the blank page, as the tab shows it
 						if (node.uri && !PlacesUtils.nodeIsContainer(node) && Era.tabIcon) return Era.tabIcon(src);

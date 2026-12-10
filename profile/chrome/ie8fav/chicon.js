@@ -4,6 +4,7 @@
 const args = window.arguments[0];
 const $ = id => document.getElementById(id);
 const F = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/fav.sys.mjs");
+const Era = ChromeUtils.importESModule("chrome://userchrome/content/ie8fav/eraicons.sys.mjs");
 const HTML = "http://www.w3.org/1999/xhtml";
 const MAX = 64;
 
@@ -86,3 +87,34 @@ document.addEventListener("keydown", e => {
   else if (e.key === "Escape") window.close();
 });
 window.addEventListener("load", () => { window.sizeToContent(); $("src").focus(); $("src").select(); });
+
+// The blue link: sets the icon this site had in IE8's time (the browser's own list of 2009/2010 icons, or the archive) when pressed, never on its
+// own. It shows only while such an icon exists for the favorite's address and is not already the chosen icon.
+const url = args.url || "";
+async function updateEraLink() {
+  let era = null;
+  try {
+    await Era.ready();
+    era = Era.iconFor(url);
+    if (era === undefined) { await Era.lookup(url); era = Era.iconFor(url); }
+  } catch (e) { era = null; }
+  const link = $("eralink");
+  link._era = era;
+  link.hidden = !(typeof era === "string" && !(loaded && loaded.src === era));
+}
+$("eralink").addEventListener("click", async e => {
+  e.preventDefault();
+  const era = $("eralink")._era;
+  if (typeof era !== "string") return;
+  try {
+    const png = await rasterize(era);
+    loaded = { icon: png, src: era };
+    loadedFor = era;
+    $("src").value = era;
+    preview(png);
+    setMsg("");
+  } catch (err) { return; }
+  $("eralink").hidden = true;
+});
+$("src").addEventListener("input", () => { if (loaded && $("src").value.trim() !== loaded.src) updateEraLink(); });
+if (url) updateEraLink();

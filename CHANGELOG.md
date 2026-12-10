@@ -2,6 +2,14 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.37
+* Favorites: a favorite with no icon of its own shows IE8's own default icon (the "e" on a page sheet, taken from IE8's url.dll) in the Favorites pane, the Favorites bar, the Favorites menu and the favorite's Properties dialog, instead of the browser's own default icon; Suggested Sites shows the same icon
+* Floating Favorites pane: it now starts at the top of the tab row and covers it, as in IE8 (it was drawn below the row)
+* Menus: the Tab List and Add to Favorites arrow menus show again; the zoom menu's way of finding its window (v1.0.36) made them invisible
+* Favorites bar: the highlight of Add to Favorites Bar, Suggested Sites and every favorite now fades out in IE8's four steps as well (only the fade in was there); the double chevron button was checked against IE8 and already matches
+* Change Icon (a favorite's Properties): a blue link in the empty space beside the preview, "Use an icon from IE8's time", sets the icon the site had in 2009/2010 for that favorite when you press it (nothing is changed on its own); it shows only when such an icon exists
+* Favorites button: its inside no longer differs between the Favorites bar and the tab row (the text sat 1px further right and 1px lower on the bar, and the frame was narrower than IE8's); the frame is now IE8's 85 x 24 with the star 10px and the text 29px from its left edge, in both places, and the hover fade is unchanged
+
 ## v1.0.36
 * Status bar: the zoom menu fades in as IE8's does (a straight 155 ms fade, the same as the right-click menus), also when it opens again after a second press on the arrow; its window is found by position when the system does not report it under the menu's middle
 

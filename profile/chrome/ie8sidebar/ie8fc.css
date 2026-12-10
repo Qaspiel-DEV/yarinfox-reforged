@@ -243,12 +243,13 @@
 
 #sidebar-box[ie8fc-float] {
   position: absolute !important;
-  top: 0 !important;
+  /* IE8's floating pane starts at the top of the tab row and covers it (it was drawn below the row) */
+  top: -32px !important;
   bottom: auto !important;
   left: 0 !important;
   /* IE8's floating pane is a set 600 px tall (measured in the shell), or the whole page area when that is shorter */
   height: 600px !important;
-  max-height: 100% !important;
+  max-height: calc(100% + 32px) !important;
   width: 230px !important;
   min-width: 230px !important;
   max-width: 230px !important;

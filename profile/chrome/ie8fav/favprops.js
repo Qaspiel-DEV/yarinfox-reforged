@@ -9,9 +9,20 @@ let entry = args.entry;      // the icon as currently chosen in this dialog (nul
 let saved = { name: args.name, url: args.url, entry: args.entry };
 let anySaved = false;
 
+// a page the icon service has no icon for shows IE8's blank page icon, not the browser's own default icon
+const BLANK_PAGE = "chrome://userchrome/content/images/ie_page.png";
 function showIcon() {
-  $("icon").src = entry ? entry.icon : "page-icon:" + $("url").value.trim();
+  const url = $("url").value.trim();
+  $("icon").src = entry ? entry.icon : "page-icon:" + url;
   $("iconnote").textContent = entry ? "Custom icon" : "";
+  if (!entry) {
+    try {
+      const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+      PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(url)).then(f => {
+        if (!f && !entry && $("url").value.trim() === url) $("icon").src = BLANK_PAGE;
+      }, () => { if (!entry && $("url").value.trim() === url) $("icon").src = BLANK_PAGE; });
+    } catch (e) { $("icon").src = BLANK_PAGE; }
+  }
 }
 
 function dirty() {
@@ -28,7 +39,7 @@ showIcon();
 for (const id of ["name", "url"]) $(id).addEventListener("input", () => { if (id === "url" && !entry) showIcon(); dirty(); });
 
 $("change").addEventListener("click", () => {
-  const a = { entry, result: null };
+  const a = { entry, url: $("url").value.trim(), result: null };
   window.openDialog("chrome://userchrome/content/ie8fav/chicon.xhtml", "_blank",
     "chrome,dialog=yes,dependent,modal,titlebar,close,centerscreen,resizable=no", a);
   if (!a.result) return;
