@@ -35,6 +35,19 @@
         }
     };
 
+    // IE8 plays no navigation sound for Quick Tabs: the Tip Tab page is not a navigation
+    let quietUntil = 0;
+    const isTipTab = (tab) => {
+        try {
+            if (tab.hasAttribute("tiptab-hidden")) return true;
+            const b = tab.linkedBrowser;
+            const spec = (b.currentURI && b.currentURI.spec) || "";
+            const doc = (b.documentURI && b.documentURI.spec) || "";
+            const re = new RegExp("^moz-extension://[^/]+/tiptab\\.html", "i");
+            return re.test(spec) || re.test(doc);
+        } catch (e) { return false; }
+    };
+
     const playSoundInstant = () => {
         const now = Date.now();
         if (now - lastPlayTime < TRIGGER_COOLDOWN) return;
@@ -61,6 +74,7 @@
         window.addEventListener("click", (e) => {
             if (e.button !== 0) return;
 
+            if (e.target.closest && e.target.closest("#tiptab_william_wong-BAP, #tiptab_william_wong-browser-action")) quietUntil = Date.now() + 2000;
             const clickedTab = e.target.closest(".tabbrowser-tab");
             const clickedCloseButton = e.target.closest(".tab-close-button");
             if (clickedTab && !clickedCloseButton && clickedTab !== gBrowser.selectedTab) {
@@ -71,7 +85,7 @@
         const observer = new MutationObserver((mutations) => {
             for (let mutation of mutations) {
                 if (mutation.attributeName === "busy" && mutation.target.hasAttribute("busy")) {
-                    if (mutation.target === gBrowser.selectedTab) {
+                    if (mutation.target === gBrowser.selectedTab && !isTipTab(mutation.target) && Date.now() > quietUntil) {
                         playSoundInstant();
                     }
                 }

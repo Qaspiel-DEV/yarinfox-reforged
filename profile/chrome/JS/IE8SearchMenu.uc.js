@@ -50,6 +50,7 @@
 		if (p) return p;
 		p = document.createXULElement("menupopup");
 		p.id = POPUP_ID;
+		p.setAttribute("ie8fade", "true");
 		p.addEventListener("popuphidden", e => {
 			if (e.target !== p) return;
 			lastHidden = Date.now();

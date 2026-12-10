@@ -309,7 +309,8 @@
   background-position-x: -34px !important;
 }
 
-.tabbrowser-tab:not([visuallyselected]):not([selected]):not(:hover) .tab-close-button {
+/* IE8: a tab's close button appears only on the selected tab (a background tab shows it after you select it) */
+.tabbrowser-tab:not([visuallyselected]):not([selected]) .tab-close-button {
   display: none !important;
 }
 

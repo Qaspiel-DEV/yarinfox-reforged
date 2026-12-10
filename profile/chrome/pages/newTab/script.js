@@ -14,8 +14,11 @@ function getReopenTabsMode() {
 	}
 }
 
-function getRecentTabs() {
-	return NewTabUtils.activityStreamProvider.getTopFrecentSites({ numItems: 10 });
+// Add-on pages (Tip Tab, Stylus and other moz-extension: pages, the add-ons manager) are never listed, so more sites are asked for and the first 10 that are left are shown.
+const HIDDEN_PAGE = /^(moz-extension:|about:addons|about:debugging)/i;
+async function getRecentTabs() {
+	const rows = await NewTabUtils.activityStreamProvider.getTopFrecentSites({ numItems: 40 });
+	return rows.filter(site => !HIDDEN_PAGE.test(site.url || "")).slice(0, 10);
 }
 
 function makeTabItem({ title, url, favicon, onOpen }) {

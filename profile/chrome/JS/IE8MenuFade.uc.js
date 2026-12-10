@@ -77,8 +77,8 @@
 		const h = a.WindowFromPoint(a.ctypes.Int64.join(y, x >>> 0));
 		const root = h ? a.GetAncestor(h, GA_ROOT) : 0;
 		if (root && Number(root) !== mainN) return root;
-		// only the status bar's zoom menu needs this; for the other menus the windows found this way are not ones the fade can drive
-		if (popup.id !== "ie8zoom-popup") return first;
+		// only the zoom menu and the menus marked ie8fade need this; for the other menus the windows found this way are not ones the fade can drive
+		if (popup.id !== "ie8zoom-popup" && !popup.hasAttribute("ie8fade")) return 0;
 		try {
 			const C = a.ctypes;
 			let found = 0;
@@ -179,14 +179,16 @@
 		return true;
 	}
 
-	const topLevel = p => !!p && p.localName === "menupopup" && !p.__ie8fadeWarm && !(p.parentNode && p.parentNode.localName === "menu");
+	const wants = p => p.hasAttribute("ie8ctx2") || p.hasAttribute("ie8fade");
+	const isSub = p => !!(p.parentNode && p.parentNode.localName === "menu" && p.parentNode.parentNode && p.parentNode.parentNode.localName === "menupopup");
+	const topLevel = p => !!p && p.localName === "menupopup" && !p.__ie8fadeWarm && (p.hasAttribute("ie8fade") ? !isSub(p) : !(p.parentNode && p.parentNode.localName === "menu"));
 	function onShowing(e) {
 		const p = e.target;
 		if (!topLevel(p)) return;
 		// A menu whose window was parked at a near-clear alpha, but that is not going to be faded this time (the same popup serves
 		// as an IE8 menu and as a plain one), gets its window back to full strength before it is shown, which is a moment after this.
 		if (known.has(p)) setTimeout(() => {
-			try { if (window.__ie8MenuFadeOff || !p.hasAttribute("ie8ctx2")) setWindowAlpha(known.get(p), 1); } catch (err) { /* ignore */ }
+			try { if (window.__ie8MenuFadeOff || !wants(p)) setWindowAlpha(known.get(p), 1); } catch (err) { /* ignore */ }
 		}, 0);
 		if (!window.__ie8MenuFadeOff) p.setAttribute(WAIT, "true");
 	}
@@ -199,7 +201,7 @@
 		}
 		let took = false;
 		try {
-			if (!window.__ie8MenuFadeOff && p.hasAttribute("ie8ctx2") && fadeEnabled(init())) took = fadeIn(p);
+			if (!window.__ie8MenuFadeOff && wants(p) && fadeEnabled(init())) took = fadeIn(p);
 		} catch (err) { console.error("IE8 menu fade", err); }
 		finally {
 			if (!took) {

@@ -121,36 +121,33 @@
 					document.createXULElement("menuseparator"),
 					item("Organize Favorites...", by("bookmarksShowAll"))
 				);
-				// Extension sidebars (Stylus and so on) and Firefox's other sidebars, listed live each time the menu opens.
-					const sideSep = document.createXULElement("menuseparator");
-					const sideMenu = document.createXULElement("menu");
-					sideMenu.setAttribute("label", "Other Sidebars");
-					const sidePop = document.createXULElement("menupopup");
-					sidePop.setAttribute("ie8ctx2", "true");
-					sideMenu.append(sidePop);
-					pop.append(sideSep, sideMenu);
-					pop.addEventListener("popupshowing", e => {
-						if (e.target !== pop) return;
-						sidePop.replaceChildren();
-						const skip = new Set(["viewBookmarksSidebar", "viewHistorySidebar", FEEDS_ID]);
-						const current = SidebarController.isOpen ? SidebarController.currentID : "";
-						for (const [id, def] of SidebarController.sidebars) {
-							if (skip.has(id)) continue;
-							const title = def.title || def.label;
-							if (!title) continue;
-							const mi = document.createXULElement("menuitem");
-							mi.setAttribute("label", title);
-							mi.setAttribute("type", "radio");
-							mi.setAttribute("name", "ie8fc-other-sidebar");
-							if (id === current) mi.setAttribute("checked", "true");
-							mi.addEventListener("command", () => {
-								if (SidebarController.isOpen && SidebarController.currentID === id) { SidebarController.hide(); return; }
-								SidebarController.show(id).catch(err => console.error("IE8 Favorites Center: sidebar", err));
-							});
-							sidePop.append(mi);
-						}
-						sideSep.hidden = sideMenu.hidden = !sidePop.childElementCount;
-					});
+				// Extension sidebars (Stylus and so on) and Firefox's other sidebars: listed live each time the menu opens, as plain items with
+				// their icon on the left, under a divider that shows where the list starts. Synced Tabs is not offered.
+				const sideItems = [];
+				pop.addEventListener("popupshowing", e => {
+					if (e.target !== pop) return;
+					for (const old of sideItems.splice(0)) old.remove();
+					const skip = new Set(["viewBookmarksSidebar", "viewHistorySidebar", "viewTabsSidebar", FEEDS_ID]);
+					const found = [];
+					for (const [id, def] of SidebarController.sidebars) {
+						if (skip.has(id)) continue;
+						const title = def.title || def.label;
+						if (!title) continue;
+						const mi = document.createXULElement("menuitem");
+						mi.setAttribute("label", title);
+						const icon = def.iconUrl || def.icon;
+						if (icon) { mi.classList.add("menuitem-iconic"); mi.setAttribute("image", icon); }
+						mi.addEventListener("command", () => {
+							if (SidebarController.isOpen && SidebarController.currentID === id) { SidebarController.hide(); return; }
+							SidebarController.show(id).catch(err => console.error("IE8 Favorites Center: sidebar", err));
+						});
+						found.push(mi);
+					}
+					if (!found.length) return;
+					const div = document.createXULElement("menuseparator");
+					pop.append(div, ...found);
+					sideItems.push(div, ...found);
+				});
 					pop.addEventListener("popupshown", e => { if (e.target === pop) arrow.setAttribute("ie8fc-open", "true"); });
 				pop.addEventListener("popuphidden", e => { if (e.target === pop) { arrow.removeAttribute("ie8fc-open"); pop._hiddenAt = Date.now(); } });
 				document.getElementById("mainPopupSet").appendChild(pop);

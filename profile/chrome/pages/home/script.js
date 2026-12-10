@@ -53,7 +53,9 @@ async function showFrequentSites() {
 		container.appendChild(s);
 	};
 	try {
-		const rows = await NewTabUtils.activityStreamProvider.getTopFrecentSites({ numItems: 8 });
+		// Add-on pages (moz-extension:, the add-ons manager) are never listed: ask for more sites and keep the first 8 that are left
+		const rows = (await NewTabUtils.activityStreamProvider.getTopFrecentSites({ numItems: 40 }))
+			.filter(site => !/^(moz-extension:|about:addons|about:debugging)/i.test(site.url || "")).slice(0, 8);
 		if (!rows.length) { note("Pages that you visit will appear here"); return; }
 		for (const site of rows) {
 			const a = document.createElement("a");

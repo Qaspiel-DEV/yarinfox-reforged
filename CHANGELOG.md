@@ -2,6 +2,16 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.39
++ InPrivate indicator: pressing the blue InPrivate indicator in the address bar opens IE8's "InPrivate Browsing is On" popup (its texts, icon and layout are IE8's, including the 1px border and Windows' drop shadow, with the X button and the "Learn more about InPrivate" link). The indicator itself has IE8's three looks: resting, hover (fades in and out in four steps) and pressed (at once), each drawn from pictures taken from the IE8 shell
+* InPrivate windows: the browser's own "Private Browsing" mask and label, shown on the right of the command bar, are hidden (their style rule looked for an id that does not exist)
+* Search box: the arrow's dropdown menu fades in as IE8's menus do
+* Tabs: a tab's close button is shown on the selected tab only, and it closes the tab with one click (the first click right after selecting the tab used to do nothing)
+* Quick Tabs: opening it no longer plays the navigation sound
+* Tabs: going Back to a page that has no icon of its own (the Welcome page, for one) no longer leaves the icon of the page you came from on the tab and in the address bar; the old icon is dropped at once, and a page that does have an icon on file gets it
+* Favorites pane, arrow menu: Synced Tabs is gone from the sidebars, and the extension sidebars (Stylus and so on) are listed as plain items with their icon on the left, under a divider, instead of in an Other Sidebars submenu
+* Welcome and New Tab pages: add-on pages (moz-extension: addresses, the add-ons manager) can no longer appear in the frequent sites and recent pages lists
+
 ## v1.0.38
 * Middle-click scroll marker: the circle is no longer cut off at the edges of its square, and it shows on every installation (its picture was looked up in the wrong folder, so it could be missing altogether)
 

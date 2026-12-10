@@ -8,16 +8,52 @@
     }
 }
 
-:root:is([privatebrowsingmode=temporary]) .urlbar-input-container::before {
+.ie8-inprivate-indicator {
   content: "";
   display: block;
-  flex: 0 0 77px;
+  flex: 0 0 78px;
   align-self: stretch;
-  background: url(images/InPrivate.svg) no-repeat left 2px center;
-  background-size: 75px 20px;
+  background: url(images/InPrivate_ie8.png) no-repeat 3px center;
+  cursor: default;
+  position: relative;
+}
+/* IE8's hover: the face turns a brighter blue, 4 steps over 0.25 s both ways (measured on the IE8 shell; captured from the IE8 shell, window active, pointer away / on it) */
+.ie8-inprivate-indicator::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  margin-top: -10px;
+  width: 75px;
+  height: 20px;
+  background: url(images/InPrivateHover_ie8.png) no-repeat 0 0;
+  opacity: 0;
+  transition: opacity 0.25s steps(4, end) -0.015s;
+  pointer-events: none;
+}
+.ie8-inprivate-indicator:hover::after {
+  opacity: 1;
+}
+/* pressed (button held down): its own picture, in at once and out at once (captured from the IE8 shell on a normal page; on about:InPrivate the shell only draws it on the left 55 of 75 columns); the popup opens when the button is released */
+.ie8-inprivate-indicator::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 50%;
+  margin-top: -10px;
+  width: 75px;
+  height: 20px;
+  background: url(images/InPrivatePressed_ie8.png) no-repeat 0 0;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.ie8-inprivate-indicator[pressed]:hover::before {
+  opacity: 1;
 }
 
-#private-browsing-indicator-with-label {
+#private-browsing-indicator-with-label,
+.private-browsing-indicator-with-label {
   display: none !important;
 }
 
@@ -29,3 +65,53 @@
     display: none !important;
                opacity: 0 !important;
 }
+
+/* The InPrivate indicator's information popup, measured on the IE8 shell: a 350 x 178 box with a 1px #646464 border, white body, 14px lines, and a #F0F0F0 footer under a #E3E3E3 / #F9F9F9 line */
+#ie8inprivate-popup {
+  appearance: none !important;
+  -moz-default-appearance: none !important;
+  --panel-background: transparent !important;
+  --panel-border-color: transparent !important;
+  --panel-border-radius: 0 !important;
+  --panel-padding: 0 !important;
+  --panel-shadow: none !important;
+  --panel-shadow-margin: 0px !important;
+  -moz-window-shadow: menu !important;
+  background: #646464 !important;   /* the popup window is 1px wider on every side than its box: that strip is the box's 1px border */
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+#ie8inprivate-popup::part(content) {
+  appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+.ie8ip-box {
+  position: relative;
+  box-sizing: border-box;
+  width: 348px;
+  height: 176px;
+  border: 0;
+  background: #FFFFFF;
+  font: 12px/14px "Segoe UI", Tahoma, sans-serif;
+  color: #3B3B3B;
+  overflow: hidden;
+  cursor: default;
+}
+.ie8ip-box > * { position: absolute; margin: 0; padding: 0; }
+.ie8ip-icon { left: 18px; top: 14px; width: 32px; height: 32px; background: url("images/InPrivateBrowsing.png") no-repeat 0 0; }
+.ie8ip-title { left: 57px; top: 20px; font-size: 15px; line-height: 20px; color: #4465A2; white-space: nowrap; }
+.ie8ip-text { left: 20px; top: 57px; width: 312px; }
+.ie8ip-footer { left: 0; top: 140px; width: 348px; height: 36px; background: #F0F0F0; border-top: 1px solid #E3E3E3; box-shadow: inset 0 1px 0 #F9F9F9; box-sizing: border-box; }
+.ie8ip-link { left: -1px; top: 151px; width: 348px; text-align: center; color: #00008B; cursor: pointer; }
+.ie8ip-link:hover { text-decoration: underline; }
+.ie8ip-close { left: 327px; top: 4px; width: 17px; height: 16px; background: url("chrome://userchrome/content/ie8sidebar/close.png") no-repeat 0 0; }
+.ie8ip-close:hover { background-image: url("chrome://userchrome/content/ie8sidebar/close-hot.png"); }
+.ie8ip-close:hover:active { background-image: url("chrome://userchrome/content/ie8sidebar/close-pressed.png"); }
