@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.38
+* Middle-click scroll marker: the circle is no longer cut off at the edges of its square, and it shows on every installation (its picture was looked up in the wrong folder, so it could be missing altogether)
+
 ## v1.0.37
 * Favorites: a favorite with no icon of its own shows IE8's own default icon (the "e" on a page sheet, taken from IE8's url.dll) in the Favorites pane, the Favorites bar, the Favorites menu and the favorite's Properties dialog, instead of the browser's own default icon; Suggested Sites shows the same icon
 * Floating Favorites pane: it now starts at the top of the tab row and covers it, as in IE8 (it was drawn below the row)

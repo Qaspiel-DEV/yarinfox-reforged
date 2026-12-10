@@ -1,6 +1,6 @@
 /* IE8's middle-click scroll marker: the origin icon captured from IE8 itself (28x28, centred on the click point). */
 .autoscroller {
-  --autoscroll-background-image: url("IE8Autoscroll/origin.png") !important;
+  --autoscroll-background-image: url("chrome://userchrome/content/IE8Autoscroll/origin.png") !important;
   --panel-border-color: transparent !important;
   --panel-shadow: none !important;
   --panel-shadow-margin: 0px !important;
@@ -11,11 +11,11 @@
   margin: -15px !important;
 
   &[scrolldir="NS"] {
-    --autoscroll-background-image: url("IE8Autoscroll/origin_ns.png") !important;
+    --autoscroll-background-image: url("chrome://userchrome/content/IE8Autoscroll/origin_ns.png") !important;
   }
 
   &[scrolldir="EW"] {
-    --autoscroll-background-image: url("IE8Autoscroll/origin_ew.png") !important;
+    --autoscroll-background-image: url("chrome://userchrome/content/IE8Autoscroll/origin_ew.png") !important;
   }
 
   &::part(content) {
