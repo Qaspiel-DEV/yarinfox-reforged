@@ -258,6 +258,17 @@
   box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.3);
 }
 
+/* Favorites bar hidden (measured in the IE8 shell): the pane's top border is 5px above the page area, below the tab row, and its bottom edge stops 77px above the page area's lower edge */
+html:has(#PersonalToolbar[collapsed="true"]) #sidebar-box[ie8fc-float] {
+  top: -5px !important;
+  height: calc(100% - 72px) !important;
+  max-height: none !important;
+}
+/* the status bar lives in #browser's bottom padding, which the pane's percentage height includes */
+html#main-window:has(#PersonalToolbar[collapsed="true"]):has(#addonbar:not([collapsed="true"])) #sidebar-box[ie8fc-float] {
+  height: calc(100% - 95px) !important;
+}
+
 /* The docked pane cannot be dragged narrower than IE8's own width (230 px, measured in the IE8 shell), so dragging it back to the edge restores the default. */
 #sidebar-box:not([ie8fc-float]) {
   min-width: 231px !important;

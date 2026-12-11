@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.41
+* Favorites pane: with the Favorites bar hidden, the floating pane no longer covers the tab row; its top border is 5px above the page area and its bottom edge stops 78px above the status bar, as measured in the IE8 shell
+
 ## v1.0.40
 + Home button menu: "Add or Change New Tab Page..." (one new tab page only: this webpage, or the default New Tab page), and the Remove submenu has three groups with dividers: the home pages, the new tab page and Remove All
 * Add or Change Home Page dialog: rebuilt from IE8's own dialog template (its wording, accelerator letters U, A, C, Y and N shown only after Alt is pressed, its icon, layout and button sizes); Yes is the default button
