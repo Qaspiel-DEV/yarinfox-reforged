@@ -125,6 +125,19 @@
 		return (tt.textContent || "").trim();
 	}
 
+	// IE8's tab tooltip has two lines: the page's title, then its address (checked on the IE8 shell). Firefox's tab tooltip has the title only.
+	// IE8's tab tooltip has two lines for a web page: the page's title, then its address (checked on the IE8 shell). Pages of the browser itself (about:) get the title only,
+	// and so does Firefox's own tooltip.
+	function withTabAddress(node, text) {
+		try {
+			const tab = node && node.closest && node.closest(".tabbrowser-tab");
+			if (!tab || !text || tab.hasAttribute("tiptab-hidden")) return text;
+			const url = tab.linkedBrowser && tab.linkedBrowser.currentURI && tab.linkedBrowser.currentURI.spec;
+			if (!url || /^about:/i.test(url) || text.includes(String.fromCharCode(10)) || text === url) return text;
+			return text + String.fromCharCode(10) + url;
+		} catch (e) { return text; }
+	}
+
 	// a tooltip that opens after the pointer has already left its element (it was waiting to appear) must not show: its text would sit over empty space
 	function pointerOver(node) {
 		if (!node || !node.getBoundingClientRect) return true;
@@ -173,7 +186,7 @@
 		const node = tt.triggerNode || null;
 		if (staleDefault(tt, node)) { e.preventDefault(); hide(); logTip(tipText(tt), "NO-TIP-HERE"); return; }
 		const own = pageTipText(tt, node);
-		let text = own !== null ? own : tipText(tt);
+		let text = own !== null ? own : withTabAddress(node, tipText(tt));
 		if (own !== null && !own) { e.preventDefault(); logTip(tipText(tt), "NO-TITLE"); return; } // nothing to say here, and no Firefox tooltip either
 		if (!text) return;
 		e.preventDefault(); // no Firefox tooltip
@@ -191,7 +204,7 @@
 		const node = tt.triggerNode || null;
 		if (staleDefault(tt, node)) { try { tt.hidePopup(); } catch (err) {} hide(); return; }
 		const own = pageTipText(tt, node);
-		const text = own !== null ? own : tipText(tt);
+		const text = own !== null ? own : withTabAddress(node, tipText(tt));
 		if (!text && own === null) return;
 		try { tt.hidePopup(); } catch (err) {}
 		if (!text) return;

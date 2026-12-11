@@ -1,12 +1,29 @@
-/* IE8's "Add or Change Home Page" dialog */
+/* IE8's "Add or Change Home Page" dialog (and, with the .newtab variant, the New Tab Page one).
+   Layout from the dialog template in ieframe.dll (256 x 102 dialog units), turned into pixels the way Windows does it for a dialog with
+   DS_SHELLFONT and "MS Shell Dlg" 8: Segoe UI 9pt, whose dialog unit is 7/4 px across and 15/8 px down; each edge is rounded on its own. */
 window { background: #F0F0F0 !important; margin: 0; padding: 0; overflow: hidden; }
-#app { font: 12px "Segoe UI", Tahoma, sans-serif; color: #000; user-select: none; cursor: default; width: 394px; }
+#app { position: relative; width: 448px; height: 191px; font: 12px/15px "Segoe UI", Tahoma, sans-serif; color: #000; user-select: none; cursor: default; background: #F0F0F0; }
+#app.newtab { height: 167px; }
 #app * { box-sizing: border-box; }
-#body { background: #fff; padding: 14px 16px 14px 16px; border-bottom: 1px solid #DFDFDF; }
-#q { color: #003399; font-size: 15px; margin-bottom: 8px; }
-#url { margin: 0 0 14px 0; word-break: break-all; }
-.opt { display: flex; align-items: center; height: 22px; white-space: nowrap; }
-.opt input { margin: 0 6px 0 0; width: 13px; height: 13px; flex: none; }
+#app > * { position: absolute; margin: 0; padding: 0; }
+#icon { left: 12px; top: 13px; width: 32px; height: 32px; background: url("chrome://userchrome/content/ie8home/dlgicon-home.png") no-repeat 0 0; }
+#app.newtab #icon { background-image: url("chrome://userchrome/content/ie8home/dlgicon-newtab.png"); }
+#q { left: 67px; top: 15px; width: 369px; height: 23px; }
+#url { left: 67px; top: 41px; width: 369px; height: 15px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.opt { left: 67px; width: 360px; display: flex; align-items: center; white-space: nowrap; }
+#o1 { top: 73px; height: 19px; }
+#o2 { top: 98px; height: 18px; }
+#o3 { top: 122px; height: 19px; }
+.opt input { margin: 0 4px 0 0; width: 13px; height: 13px; flex: none; }
 .opt.off { color: #838383; }
-#buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 12px 12px 12px; }
-#buttons button { width: 75px; height: 23px; font: inherit; padding: 0; }
+/* the accelerator letters show only after Alt has been pressed, as in a Windows 7 dialog */
+u { text-decoration: none; }
+#app.alt u { text-decoration: underline; }
+#app > button { position: absolute; top: 154px; width: 88px; min-width: 0; height: 26px; margin: 0; padding: 0; font: inherit; }
+#app.newtab > button { top: 129px; height: 27px; }
+#yes { left: 252px; }
+#no { left: 348px; }
+.bl { top: 154px; width: 88px; height: 26px; line-height: 26px; text-align: center; pointer-events: none; }
+#app.newtab .bl { top: 129px; height: 27px; line-height: 27px; }
+#yesl { left: 252px; }
+#nol { left: 348px; }

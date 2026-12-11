@@ -35,7 +35,7 @@
 		box.querySelector(".ie8ip-close").addEventListener("click", () => popup.hidePopup());
 		box.querySelector(".ie8ip-link").addEventListener("click", () => {
 			popup.hidePopup();
-			try { openTrustedLinkIn("about:privatebrowsing", "tab"); } catch (e) { console.error("IE8 InPrivate", e); }
+			try { openTrustedLinkIn("https://support.mozilla.org/kb/private-browsing-use-firefox-without-history", "tab")   /* IE8 opened a Windows 7 Help and Support topic; Mozilla's own page on private browsing is the equivalent here */; } catch (e) { console.error("IE8 InPrivate", e); }
 		});
 		popup.appendChild(box);
 		document.getElementById("mainPopupSet").appendChild(popup);

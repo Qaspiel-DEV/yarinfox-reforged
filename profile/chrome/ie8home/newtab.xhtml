@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<?csp default-src chrome:; style-src chrome: 'unsafe-inline'; img-src chrome: data:; ?>
+
+<!DOCTYPE window>
+
+<!-- "Add or Change New Tab Page": IE8 has no such dialog, so it is the home page one (ieframe.dll resource 4384) with its text and the choices changed;
+     there is only ever one new tab page, so there is no "add" and no "current tab set" choice. -->
+<window id="ie8-newtab"
+        title="Add or Change New Tab Page"
+        windowtype="ie8:newtabpage"
+        xmlns:html="http://www.w3.org/1999/xhtml"
+        xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+
+  <linkset>
+    <html:link rel="stylesheet" href="chrome://global/skin/global.css" />
+    <html:link rel="stylesheet" href="chrome://userchrome/content/ie8home/home.css" />
+  </linkset>
+
+  <html:div id="app" class="newtab">
+    <html:div id="icon"></html:div>
+    <html:div id="q">Would you like to use the following as your new tab page?</html:div>
+    <html:div id="url"></html:div>
+    <html:label class="opt" id="o1"><html:input type="radio" name="c" value="only" checked="checked" /><html:span><html:u>U</html:u>se this webpage as your only new tab page</html:span></html:label>
+    <html:label class="opt" id="o2"><html:input type="radio" name="c" value="default" /><html:span>Use the <html:u>d</html:u>efault New Tab page</html:span></html:label>
+    <!-- XUL buttons: the button with default="true" gets the system's default-button look (the blue edge) without needing the keyboard focus, so no dotted focus rectangle shows until Tab is pressed -->
+    <button id="yes" label="" default="true" />
+    <button id="no" label="" />
+    <!-- the button captions are drawn over the buttons so that the accelerator letter can stay hidden until Alt is pressed (a button's own caption always underlines it) -->
+    <html:div class="bl" id="yesl"><html:u>Y</html:u>es</html:div>
+    <html:div class="bl" id="nol"><html:u>N</html:u>o</html:div>
+  </html:div>
+
+  <script src="chrome://userchrome/content/ie8home/newtab.js" />
+</window>

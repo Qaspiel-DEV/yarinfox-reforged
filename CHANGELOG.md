@@ -2,6 +2,15 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.40
++ Home button menu: "Add or Change New Tab Page..." (one new tab page only: this webpage, or the default New Tab page), and the Remove submenu has three groups with dividers: the home pages, the new tab page and Remove All
+* Add or Change Home Page dialog: rebuilt from IE8's own dialog template (its wording, accelerator letters U, A, C, Y and N shown only after Alt is pressed, its icon, layout and button sizes); Yes is the default button
+* Home and Print buttons: they are let go before a dialog from their menu opens (they stayed pressed while the dialog was up)
+* Tab tooltips: a web page's tooltip shows its title and, under it, its address as in IE8; pages of the browser itself (about:) show the title only
+* InPrivate popup: the "Learn more about InPrivate" link opens Mozilla's page on private browsing
+* Address bar and tab: they no longer flash red for a moment when the custom New Tab page opens
+* Tab icon: going Back to a page without an icon drops the old icon at once (it took a second)
+
 ## v1.0.39
 + InPrivate indicator: pressing the blue InPrivate indicator in the address bar opens IE8's "InPrivate Browsing is On" popup (its texts, icon and layout are IE8's, including the 1px border and Windows' drop shadow, with the X button and the "Learn more about InPrivate" link). The indicator itself has IE8's three looks: resting, hover (fades in and out in four steps) and pressed (at once), each drawn from pictures taken from the IE8 shell
 * InPrivate windows: the browser's own "Private Browsing" mask and label, shown on the right of the command bar, are hidden (their style rule looked for an id that does not exist)

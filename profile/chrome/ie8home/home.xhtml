@@ -3,6 +3,8 @@
 
 <!DOCTYPE window>
 
+<!-- IE8's "Add or Change Home Page" dialog, rebuilt from its dialog template in ieframe.dll (resource 4384): the texts, the accelerator letters (U, A, C, Y, N),
+     the positions and sizes (in dialog units; see home.css) and the icon (ieframe icon 100) are IE8's own. -->
 <window id="ie8-home"
         title="Add or Change Home Page"
         windowtype="ie8:homepage"
@@ -14,18 +16,19 @@
     <html:link rel="stylesheet" href="chrome://userchrome/content/ie8home/home.css" />
   </linkset>
 
-  <html:div id="app">
-    <html:div id="body">
-      <html:div id="q">Do you want to use the following webpage as your home page?</html:div>
-      <html:div id="url"></html:div>
-      <html:label class="opt"><html:input type="radio" name="c" value="only" checked="checked" /><html:span>Use this webpage as your <html:u>o</html:u>nly home page</html:span></html:label>
-      <html:label class="opt"><html:input type="radio" name="c" value="add" /><html:span><html:u>A</html:u>dd this webpage to your home page tabs</html:span></html:label>
-      <html:label class="opt" id="tabsopt"><html:input type="radio" name="c" value="tabs" /><html:span>Use the <html:u>c</html:u>urrent tab set as your home page</html:span></html:label>
-    </html:div>
-    <html:div id="buttons">
-      <html:button id="yes" class="default"><html:u>Y</html:u>es</html:button>
-      <html:button id="no"><html:u>N</html:u>o</html:button>
-    </html:div>
+  <html:div id="app" class="home">
+    <html:div id="icon"></html:div>
+    <html:div id="q">Would you like to use the following as your home page?</html:div>
+    <html:div id="url"></html:div>
+    <html:label class="opt" id="o1"><html:input type="radio" name="c" value="only" checked="checked" /><html:span><html:u>U</html:u>se this webpage as your only home page</html:span></html:label>
+    <html:label class="opt" id="o2"><html:input type="radio" name="c" value="add" /><html:span><html:u>A</html:u>dd this webpage to your home page tabs</html:span></html:label>
+    <html:label class="opt" id="o3"><html:input type="radio" name="c" value="tabs" /><html:span>Use the <html:u>c</html:u>urrent tab set as your home page</html:span></html:label>
+    <!-- XUL buttons: the button with default="true" gets the system's default-button look (the blue edge) without needing the keyboard focus, so no dotted focus rectangle shows until Tab is pressed -->
+    <button id="yes" label="" default="true" />
+    <button id="no" label="" />
+    <!-- the button captions are drawn over the buttons so that the accelerator letter can stay hidden until Alt is pressed (a button's own caption always underlines it) -->
+    <html:div class="bl" id="yesl"><html:u>Y</html:u>es</html:div>
+    <html:div class="bl" id="nol"><html:u>N</html:u>o</html:div>
   </html:div>
 
   <script src="chrome://userchrome/content/ie8home/home.js" />

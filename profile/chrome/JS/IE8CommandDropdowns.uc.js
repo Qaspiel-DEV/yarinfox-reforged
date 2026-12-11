@@ -15,6 +15,8 @@
 	const ICON = "chrome://userchrome/content/images/ie_page.png";
 	const PRINT_ICON = "chrome://global/skin/icons/print.svg";
 	const DLG = "chrome://userchrome/content/ie8home/home.xhtml";
+	const NEWTAB_DLG = "chrome://userchrome/content/ie8home/newtab.xhtml";
+	const NEWTAB_PREF = "yarinfox.newtab.url";   // the one new tab page; empty = IE8's own New Tab page
 
 	function homePages() {
 		let v = "";
@@ -57,6 +59,27 @@
 		});
 	}
 
+	// ---- New tab page: only ever one ----
+	function applyNewTab() {
+		try {
+			const { AboutNewTab } = ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs");
+			const url = Services.prefs.getStringPref(NEWTAB_PREF, "").trim();
+			if (url) AboutNewTab.newTabURL = url; else AboutNewTab.resetNewTabURL();
+		} catch (e) { console.error("IE8 new tab page", e); }
+	}
+	function addOrChangeNewTab() {
+		const url = gBrowser.currentURI.spec;
+		const current = Services.prefs.getStringPref(NEWTAB_PREF, "").trim();
+		const usable = /^(https?|ftp|file):/i.test(url);
+		const args = { url: usable ? url : (current || "about:Tabs"), usable, choice: null };
+		window.openDialog(NEWTAB_DLG, "_blank", "chrome,dialog=yes,modal,centerscreen,titlebar,close,resizable=no", args);
+		if (!args.choice) return;
+		// one page only: "only" replaces whatever was set, "default" goes back to IE8's New Tab page
+		Services.prefs.setStringPref(NEWTAB_PREF, args.choice === "only" ? url : "");
+		applyNewTab();
+	}
+	applyNewTab();
+
 	// ---- Home ----
 	function addOrChangeHome() {
 		const url = gBrowser.currentURI.spec;
@@ -74,19 +97,36 @@
 		} else if (args.choice === "tabs") setHomePages([...new Set(tabs)]);
 	}
 
+	// Runs a command that opens a dialog only after the menu has closed and the Home button has been let go (it stayed pressed while the dialog was up)
+	function afterMenu(fn, buttonId = "home-button") {
+		setTimeout(() => {
+			const b = document.getElementById(buttonId);
+			if (b) { b.removeAttribute("open"); b.removeAttribute("ie8-arrowpress"); }
+			setTimeout(fn, 60);
+		}, 0);
+	}
+
 	function fillHome(popup) {
 		popup.textContent = "";
 		const list = homePages().filter(u => u !== "about:blank");
 		for (const u of list) pageIcon(item(popup, u, { command: () => openURL(u) }), u);
 		if (list.length) sep(popup);
-		item(popup, "Add or Change Home Page...", { command: addOrChangeHome });
+		// the dialogs open on the next turn: a dialog opened inside the menu's own command keeps the menu from finishing its closing, and the button stayed highlighted while the dialog was up
+		item(popup, "Add or Change Home Page...", { command: () => afterMenu(addOrChangeHome) });
+		item(popup, "Add or Change New Tab Page...", { command: () => afterMenu(addOrChangeNewTab) });
 		const rm = document.createXULElement("menu");
 		rm.setAttribute("label", "Remove");
-		if (!list.length) rm.setAttribute("disabled", "true");
+		const newTab = Services.prefs.getStringPref(NEWTAB_PREF, "").trim();
+		if (!list.length && !newTab) rm.setAttribute("disabled", "true");
 		const rp = document.createXULElement("menupopup");
+		// three rows, as the divider lines show: the home pages, the new tab page, Remove All
 		for (const u of list) pageIcon(item(rp, u, { command: () => setHomePages(homePages().filter(x => x !== u)) }), u);
 		if (list.length) sep(rp);
-		item(rp, "Remove All...", { command: () => setHomePages([]) });
+		if (newTab) {
+			pageIcon(item(rp, newTab, { command: () => { Services.prefs.setStringPref(NEWTAB_PREF, ""); applyNewTab(); } }), newTab);
+			sep(rp);
+		}
+		item(rp, "Remove All...", { command: () => { setHomePages([]); Services.prefs.setStringPref(NEWTAB_PREF, ""); applyNewTab(); } });
 		rm.appendChild(rp);
 		popup.appendChild(rm);
 	}
@@ -94,10 +134,10 @@
 	// ---- Print ----
 	function fillPrint(popup) {
 		popup.textContent = "";
-		item(popup, "Print...", { id: "ie8print_print", image: PRINT_ICON, accel: "Ctrl+P", command: () => goDoCommand("cmd_print") });
-		item(popup, "Print preview...", { id: "ie8print_preview", image: PRINT_ICON, command: () => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")) });
+		item(popup, "Print...", { id: "ie8print_print", image: PRINT_ICON, accel: "Ctrl+P", command: () => afterMenu(() => goDoCommand("cmd_print"), "print-button") });
+		item(popup, "Print preview...", { id: "ie8print_preview", image: PRINT_ICON, command: () => afterMenu(() => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")), "print-button") });
 		sep(popup);
-		item(popup, "Page setup...", { id: "ie8print_setup", image: PRINT_ICON, command: () => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")) });
+		item(popup, "Page setup...", { id: "ie8print_setup", image: PRINT_ICON, command: () => afterMenu(() => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")), "print-button") });
 	}
 
 	const MENUS = {
@@ -116,7 +156,11 @@
 			btn.setAttribute("open", "true");
 		});
 		// pressing the arrow while its menu is down: the press rolls the menu up first, and the click that follows must not reopen it
-		p.addEventListener("popuphiding", e => { if (e.target === p) p._hideAt = Date.now(); });
+		p.addEventListener("popuphiding", e => {
+			if (e.target !== p) return;
+			p._hideAt = Date.now();
+			setTimeout(() => { if (p.state !== "open" && p.state !== "showing") { btn.removeAttribute("open"); btn.removeAttribute("ie8-arrowpress"); } }, 0);   // let go of the button at once, not when the popup's last event has been handled
+		});
 		p.addEventListener("popuphidden", e => {
 			if (e.target !== p) return;
 			btn.removeAttribute("open");

@@ -15,7 +15,20 @@
         return;
     }
 
+    // The browser's own pages (about:, chrome:, resource:) are never insecure. While one of them is opening (the custom New Tab page, for one) the
+    // identity box passes through a "not secure" state for a moment, which used to flash the address bar and the tab red.
+    const internalPage = () => {
+        try {
+            const b = gBrowser.selectedBrowser;
+            return [b.currentURI, b.documentURI].some(u => u && /^(about|chrome|resource|moz-extension)$/.test(u.scheme));
+        } catch (e) { return false; }
+    };
     const setUrlBarMarker = () => {
+        if (internalPage()) {
+            urlbar.classList.remove(markerClass);
+            urlbarContainer.classList.remove(markerClass);
+            return;
+        }
         // 1. Fetch Firefox 115 ESR's native URL Proxy tracking state
         const proxyState = identityBox.getAttribute('pageproxystate');
 
