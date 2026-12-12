@@ -20,6 +20,36 @@ const BROWSERCHROME = (() => {
   return "chrome://messenger/content/messenger.xhtml"
 })();
 
+// Yarinfox Reforged: scripts are read from the browser's script cache (fast start-up). The cache is bypassed for one start whenever
+// any script, module or page of the theme has changed (checked by name, size and date), and rebuilt on the next start.
+let FRESH_CODE = false;
+function codeStamp(dir){
+  let h = 5381;
+  const walk = (d) => {
+    for(const f of d.directoryEntries){
+      const file = f.QueryInterface(Ci.nsIFile);
+      const name = file.leafName;
+      if(file.isDirectory()){ walk(file); continue }
+      if(name.includes(".backup") || !/\.(js|mjs|xhtml|html|manifest|properties|ftl)$/i.test(name)) continue;
+      const text = `${name}|${file.fileSize}|${file.lastModifiedTime};`;
+      for(let i = 0; i < text.length; i++){ h = ((h * 33) ^ text.charCodeAt(i)) >>> 0 }
+    }
+  };
+  walk(dir);
+  return String(h);
+}
+try{
+  const stamp = codeStamp(Services.dirsvc.get('UChrm', Ci.nsIFile));
+  if(Services.prefs.getStringPref("yarinfox.codeStamp","") !== stamp){
+    FRESH_CODE = true;
+    Services.prefs.setStringPref("yarinfox.codeStamp", stamp);
+    Services.appinfo.invalidateCachesOnRestart();
+  }
+}catch(ex){
+  FRESH_CODE = true;
+  console.error("Yarinfox: code stamp failed", ex);
+}
+
 const PREF_ENABLED = 'userChromeJS.enabled';
 const PREF_SCRIPTSDISABLED = 'userChromeJS.scriptsDisabled';
 
@@ -217,7 +247,7 @@ class ScriptData {
         aScript.chromeURI.spec,
         {
           target: aGlobal,
-          ignoreCache: true
+          ignoreCache: FRESH_CODE || aScript.ignoreCache
         }
       )
       ScriptData.markScriptRunning(aScript,aGlobal)

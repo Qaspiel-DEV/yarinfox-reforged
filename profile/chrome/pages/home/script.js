@@ -56,6 +56,7 @@ async function showFrequentSites() {
 		// Add-on pages (moz-extension:, the add-ons manager) are never listed: ask for more sites and keep the first 8 that are left
 		const rows = (await NewTabUtils.activityStreamProvider.getTopFrecentSites({ numItems: 40 }))
 			.filter(site => !/^(moz-extension:|about:addons|about:debugging)/i.test(site.url || "")).slice(0, 8);
+		showSuggestedSites(rows);
 		if (!rows.length) { note("Pages that you visit will appear here"); return; }
 		for (const site of rows) {
 			const a = document.createElement("a");
@@ -72,6 +73,59 @@ async function showFrequentSites() {
 	} catch (error) {
 		console.error("rinfox could not load frequent sites", error);
 		note("Your frequent sites are unavailable");
+	}
+}
+
+// Suggested Sites: the suggestions of the Suggested Sites add-on for each of the frequent sites, merged into one list.
+// A site suggested for several frequent sites, or for a site that is visited more, ranks higher; the frequent sites themselves are left out.
+let suggestionData = null;
+function suggestionsFor(data, url) {
+	let host;
+	try { host = new URL(url).hostname.toLowerCase(); } catch (_e) { return []; }
+	let h = host;
+	while (h && h.includes(".")) {
+		for (const t of h.startsWith("www.") ? [h] : [h, "www." + h]) {
+			const key = data.suggestions[t] ? t : data.aliases[t];
+			if (key && data.suggestions[key]) return data.suggestions[key];
+		}
+		h = h.slice(h.indexOf(".") + 1);
+	}
+	return [];
+}
+const bareHost = url => { try { return new URL(url).hostname.toLowerCase().replace(/^www\./, ""); } catch (_e) { return ""; } };
+
+async function showSuggestedSites(frequentRows) {
+	try {
+		if (!suggestionData) suggestionData = await (await fetch("chrome://userchrome/content/pages/home/suggestions.json")).json();
+		const frequentHosts = new Set(frequentRows.map(r => bareHost(r.url)));
+		const scored = new Map();   // host -> { url, title, score }
+		frequentRows.forEach((site, i) => {
+			suggestionsFor(suggestionData, site.url).forEach((s, j) => {
+				const host = bareHost(s.url);
+				if (!host || frequentHosts.has(host)) return;
+				const e = scored.get(host) || { url: s.url, title: s.title, score: 0 };
+				e.score += (frequentRows.length - i) * (4 - j);
+				scored.set(host, e);
+			});
+		});
+		if (!scored.size) return;   // nothing to base it on yet: the standard list stays
+		const list = [...scored.values()].sort((a, b) => b.score - a.score).slice(0, 4);
+		const container = document.getElementById("sites");
+		container.replaceChildren();
+		for (const s of list) {
+			const a = document.createElement("a");
+			a.href = s.url;
+			a.title = s.url;
+			const icon = document.createElement("img");
+			icon.alt = "";
+			// the add-on's own picture of the site (from 2009/2010), else the usual icon rule
+			icon.addEventListener("error", () => applyIcon(icon, s.url, "page-icon:" + s.url), { once: true });
+			icon.src = "chrome://userchrome/content/pages/home/ssicons/" + new URL(s.url).hostname + ".png";
+			a.append(icon, document.createTextNode(s.title));
+			container.appendChild(a);
+		}
+	} catch (error) {
+		console.error("rinfox could not build suggested sites", error);
 	}
 }
 

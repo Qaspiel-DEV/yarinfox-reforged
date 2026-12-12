@@ -2,6 +2,11 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.47
+* Start-up: about twice as fast on a warm start (first paint measured at about 850 ms before and about 435 ms after, on the same computer). The theme's scripts are now read from the browser's script cache instead of being compiled again from disk on every start (the loader had bypassed the cache for every script), and the "Favorites" wording strings are registered before the first window exists, so the window no longer translates all its text a second time while starting (that alone cost about 150 ms). After any change to the theme's scripts, the next two starts are slower while the cache is rebuilt
++ A favorite's custom icon (Properties > Change Icon) now also replaces the site's own icon on the tab and in the address bar whenever that exact page is open, as a resource override would. Removing the custom icon, or the favorite, puts the site's own icon back
+* Home page: the Suggested Sites list is now built from the Suggested Sites add-on's suggestions for each of your frequent sites, merged into one list of 4 (a site suggested for several of them, or for one you visit more, ranks higher; the frequent sites themselves are left out). With no frequent sites yet, the standard four stay
+
 ## v1.0.46
 * Favorites bar: fixed the right-click menu of a favorite (items greyed out, or doing nothing when chosen) and the double-arrow menu closing the moment it opened, on profiles whose saved order of the Favorites bar has the bookmarks first. The Favorites button script and the saved order disagreed and took the bookmarks out of the window and back every few hundred milliseconds; the bookmarks are no longer moved by that script, and an older saved order is put right once at start-up
 

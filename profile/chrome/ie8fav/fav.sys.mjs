@@ -32,7 +32,43 @@ function save() {
   }, 300);
 }
 
-export async function ready() { await load(); }
+export async function ready() { await load(); await buildUrlMap(); }
+
+// ---- page address -> custom icon (the site's own icon is replaced by it on tabs and in the address bar) ----
+let urlMap = new Map();   // page address (without #fragment) -> data: URI
+function pageKey(href) {
+  try { const u = new URL(href); if (!/^https?:|^file:|^ftp:/.test(u.protocol)) return null; u.hash = ""; return u.href; } catch (e) { return null; }
+}
+let building = null;
+function buildUrlMap() {
+  // one rebuild at a time; a request made while one runs triggers one more afterwards
+  if (building) { building.again = true; return building.promise; }
+  const job = { again: false };
+  building = job;   // set before the first await below, so a job that finishes at once clears it afterwards
+  job.promise = (async () => {
+    do {
+      job.again = false;
+      const m = new Map();
+      for (const guid of Object.keys(store || {})) {
+        if (!store[guid] || !store[guid].icon) continue;
+        try {
+          const b = await PlacesUtils.bookmarks.fetch(guid);
+          const k = b && b.url && pageKey(b.url.href);
+          if (k) m.set(k, store[guid].icon);
+        } catch (e) { /* bookmark gone */ }
+      }
+      urlMap = m;
+    } while (job.again);
+    building = null;
+  })();
+  return job.promise;
+}
+// Synchronous after ready(): the custom icon of a favorite whose address is this page, or null.
+export function iconForPage(href) {
+  if (!urlMap.size || !href) return null;
+  const k = pageKey(href);
+  return (k && urlMap.get(k)) || null;
+}
 
 // Synchronous after ready(); returns the stored data: URI or null.
 export function iconFor(guid) {
@@ -50,6 +86,7 @@ export async function setIcon(guid, entry) {
   if (entry && entry.icon) store[guid] = { icon: entry.icon, src: entry.src || "" };
   else delete store[guid];
   save();
+  await buildUrlMap();
   Services.obs.notifyObservers(null, TOPIC, guid);
 }
 
@@ -58,9 +95,14 @@ function listenForRemovals() {
   if (removalListening) return;
   removalListening = true;
   PlacesUtils.observers.addListener(["bookmark-removed"], events => {
+    let changed = false;
     for (const ev of events) {
-      if (store && store[ev.guid]) { delete store[ev.guid]; save(); }
+      if (store && store[ev.guid]) { delete store[ev.guid]; save(); changed = true; }
     }
+    if (changed) buildUrlMap().then(() => Services.obs.notifyObservers(null, TOPIC, ""));
+  });
+  PlacesUtils.observers.addListener(["bookmark-url-changed"], events => {
+    if (events.some(ev => store && store[ev.guid])) buildUrlMap().then(() => Services.obs.notifyObservers(null, TOPIC, ""));
   });
 }
 

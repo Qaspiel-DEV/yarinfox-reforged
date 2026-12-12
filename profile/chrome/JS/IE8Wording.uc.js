@@ -18,7 +18,7 @@
 			reg.registerSources([src]);
 			fresh = true;
 		}
-		// Strings already on screen were translated before this source existed: translate them again.
+		// The early module (IE8Wording.sys.mjs) normally registers the source before any window exists. Only if it did not, translate the strings already on screen again.
 		if (fresh) {
 			Services.obs.notifyObservers(null, "intl:app-locales-changed");
 		}
