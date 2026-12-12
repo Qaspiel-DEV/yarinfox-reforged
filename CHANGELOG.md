@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.45
+* Favorites bar: after the bar is moved at start-up, its bookmarks view is built again in its new place (the 1.0.44 repair put the old command controller back, which on some computers left the menu's items enabled but doing nothing)
+* Favorites bar, double-arrow button: its whole box, drawn or not, no longer drags the window, maximizes it by double-click or shows the window menu on right-click (a press on the undrawn part of the box started a window drag, which closed the menu the button had just opened). A hidden button has no box, so nothing changes then
+
 ## v1.0.44
 * Favorites bar: its right-click menu no longer opens with Open, Cut, Copy, Delete, New Folder and Properties greyed out. Moving the bar at start-up could lose the command controller of its bookmarks view on some computers (it depends on how fast the start-up is), and a safety net now puts it back before the menu is built
 

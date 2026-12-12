@@ -6,12 +6,16 @@
 
 function moveBookmarksBar() {
 	document.getElementById("titlebar").insertBefore(document.getElementById("PersonalToolbar"), document.getElementById("TabsToolbar"));
-	// Taking the bar out of the document and putting it back drops the command controller of its Places view when the view
-	// already exists (it depends on how fast the start-up is). Without it every stock item of the Favorites context menu is grey.
+	// Taking the bar out of the document and putting it back breaks the Places view it already has (how fast the start-up is decides
+	// whether the view exists by now): its command controller is gone, so the Favorites context menu opens greyed out or does nothing.
+	// Build the view again in the new place, as Firefox does itself when the bar is moved in Customize mode.
 	try {
-		const view = document.getElementById("PlacesToolbar")?._placesView;
-		if (view && view._controller && !view.controllers.getControllerCount()) view.controllers.appendController(view._controller);
+		const elt = document.getElementById("PlacesToolbar");
+		if (elt && elt._placesView) {
+			PlacesToolbarHelper.customizeStart();
+			PlacesToolbarHelper.customizeDone();
+		}
 	} catch (e) {
-		console.error("Move Bookmarks Bar: controller", e);
+		console.error("Move Bookmarks Bar: view", e);
 	}
 }

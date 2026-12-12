@@ -36,6 +36,9 @@
 		if (!t || !t.closest) return false;
 		if (document.documentElement.hasAttribute("customizing")) return false;
 		if (!t.closest("#navigator-toolbox")) return false;
+		// The double-arrow (chevron) button of the Favorites bar: its whole box, drawn or not, is never glass (no drag, no maximize
+		// by double-click, no press that opens its menu and lets it go again). A hidden chevron has no box, so nothing changes then.
+		if (t.closest("#PlacesChevron")) return false;
 		const hit = t.closest(INTERACTIVE);
 		if (!hit) return true;
 		// The Favorites bar's own item (it spans all the free width of the bar): anything in it that is not a bookmark, folder or button is empty space.
