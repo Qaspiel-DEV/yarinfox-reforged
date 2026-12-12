@@ -53,6 +53,10 @@
 		try {
 			for (let i = els.length - 1; i >= 0; i--) {
 				const el = els[i];
+					// The bookmarks item holds the Places view of the bar and the double-arrow menu: taking it out of the document and
+					// putting it back drops the view's command controller and closes the open menu. It is never moved here (the saved order
+					// is repaired once in normaliseSavedOrder instead).
+					if (el.id === "personal-bookmarks") { ref = el; continue; }
 				if (ref && !(el.compareDocumentPosition(ref) & Node.DOCUMENT_POSITION_FOLLOWING)) {
 						// Only touch the element if it is after its successor.  Non-widget nodes (toolbartabstop, the empty-bar hint) normally sit between them;
 						// treating those as misplacement re-inserted the button every ~300 ms, which dropped its hover and made it flicker.
@@ -85,7 +89,29 @@
 	// so the button never appears in the old spot for a frame.  place() does nothing when the button is already right.
 	const later = () => { place(); setTimeout(place, 300); };
 
+	// Some profiles (older layouts) have the bookmarks item FIRST in the saved order of the Favorites bar, ahead of the Favorites and
+	// Add to Favorites buttons. The two orders then fought each other every few hundred milliseconds, each round taking the bookmarks item
+	// out of the document: the right-click menu of a favorite lost its command controller (items grey, or doing nothing) and the
+	// double-arrow menu was closed by the move. IE8's order has the bookmarks item last, so the saved order is put right once.
+	function normaliseSavedOrder() {
+		try {
+			const ids = CustomizableUI.getWidgetIdsInArea(BAR);
+			const i = ids.indexOf("personal-bookmarks");
+			if (i === -1 || i === ids.length - 1) return;
+			CustomizableUI.moveWidgetWithinArea("personal-bookmarks", ids.length); // the position counts before the item is taken out, so "last" is the length
+			// the move took the item out of the document and put it back: build the Places view again in its place
+			const elt = document.getElementById("PlacesToolbar");
+			if (elt && elt._placesView) {
+				PlacesToolbarHelper.customizeStart();
+				PlacesToolbarHelper.customizeDone();
+			}
+		} catch (e) {
+			console.error("IE8 favorites button: saved order", e);
+		}
+	}
+
 	function init() {
+		normaliseSavedOrder();
 		// An earlier version of this script saved the button's placement in the tab row; the saved placement is the bar again.
 		try {
 			const p = CustomizableUI.getPlacementOfWidget(ID);
