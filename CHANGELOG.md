@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.43
+* Installer: the preferences the theme needs (native menus, the tab manager, the private-window theme, drag images, tabs below the title bar, the old address bar and two rows of top sites) are now set on every install, also on a profile that had already finished the setup wizard, so an installation behaves like the author's own profile (context menus, favorites properties, copy and paste)
+
 ## v1.0.42
 + Suggested Sites: rebuilt as IE8's Web Slice flyout, measured from a real IE8 screenshot: the 330 x 281 frame (1px #afb8ca border, 4px #f8f8f8 padding, 3px corners), the green "Top N websites that are similar to" heading and page title, blue site links in Segoe UI, "Other Suggestions", and the bottom bar with the Open and Refresh icons (IE8's own tooltips), the address, the padlock and the resize grip
 + Suggested Sites: Refresh shows IE8's own Loading page (its spinner, taken from ieframe.dll.mui); Open goes to a full Suggested Sites page in the tab, laid out like Microsoft's Suggested Sites page; no suggestions shows the popular sites

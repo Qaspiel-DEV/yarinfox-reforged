@@ -352,6 +352,8 @@ function Set-Prefs($file, [bool]$overwrite) {
   }
 }
 Set-Prefs (Join-Path $Repo 'profile\prefs\yarinfox-reforged-prefs.js') $false
+# the preferences the theme needs (native menus and so on) are set even when the profile has other values, so an install matches a profile that went through the setup wizard
+Set-Prefs (Join-Path $Repo 'profile\prefs\yarinfox-reforged-required-prefs.js') $true
 # a fresh profile (no saved toolbar layout yet) gets the layout automatically; an existing one only with -ApplyToolbarLayout
 # "Fresh" = no saved layout, or the layout Nocturne writes on its first start (tab strip with just tabs / new tab / all tabs, Favorites bar with just the bookmarks)
 $freshProfile = ($prefsText -notmatch 'browser\.uiCustomization\.state')
