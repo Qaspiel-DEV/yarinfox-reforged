@@ -35,9 +35,20 @@ function save() {
 export async function ready() { await load(); await buildUrlMap(); }
 
 // ---- page address -> custom icon (the site's own icon is replaced by it on tabs and in the address bar) ----
-let urlMap = new Map();   // page address (without #fragment) -> data: URI
+let urlMap = new Map();    // page address (without #fragment) -> data: URI
+let hostMap = new Map();   // site (host without "www.") -> data: URI, for favorites that are the site's front page
 function pageKey(href) {
-  try { const u = new URL(href); if (!/^https?:|^file:|^ftp:/.test(u.protocol)) return null; u.hash = ""; return u.href; } catch (e) { return null; }
+  try {
+    const u = new URL(href);
+    if (!/^https?:|^file:|^ftp:/.test(u.protocol)) return null;
+    u.hash = "";
+    // Cloudflare's "checking your browser" step adds these to the address of the page
+    for (const k of [...u.searchParams.keys()]) if (k.startsWith("__cf_chl")) u.searchParams.delete(k);
+    return u.href;
+  } catch (e) { return null; }
+}
+function siteKey(href) {
+  try { const u = new URL(href); return /^https?:$/.test(u.protocol) ? u.hostname.toLowerCase().replace(/^www\./, "") : null; } catch (e) { return null; }
 }
 let building = null;
 function buildUrlMap() {
@@ -48,26 +59,34 @@ function buildUrlMap() {
   job.promise = (async () => {
     do {
       job.again = false;
-      const m = new Map();
+      const m = new Map(), h = new Map();
       for (const guid of Object.keys(store || {})) {
         if (!store[guid] || !store[guid].icon) continue;
         try {
           const b = await PlacesUtils.bookmarks.fetch(guid);
           const k = b && b.url && pageKey(b.url.href);
-          if (k) m.set(k, store[guid].icon);
+          if (!k) continue;
+          m.set(k, store[guid].icon);
+          // a favorite that is a site's front page gives its icon to every page of that site (the icon belongs to the site)
+          const u = new URL(k);
+          const sk = siteKey(k);
+          if (sk && u.pathname === "/" && !u.search) h.set(sk, store[guid].icon);
         } catch (e) { /* bookmark gone */ }
       }
       urlMap = m;
+      hostMap = h;
     } while (job.again);
     building = null;
   })();
   return job.promise;
 }
-// Synchronous after ready(): the custom icon of a favorite whose address is this page, or null.
+// Synchronous after ready(): the custom icon of a favorite for this page (the very page, or its site if the favorite is the front page), or null.
 export function iconForPage(href) {
-  if (!urlMap.size || !href) return null;
+  if (!href || (!urlMap.size && !hostMap.size)) return null;
   const k = pageKey(href);
-  return (k && urlMap.get(k)) || null;
+  if (!k) return null;
+  const sk = siteKey(k);
+  return urlMap.get(k) || (sk && hostMap.get(sk)) || null;
 }
 
 // Synchronous after ready(); returns the stored data: URI or null.

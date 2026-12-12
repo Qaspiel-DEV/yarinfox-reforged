@@ -2,6 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.48
+* A favorite's custom icon now also reaches sites behind a browser check (Cloudflare adds a long code to the address, which stopped the match), and a favorite that is a site's front page gives its icon to every page of that site (www and non-www alike); a favorite for a deeper page still applies to that page only
+* Start-up cache: the installer already clears the browser's start-up cache, so the new loader and the favorite icon code take effect at the first start after an update (a profile that keeps an old cache can need one extra restart)
+
 ## v1.0.47
 * Start-up: about twice as fast on a warm start (first paint measured at about 850 ms before and about 435 ms after, on the same computer). The theme's scripts are now read from the browser's script cache instead of being compiled again from disk on every start (the loader had bypassed the cache for every script), and the "Favorites" wording strings are registered before the first window exists, so the window no longer translates all its text a second time while starting (that alone cost about 150 ms). After any change to the theme's scripts, the next two starts are slower while the cache is rebuilt
 + A favorite's custom icon (Properties > Change Icon) now also replaces the site's own icon on the tab and in the address bar whenever that exact page is open, as a resource override would. Removing the custom icon, or the favorite, puts the site's own icon back
