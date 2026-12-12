@@ -16,7 +16,7 @@
 	// Each icon is remembered together with the page it was set for.
 	const owner = new WeakMap();    // browser -> address of the page its current tab icon was set for
 	const WAIT = 1200;              // ms after the change for the second check
-	const PAGES = /^(https?:|about:(home|newtab|privatebrowsing|welcome|tabs)(?![\w-]))/i;
+	const PAGES = /^(https?:|about:(home|newtab|privatebrowsing|welcome|tabs|inprivate)(?![\w-]))/i;
 
 	const listener = {
 		onLinkIconAvailable(browser) {

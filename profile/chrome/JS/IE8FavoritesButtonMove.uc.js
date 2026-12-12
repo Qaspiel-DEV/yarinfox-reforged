@@ -19,7 +19,7 @@
 	};
 	const btn = () => document.getElementById(ID);
 
-	const NEWTAB = /^about:(newtab|home|privatebrowsing)$/i;
+	const NEWTAB = /^about:(tabs|inprivate|newtab|home|privatebrowsing)$/i;
 
 	// Whether the Favorites bar is (or is about to be) hidden.  In "Only show on new tab" mode Firefox flips the bar a moment after the
 	// tab changes, so the answer is worked out from the pages directly to avoid a visible shift.

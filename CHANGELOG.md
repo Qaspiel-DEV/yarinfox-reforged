@@ -2,6 +2,15 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## Unreleased
++ Suggested Sites: rebuilt as IE8's Web Slice flyout, measured from a real IE8 screenshot: the 330 x 281 frame (1px #afb8ca border, 4px #f8f8f8 padding, 3px corners), the green "Top N websites that are similar to" heading and page title, blue site links in Segoe UI, "Other Suggestions", and the bottom bar with the Open and Refresh icons (IE8's own tooltips), the address, the padlock and the resize grip
++ Suggested Sites: Refresh shows IE8's own Loading page (its spinner, taken from ieframe.dll.mui); Open goes to a full Suggested Sites page in the tab, laid out like Microsoft's Suggested Sites page; no suggestions shows the popular sites
++ Suggested Sites: the flyout hangs from the left edge of its button and appears at once, without the fade and the jump
++ Suggested Sites: 64 categories and 510 sites, with each site's IE8-era icon where the Internet Archive has one and otherwise the oldest from 2009 on
++ Suggested Sites: any address on ieonline.microsoft.com, typed or followed from a link, opens the full Suggested Sites page for the page being viewed, and the address bar shows https://ieonline.microsoft.com/ with its padlock
+* about: pages: about:Tabs and about:InPrivate are IE8's names (about:newtab and about:privatebrowsing stay as aliases) and show with capitals in the address bar
+* Suggested Sites panel: the mouse press does the work (the panel never receives the release, which left buttons stuck down)
+
 ## v1.0.41
 * Favorites pane: with the Favorites bar hidden, the floating pane no longer covers the tab row; its top border is 5px above the page area and its bottom edge stops 78px above the status bar, as measured in the IE8 shell
 
