@@ -3,7 +3,12 @@
 // @description    Replaces Firefox new-tab and private-browsing pages.
 // ==/UserScript==
 
+// tabs and inprivate are IE8's names (about:Tabs, about:InPrivate) and are the ones the theme uses.
+// newtab and privatebrowsing stay registered as aliases because Firefox itself, saved sessions and extensions still use them;
+// IE8AboutRedirect.uc.js sends a tab that lands on an alias over to the IE8 name.
 const rinfoxAboutPages = {
+	tabs: "chrome://userchrome/content/pages/newTab/index.html",
+	inprivate: "chrome://userchrome/content/pages/inPrivate/index.html",
 	newtab: "chrome://userchrome/content/pages/newTab/index.html",
 	privatebrowsing: "chrome://userchrome/content/pages/inPrivate/index.html",
 	home: "chrome://userchrome/content/pages/home/index.html",

@@ -64,7 +64,8 @@
 		try {
 			const { AboutNewTab } = ChromeUtils.importESModule("resource:///modules/AboutNewTab.sys.mjs");
 			const url = Services.prefs.getStringPref(NEWTAB_PREF, "").trim();
-			if (url) AboutNewTab.newTabURL = url; else AboutNewTab.resetNewTabURL();
+			// no page chosen: IE8's own New Tab page, about:Tabs (about:newtab stays registered as an alias; IE8AboutRedirect.uc.js handles it)
+			AboutNewTab.newTabURL = url || "about:tabs";
 		} catch (e) { console.error("IE8 new tab page", e); }
 	}
 	function addOrChangeNewTab() {

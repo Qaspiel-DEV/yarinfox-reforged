@@ -21,7 +21,14 @@
 	border-radius: 3px !important;
 	border: 1px solid #AFB8CA !important;
 	background-color: #F8F8F8 !important;
-	padding: 4px !important;
+	padding: 0 !important;
+}
+
+/* IE8's flyout appeared at once, without a fade or slide. */
+#customizationui-widget-panel[viewId="PanelUI-webext-suggestedsites_bruni_com-BAV"],
+#customizationui-widget-panel[viewId="PanelUI-webext-suggestedsites_bruni_com-BAV"]::part(content) {
+	transition: none !important;
+	animation: none !important;
 }
 
 .cui-widget-panelview[id^="PanelUI-webext-"] {
