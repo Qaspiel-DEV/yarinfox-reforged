@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.44
+* Favorites bar: its right-click menu no longer opens with Open, Cut, Copy, Delete, New Folder and Properties greyed out. Moving the bar at start-up could lose the command controller of its bookmarks view on some computers (it depends on how fast the start-up is), and a safety net now puts it back before the menu is built
+
 ## v1.0.43
 * Installer: the preferences the theme needs (native menus, the tab manager, the private-window theme, drag images, tabs below the title bar, the old address bar and two rows of top sites) are now set on every install, also on a profile that had already finished the setup wizard, so an installation behaves like the author's own profile (context menus, favorites properties, copy and paste)
 

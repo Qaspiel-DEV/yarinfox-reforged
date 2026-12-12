@@ -342,6 +342,22 @@
 		}
 	}
 
+	// Safety net: when a script (or Firefox itself) has moved the Favorites bar after its Places view was made, the view's command
+	// controller is gone and every stock item of the menu opens greyed out. Put it back before Firefox builds the menu (a capturing
+	// listener on the window runs before the menu's own).
+	function restoreController(ev) {
+		const p = ev.target;
+		if (!p || p.id !== "placesContext") return;
+		try {
+			const t = p.triggerNode;
+			const view = t && PlacesUIUtils.getViewForNode(t);
+			if (view && view._controller && view.controllers && !view.controllers.getControllerCount()) view.controllers.appendController(view._controller);
+		} catch (e) {
+			console.error("IE8 favorites context menu: controller", e);
+		}
+	}
+	window.addEventListener("popupshowing", restoreController, true);
+
 	function init() {
 		hook(document.getElementById("placesContext"));
 		hookChevron();
