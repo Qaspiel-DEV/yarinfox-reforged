@@ -30,23 +30,44 @@ window.addEventListener("load", function() {
   const securitySeparator = document.createElement('div');
   securitySeparator.classList.add('security-separator');
 
-  // The zoom control is IE8's: a frame (shown on hover, fading in 4 steps), the magnifier and percentage that cycle 100, 125, 150 and 75%
-  // when clicked, and an arrow half that opens the zoom menu (Zoom in, Zoom out, 400% ... 50%).
+  // The zoom control is IE11's status bar control (its pixels are cut from IE11 and the behaviour measured frame by frame): a frame shown on hover (fading in
+  // 4 steps), the magnifier and percentage that cycle 100, 125, 150 and 75% when clicked, and an arrow half that opens the zoom menu on the press (Zoom in,
+  // Zoom out, 400% ... 50%, Custom...). While the menu is open the arrow stays pressed. Pressing the arrow again fades the menu out and leaves the arrow looking
+  // pressed, whatever the mouse does, until the next press; closing the menu any other way takes the pressed look away at once.
   const zoomFrame = document.createElement('span');
   zoomFrame.className = 'zoom-frame';
+  const zoomPress = document.createElement('span');
+  zoomPress.className = 'zoom-press';
+  const zoomApress = document.createElement('span');
+  zoomApress.className = 'zoom-apress';
   const zoomIcon = document.createElement('span');
   zoomIcon.className = 'zoom-icon';
   const zoomText = document.createElement('span');
   zoomText.className = 'zoom-text';
   const zoomArrow = document.createElement('span');
   zoomArrow.className = 'zoom-arrow';
-  newElementButton.append(zoomFrame, zoomIcon, zoomText, zoomArrow);
+  // the percentage for the common zoom levels is drawn from strips cut from IE11 (see userChrome.css); other levels use the browser's own text
+  const zoomTiles = ['idle', 'hover', 'press'].map(k => {
+    const t = document.createElement('span');
+    t.className = `zoom-t zoom-t-${k}`;
+    return t;
+  });
+  newElementButton.append(zoomFrame, zoomPress, zoomApress, ...zoomTiles, zoomIcon, zoomText, zoomArrow);
 
   const ZOOM_LEVELS = [4, 3, 2.5, 2, 1.75, 1.5, 1.25, 1, 0.75, 0.5];
+  const ZOOM_TILE_VALUES = [30, 50, 67, 75, 80, 90, 100, 110, 120, 125, 133, 150, 170, 175, 200, 240, 250, 300, 400, 500];
   const currentPercent = () => Math.round(ZoomManager.zoom * 100);
 
   function updateButtonText() {
-    zoomText.textContent = `${currentPercent()}%`;
+    const pct = currentPercent();
+    zoomText.textContent = `${pct}%`;
+    const i = ZOOM_TILE_VALUES.indexOf(pct);
+    if (i >= 0) {
+      newElementButton.style.setProperty('--zt-y', `${-i * 14}px`);
+      newElementButton.setAttribute('zoomtile', '');
+    } else {
+      newElementButton.removeAttribute('zoomtile');
+    }
   }
 
   updateButtonText();
@@ -58,76 +79,82 @@ window.addEventListener("load", function() {
   zoomPopup.id = 'ie8zoom-popup';
   zoomPopup.setAttribute('ie8ctx2', 'true');
 
+  // the labels are drawn from strips cut from IE11 (see userChrome.css): item n uses row n of the strips
+  let zoomItemCount = 0;
   function zoomItem(label, command, opts = {}) {
     const mi = document.createXULElement('menuitem');
     mi.setAttribute('label', label);
-    // every entry is a checkbox item (only the current size is checked) so the labels line up in one column, as in IE8
-    mi.setAttribute('type', 'checkbox');
+    mi.setAttribute('mtile', String(zoomItemCount));
+    mi.style.setProperty('--mt-y', `${-22 * zoomItemCount}px`);
+    // highlighted: rows 0-12 of the strip are the items, rows 13-22 the ten levels when they are the checked one (the mark is part of the picture)
+    const hiRow = (opts.checked && opts.radio) ? 13 + (zoomItemCount - 2) : zoomItemCount;
+    mi.style.setProperty('--mh-y', `${-22 * hiRow}px`);
+    zoomItemCount++;
+    // levels are radio items (only the current size is marked); the other entries are checkbox items without a mark, so the labels line up in one column
+    mi.setAttribute('type', opts.radio ? 'radio' : 'checkbox');
+    if (opts.accel) mi.setAttribute('acceltext', opts.accel);
     if (opts.checked) mi.setAttribute('checked', 'true');
     if (opts.disabled) mi.setAttribute('disabled', 'true');
     mi.addEventListener('command', command);
     zoomPopup.appendChild(mi);
   }
 
+  function customZoom() {
+    const val = { value: String(currentPercent()) };
+    if (!Services.prompt.prompt(window, 'Custom Zoom', 'Percentage zoom:', val, null, { value: false })) return;
+    const n = parseInt(val.value, 10);
+    if (n >= 10 && n <= 1000) FullZoom.setZoom(Math.min(ZoomManager.MAX, Math.max(ZoomManager.MIN, n / 100)));
+  }
+
   function fillZoomMenu() {
     zoomPopup.textContent = '';
+    zoomItemCount = 0;
     const pct = currentPercent();
+    const steps = [0.3, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
     zoomItem('Zoom in', () => {
-      const next = [...ZOOM_LEVELS].reverse().find(l => Math.round(l * 100) > currentPercent());
+      const next = steps.find(l => Math.round(l * 100) > currentPercent());
       if (next) FullZoom.setZoom(next);
-    }, { disabled: pct >= 400 });
+    }, { accel: 'Ctrl +', disabled: pct >= 500 });
     zoomItem('Zoom out', () => {
-      const next = ZOOM_LEVELS.find(l => Math.round(l * 100) < currentPercent());
+      const next = [...steps].reverse().find(l => Math.round(l * 100) < currentPercent());
       if (next) FullZoom.setZoom(next);
-    }, { disabled: pct <= 50 });
+    }, { accel: 'Ctrl -', disabled: pct <= 30 });
     zoomPopup.appendChild(document.createXULElement('menuseparator'));
     for (const l of ZOOM_LEVELS) {
-      zoomItem(`${Math.round(l * 100)}%`, () => FullZoom.setZoom(l), { checked: pct === Math.round(l * 100) });
+      zoomItem(`${Math.round(l * 100)}%`, () => FullZoom.setZoom(l), { radio: true, checked: pct === Math.round(l * 100), accel: l === 1 ? 'Ctrl+0' : '' });
     }
+    zoomPopup.appendChild(document.createXULElement('menuseparator'));
+    // the dialog opens after the menu has closed, so the pressed arrow is cleared first
+    zoomItem('Custom...', () => setTimeout(customZoom, 0));
   }
 
-  // IE8 fades the hover frame out as the menu comes up, even with the pointer still on the button; "open" does that. It stays on
-  // while the mouse button is held after a press on the arrow rolled the menu up (the menu is about to open again).
-  let zoomHold = false;
-  zoomPopup.addEventListener('popupshowing', e => {
-    if (e.target !== zoomPopup) return;
-    fillZoomMenu();
-  });
-  zoomPopup.addEventListener('popupshown', e => {
-    if (e.target !== zoomPopup) return;
-    zoomHold = false;
-    newElementButton.setAttribute('open', 'true');
-  });
-  zoomPopup.addEventListener('popuphiding', e => { if (e.target === zoomPopup) zoomPopup._hideAt = Date.now(); });
-  zoomPopup.addEventListener('popuphidden', e => {
-    if (e.target === zoomPopup && !zoomHold) newElementButton.removeAttribute('open');
-  });
-  document.getElementById('mainPopupSet').appendChild(zoomPopup);
+  // idle: nothing pressed; open: the menu is up; fading: the arrow was pressed again and the menu is fading out; stuck: the menu is gone but the arrow
+  // still looks pressed (IE11 leaves it so until the next press)
+  let zoomMode = 'idle';
+  let zoomForceHide = false;
+  let zoomWantOpen = false;
+  // diagnostics for the zoom control: with the preference yarinfox.zoomdebug set to true, its events and states are written to zoomdebug.log in the profile folder
+  const zdbg = msg => {
+    try {
+      if (!Services.prefs.getBoolPref('yarinfox.zoomdebug', false)) return;
+      IOUtils.writeUTF8(PathUtils.join(PathUtils.profileDir, 'zoomdebug.log'), `${Math.round(performance.now())} ${msg} [mode=${zoomMode} popup=${zoomPopup.state} apress=${newElementButton.hasAttribute('apress')}]\n`, { mode: 'appendOrCreate' });
+    } catch (e) { /* diagnostics only */ }
+  };
+  function clearPressed(instant) {
+    if (!newElementButton.hasAttribute('apress')) return;
+    if (instant) newElementButton.setAttribute('zoominstant', '');
+    newElementButton.removeAttribute('apress');
+    if (instant) requestAnimationFrame(() => requestAnimationFrame(() => newElementButton.removeAttribute('zoominstant')));
+  }
 
-  // IE8 (measured): pressing the arrow half does nothing visible until the mouse is let go; the menu then opens (fading in) and the hover
-  // frame fades out at the same moment, though the pointer is still on the button. Pressing it again while the menu is open closes the
-  // menu at once, and letting go opens it again, so the menu appears to stay open.
   // the arrow half is the last 15px of the 79px frame (its divider sits 16px from the right edge), not just the 7px arrow glyph
   const inZoomArrow = e => e.button === 0 && e.clientX >= newElementButton.getBoundingClientRect().right - 15;
-  let zoomArmed = false;
-  let zoomWantOpen = false;
-  function openZoomMenu() {
-    if (zoomPopup.state === 'open' || zoomPopup.state === 'showing') return;
-    if (zoomPopup.state === 'hiding') { zoomWantOpen = true; return; }
-    zoomPopup.openPopup(newElementButton, 'before_end', 3, -1);
-  }
-  zoomPopup.addEventListener('popuphidden', e => {
-    if (e.target === zoomPopup && zoomWantOpen) { zoomWantOpen = false; openZoomMenu(); }
-  });
-  // While the menu is open, a press on the arrow rolls the menu up before this window sees the press (and the release is not seen
-  // either), so the mouse button is watched: when the menu went away because of a press on the arrow, letting go of the button
-  // over the arrow opens it again, as in IE8.
-  let lastX = -1, lastY = -1;
-  window.addEventListener('mousemove', e => { lastX = e.clientX; lastY = e.clientY; }, true);
   const overZoomArrow = (x, y) => {
     const r = newElementButton.getBoundingClientRect();
     return x >= r.right - 15 && x <= r.right && y >= r.top && y <= r.bottom;
   };
+  let lastX = -1, lastY = -1;
+  window.addEventListener('mousemove', e => { lastX = e.clientX; lastY = e.clientY; }, true);
   let getKeyState = null;
   function leftButtonDown() {
     try {
@@ -138,29 +165,77 @@ window.addEventListener("load", function() {
       return getKeyState(0x01) < 0;
     } catch (e) { return false; }
   }
-  zoomPopup.addEventListener('popuphiding', e => {
-    if (e.target !== zoomPopup || !overZoomArrow(lastX, lastY) || !leftButtonDown()) return;
-    zoomHold = true;
-    const t0 = Date.now();
-    const timer = setInterval(() => {
-      if (leftButtonDown() && Date.now() - t0 < 6000) return;
-      clearInterval(timer);
-      if (Date.now() - t0 < 6000 && overZoomArrow(lastX, lastY)) openZoomMenu();
-      else { zoomHold = false; newElementButton.removeAttribute('open'); }
-    }, 15);
+
+  zoomPopup.addEventListener('popupshowing', e => {
+    if (e.target !== zoomPopup) return;
+    zdbg('popupshowing');
+    fillZoomMenu();
   });
+  zoomPopup.addEventListener('popupshown', e => {
+    if (e.target !== zoomPopup) return;
+    zoomMode = 'open';
+    newElementButton.setAttribute('apress', '');
+    zdbg('popupshown');
+  });
+  // While the menu is open, a press on the arrow rolls the menu up before this window sees the press. IE11 fades the menu out in that case, so the
+  // roll-up is cancelled and the menu's window is faded by IE8MenuFade, which then closes it.
+  function startFadeOut() {
+    if (zoomMode !== 'open' || zoomPopup.state !== 'open' || !window.__ie8MenuFadeOut) return false;
+    zoomMode = 'fading';
+    window.__ie8MenuFadeOut(zoomPopup, 165, () => {
+      if (zoomMode !== 'fading') return;
+      zoomMode = 'stuck';
+      zoomForceHide = true;
+      try { zoomPopup.hidePopup(); } finally { zoomForceHide = false; }
+    });
+    return true;
+  }
+  zoomPopup.addEventListener('popuphiding', e => {
+    if (e.target !== zoomPopup || zoomForceHide) return;
+    zdbg(`popuphiding x=${lastX} y=${lastY} down=${leftButtonDown()}`);
+    if (zoomMode !== 'open' || !overZoomArrow(lastX, lastY) || !leftButtonDown()) return;
+    if (startFadeOut()) e.preventDefault();
+  });
+  zoomPopup.addEventListener('popuphidden', e => {
+    if (e.target !== zoomPopup) return;
+    zdbg('popuphidden');
+    if (zoomMode !== 'stuck') {
+      zoomMode = 'idle';
+      clearPressed(true);
+    }
+    if (zoomWantOpen) { zoomWantOpen = false; openZoomMenu(); }
+  });
+  document.getElementById('mainPopupSet').appendChild(zoomPopup);
+
+  // The browser refuses to open the menu again for a moment after it has closed, so a refused open is retried a few times; if it never opens,
+  // the pressed look is taken away again instead of being left on a button that did nothing.
+  function openZoomMenu(tries = 10) {
+    if (zoomPopup.state === 'open' || zoomPopup.state === 'showing') return;
+    if (zoomPopup.state === 'hiding') { zoomWantOpen = true; return; }
+    zoomPopup.openPopup(newElementButton, 'before_end', 3, -1);
+    setTimeout(() => {
+      if (zoomPopup.state !== 'closed' || zoomMode !== 'idle') return;
+      zdbg('open refused, tries left ' + tries);
+      if (tries > 0) openZoomMenu(tries - 1); else clearPressed(true);
+    }, 40);
+  }
+  // the next press after the arrow was left pressed ends that state (it is a new press, so the menu opens again if it was on the arrow)
+  window.addEventListener('mousedown', e => {
+    zdbg(`window mousedown x=${e.clientX} y=${e.clientY}`);
+    if (zoomMode !== 'stuck') return;
+    zoomMode = 'idle';
+    clearPressed(true);
+  }, true);
   newElementButton.addEventListener('mousedown', function(e) {
+    zdbg(`button mousedown x=${e.clientX} arrow=${inZoomArrow(e)}`);
     if (!inZoomArrow(e)) return;
     e.preventDefault();
-    zoomArmed = true;
-    if (zoomPopup.state === 'open' || zoomPopup.state === 'showing') zoomPopup.hidePopup();
+    // a press on the arrow while the menu is up (the browser does not always roll the menu up for it, e.g. just after it opened) closes it the same way
+    if (zoomMode === 'open' && zoomPopup.state === 'open') { startFadeOut(); return; }
+    if (zoomMode === 'fading') return;
+    newElementButton.setAttribute('apress', '');
+    openZoomMenu();
   });
-  window.addEventListener('mouseup', function(e) {
-    if (e.button !== 0) return;
-    const pressed = zoomArmed;
-    zoomArmed = false;
-    if (pressed && overZoomArrow(e.clientX, e.clientY)) openZoomMenu();
-  }, true);
 
   newElementButton.addEventListener('click', function(e) {
     if (e.button !== 0) return;

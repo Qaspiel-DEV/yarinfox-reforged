@@ -179,6 +179,24 @@
 		return true;
 	}
 
+	// IE11's zoom button fades its menu out (a straight line over about 165 ms) when the arrow is pressed again. The caller cancels the roll-up of the
+	// popup (popuphiding) and passes the popup here; the menu's window is faded to clear and done() is called, from which the caller closes the popup.
+	// If the menu is closed by something else meanwhile, done() is not called.
+	window.__ie8MenuFadeOut = function (popup, duration, done) {
+		let hwnd = 0;
+		try { init(); hwnd = known.get(popup) || 0; if (!hwnd || !setWindowAlpha(hwnd, 1)) hwnd = 0; } catch (e) { hwnd = 0; }
+		if (!hwnd) { done(); return; }
+		const t0 = performance.now();
+		const step = () => {
+			if (popup.state !== "open") return;
+			const k = (performance.now() - t0) / duration;
+			if (k >= 1) { try { setWindowAlpha(hwnd, PARK); } catch (e) { /* the window is gone */ } return done(); }
+			try { setWindowAlpha(hwnd, 1 - k); } catch (e) { return done(); }
+			requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+	};
+
 	const wants = p => p.hasAttribute("ie8ctx2") || p.hasAttribute("ie8fade");
 	const isSub = p => !!(p.parentNode && p.parentNode.localName === "menu" && p.parentNode.parentNode && p.parentNode.parentNode.localName === "menupopup");
 	const topLevel = p => !!p && p.localName === "menupopup" && !p.__ie8fadeWarm && (p.hasAttribute("ie8fade") ? !isSub(p) : !(p.parentNode && p.parentNode.localName === "menu"));

@@ -4162,13 +4162,48 @@ html#main-window#main-window:is([inFullscreen], [inDOMFullscreen]) #toolbar-menu
     inset: 0 !important; background: url('images/zoom-frame.png') no-repeat 0 0 !important; opacity: 0 !important;
     transition: opacity 248ms steps(4, end) !important;
   }
-  html#main-window#main-window .zoom-button:hover:not([open]) > .zoom-frame { opacity: 1 !important; }
+  html#main-window#main-window .zoom-button:hover > .zoom-frame,
+  html#main-window#main-window .zoom-button[apress] > .zoom-frame { opacity: 1 !important; }
+  /* IE11's pressed states (cut from its status bar, measured frame by frame): pressing the magnifier half shows the pressed frame at once, the content one pixel down and right,
+     and letting go fades it back to the hover frame in the same 4 steps; the arrow half stays pressed (with the hover frame behind it) while its menu is open. */
+  html#main-window#main-window .zoom-button > .zoom-press,
+  html#main-window#main-window .zoom-button > .zoom-apress { inset: 0 !important; opacity: 0 !important; transition: opacity 248ms steps(4, end) !important; }
+  html#main-window#main-window .zoom-button > .zoom-press { background: url('images/zoom-press.png') no-repeat 0 0 !important; }
+  html#main-window#main-window .zoom-button > .zoom-apress { background: url('images/zoom-apress.png') no-repeat 0 0 !important; transition: none !important; }
+  html#main-window#main-window .zoom-button:active:not([apress]) > .zoom-press { opacity: 1 !important; transition: none !important; }
+  html#main-window#main-window .zoom-button:active:not([apress]) > :is(.zoom-icon, .zoom-text) { transform: translate(1px, 1px) !important; }
+  html#main-window#main-window .zoom-button[apress] > .zoom-apress { opacity: 1 !important; }
+  html#main-window#main-window .zoom-button[zoominstant] > * { transition: none !important; }
+  /* The percentage is drawn with IE11's own pixels (its text is ClearType; the browser's is not): for the common zoom levels three strips cut from IE11, one per
+     look of the frame behind the text (plain, hover, pressed), stacked and faded with the same steps as the frames, so the text and the frame fade together. */
+  html#main-window#main-window .zoom-button > .zoom-t { display: none !important; left: 24px !important; top: 4px !important; width: 30px !important; height: 14px !important; background-repeat: no-repeat !important; background-position: 0 var(--zt-y, 0px) !important; }
+  html#main-window#main-window .zoom-button[zoomtile] > .zoom-t { display: block !important; }
+  html#main-window#main-window .zoom-button[zoomtile] > .zoom-text { color: transparent !important; }
+  html#main-window#main-window .zoom-button > .zoom-t-idle { background-image: url('images/zoomtext-idle.png') !important; }
+  html#main-window#main-window .zoom-button > .zoom-t-hover { background-image: url('images/zoomtext-hover.png') !important; opacity: 0 !important; transition: opacity 248ms steps(4, end) !important; }
+  html#main-window#main-window .zoom-button > .zoom-t-press { background-image: url('images/zoomtext-press.png') !important; opacity: 0 !important; transition: opacity 248ms steps(4, end) !important; }
+  html#main-window#main-window .zoom-button:hover > .zoom-t-hover,
+  html#main-window#main-window .zoom-button[apress] > .zoom-t-hover { opacity: 1 !important; }
+  html#main-window#main-window .zoom-button:active:not([apress]) > .zoom-t-press { opacity: 1 !important; transition: none !important; }
   html#main-window#main-window .zoom-button > .zoom-icon { left: 7px !important; top: 3px !important; width: 16px !important; height: 16px !important; background: url('images/zoom-ie8-alpha.png') no-repeat 0 0 !important; }
   html#main-window#main-window .zoom-button > .zoom-text { left: 24px !important; top: 3px !important; line-height: 15px !important; white-space: nowrap !important; color: #000 !important; }
   html#main-window#main-window .zoom-button > .zoom-arrow { left: 68px !important; top: 9px !important; width: 7px !important; height: 4px !important; background: url('images/zoom-arrow-ie8.png') no-repeat 0 0 !important; }
 }
 @media (-moz-platform: windows) {
-  #ie8zoom-popup { min-width: 143px !important; }
+  /* IE11's zoom menu (measured against IE11): 176px wide, the labels 4px further from the mark column than in IE8's menus, the shortcut column ending 20px from the right edge */
+  #ie8zoom-popup { min-width: 176px !important; }
+  html#main-window#main-window #ie8zoom-popup > menuitem > .menu-accel-container { left: auto !important; right: 17px !important; }
+  html#main-window#main-window #ie8zoom-popup > menuitem > .menu-iconic-text { padding-left: 4px !important; }
+  /* The labels and shortcuts are drawn with IE11's own pixels (its menu text is ClearType; the browser's is not): one strip cut from IE11 per item, plain and highlighted. */
+  html#main-window#main-window #ie8zoom-popup > menuitem[mtile] > :is(.menu-iconic-text, .menu-accel-container) { visibility: hidden !important; }
+  html#main-window#main-window #ie8zoom-popup > menuitem[mtile]::after {
+    content: "" !important; display: block !important; position: absolute !important; left: 28px !important; top: -1px !important; width: 140px !important; height: 22px !important;
+    background: url('images/menutext-normal.png') no-repeat 0 var(--mt-y, 0px) !important; pointer-events: none !important;
+  }
+  /* the highlighted item is drawn whole (frame, gradient and text; also with the mark, for the checked level), the browser's own highlight is a pixel off in the mark column */
+  html#main-window#main-window #ie8zoom-popup > menuitem[mtile][_moz-menuactive]::after {
+    left: -1px !important; width: 170px !important; background: url('images/menutext-hover.png') no-repeat 0 var(--mh-y, 0px) !important;
+  }
 }
 @media (-moz-platform: windows) {
   /* IE8's divider in front of the zoom control is 1px #D7D7D7, 2px before the frame; the zone panel's right border sat against the frame in #DADADA */

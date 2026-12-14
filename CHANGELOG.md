@@ -2,6 +2,14 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.49
+* Status bar: the zoom control now follows IE11's, measured frame by frame against a real IE11 window. Pressing the magnifier half shows IE11's pressed frame at once (content one pixel down and right) and fades back to the hover frame in 4 steps on release; pressing the arrow half opens the menu on the press (not on release) and keeps the arrow pressed, with the hover frame behind it, while the menu is open
+* Status bar: pressing the arrow again while the menu is open fades the menu out in a straight line over 165 ms and leaves the arrow looking pressed, whatever the mouse does, until the next press (as IE11 does); closing the menu any other way (choosing an item, Esc, clicking elsewhere) takes the pressed look away at once
+* Status bar: the zoom menu is IE11's: 176 px wide, Ctrl +, Ctrl - and Ctrl+0 shown in a right-aligned shortcut column, the levels as radio items and a Custom... entry with a percentage dialog (10 to 1000)
+* Status bar: the zoom control and its menu now match IE11 pixel for pixel: the percentage and the menu text are drawn from strips cut from IE11 (the browser's own text is not ClearType), for the common zoom levels (30, 50, 67, 75, 80, 90, 100, 110, 120, 125, 133, 150, 170, 175, 200, 240, 250, 300, 400 and 500%; other levels use the browser's text), and the highlighted menu item is IE11's picture of it, also for the checked level
+* Status bar: pressing the arrow again while the arrow is pressed no longer breaks it: a press while the menu is still opening or just after it closed was lost or left the arrow stuck pressed with no menu, and the browser's refusal to reopen the menu right after it closed is now retried
+* Status bar: the zoom control writes its events to zoomdebug.log in the profile folder when the preference yarinfox.zoomdebug is true (off by default)
+
 ## v1.0.48
 * A favorite's custom icon now also reaches sites behind a browser check (Cloudflare adds a long code to the address, which stopped the match), and a favorite that is a site's front page gives its icon to every page of that site (www and non-www alike); a favorite for a deeper page still applies to that page only
 * Start-up cache: the installer already clears the browser's start-up cache, so the new loader and the favorite icon code take effect at the first start after an update (a profile that keeps an old cache can need one extra restart)
