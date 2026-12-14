@@ -133,6 +133,7 @@ window.addEventListener("load", function() {
   let zoomMode = 'idle';
   let zoomForceHide = false;
   let zoomWantOpen = false;
+  let zoomLastPress = 0; // IE11 does not close the menu for a second press that follows the first one quickly
   // diagnostics for the zoom control: with the preference yarinfox.zoomdebug set to true, its events and states are written to zoomdebug.log in the profile folder
   const zdbg = msg => {
     try {
@@ -181,6 +182,7 @@ window.addEventListener("load", function() {
   // roll-up is cancelled and the menu's window is faded by IE8MenuFade, which then closes it.
   function startFadeOut() {
     if (zoomMode !== 'open' || zoomPopup.state !== 'open' || !window.__ie8MenuFadeOut) return false;
+    if (performance.now() - zoomLastPress < 600) return false;
     zoomMode = 'fading';
     window.__ie8MenuFadeOut(zoomPopup, 165, () => {
       if (zoomMode !== 'fading') return;
@@ -194,6 +196,7 @@ window.addEventListener("load", function() {
     if (e.target !== zoomPopup || zoomForceHide) return;
     zdbg(`popuphiding x=${lastX} y=${lastY} down=${leftButtonDown()}`);
     if (zoomMode !== 'open' || !overZoomArrow(lastX, lastY) || !leftButtonDown()) return;
+    if (performance.now() - zoomLastPress < 600) { zoomLastPress = performance.now(); zoomWantOpen = true; return; }
     if (startFadeOut()) e.preventDefault();
   });
   zoomPopup.addEventListener('popuphidden', e => {
@@ -201,7 +204,7 @@ window.addEventListener("load", function() {
     zdbg('popuphidden');
     if (zoomMode !== 'stuck') {
       zoomMode = 'idle';
-      clearPressed(true);
+      if (!zoomWantOpen) clearPressed(true);
     }
     if (zoomWantOpen) { zoomWantOpen = false; openZoomMenu(); }
   });
@@ -231,7 +234,18 @@ window.addEventListener("load", function() {
     if (!inZoomArrow(e)) return;
     e.preventDefault();
     // a press on the arrow while the menu is up (the browser does not always roll the menu up for it, e.g. just after it opened) closes it the same way
-    if (zoomMode === 'open' && zoomPopup.state === 'open') { startFadeOut(); return; }
+    if (zoomMode === 'open' && zoomPopup.state === 'open') {
+      if (performance.now() - zoomLastPress < 600) {
+        // IE11: a quick second press closes the menu at once and it fades in again
+        zoomLastPress = performance.now();
+        zoomWantOpen = true;
+        zoomForceHide = true;
+        try { zoomPopup.hidePopup(); } finally { zoomForceHide = false; }
+      } else startFadeOut();
+      return;
+    }
+    zoomLastPress = performance.now();
+    if (zoomPopup.state === 'showing') return;
     if (zoomMode === 'fading') return;
     newElementButton.setAttribute('apress', '');
     openZoomMenu();

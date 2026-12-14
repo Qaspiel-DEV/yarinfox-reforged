@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.50
+* Status bar: pressing the zoom arrow a second time quickly (within 600 ms of the first press) no longer fades the menu out; as in IE11 the menu closes at once and fades in again with the arrow still pressed. A slower second press still fades the menu out
+
 ## v1.0.49
 * Status bar: the zoom control now follows IE11's, measured frame by frame against a real IE11 window. Pressing the magnifier half shows IE11's pressed frame at once (content one pixel down and right) and fades back to the hover frame in 4 steps on release; pressing the arrow half opens the menu on the press (not on release) and keeps the arrow pressed, with the hover frame behind it, while the menu is open
 * Status bar: pressing the arrow again while the menu is open fades the menu out in a straight line over 165 ms and leaves the arrow looking pressed, whatever the mouse does, until the next press (as IE11 does); closing the menu any other way (choosing an item, Esc, clicking elsewhere) takes the pressed look away at once
