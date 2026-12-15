@@ -135,7 +135,7 @@
 	// ---- Print ----
 	function fillPrint(popup) {
 		popup.textContent = "";
-		item(popup, "Print...", { id: "ie8print_print", image: PRINT_ICON, accel: "Ctrl+P", command: () => afterMenu(() => goDoCommand("cmd_print"), "print-button") });
+		item(popup, "Print...", { id: "ie8print_print", image: PRINT_ICON, accel: "Ctrl+P", command: () => afterMenu(() => (window.ie8PrintDirect ? window.ie8PrintDirect() : goDoCommand("cmd_print")), "print-button") });
 		item(popup, "Print preview...", { id: "ie8print_preview", image: PRINT_ICON, command: () => afterMenu(() => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")), "print-button") });
 		sep(popup);
 		item(popup, "Page setup...", { id: "ie8print_setup", image: PRINT_ICON, command: () => afterMenu(() => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print")), "print-button") });

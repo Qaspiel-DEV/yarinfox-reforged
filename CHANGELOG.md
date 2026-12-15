@@ -2,6 +2,14 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.51
+* Start-up: the browser now opens like IE11. It stays ready in the background when its last window is closed (Exit still quits it) and starts ready at sign-in, so the next launch shows its window in about 0.15 s instead of 0.8 s or more. The installer sets the user environment variable MOZ_APP_ALLOW_WINDOWLESS and adds a Startup entry (the IE8WarmStart script closes the window that entry opens); the uninstaller removes both. Costs a background process of about 570 MB of memory while no browser window is open (Ctrl+Shift+Q or Exit quits it completely)
+* Start-up: while no browser window is open, the background instance now releases its caches and spare helper processes shortly after the hidden window closes, so it idles at roughly half the memory it did (445 MB instead of 564 MB measured on a test profile; a profile with many tabs saved holds more)
+* Print: the Print button, Print... in its drop-down and in the context menus, File > Print and Ctrl+P now go straight to the system print dialog, as in IE, instead of opening the print preview; Print Preview... still opens the preview. PDFs keep the browser's own print panel
+* Print: a printer that saves to a file (Microsoft Print to PDF, XPS, Journal Note Writer) now offers the page's title as the file name in its Save Print Output As window; before, the name was empty in the preview's Print button
+* Print Preview: the gear button (Page Setup) no longer opens a dialog
+* Engine: a second binaries zip, yarinfox-reforged-binaries-pgo-nocturne-3.6.0.zip, is attached to the GitHub release only. It holds an engine (xul.dll) rebuilt with profile-guided optimisation, about 8 to 9 percent faster to the first paint and the restored session (measured 858 ms before and 784 ms after on one computer). The installer zip still carries the previous engine, and the Windows 7 and 8 fix does not apply to the new one yet
+
 ## v1.0.50
 * Status bar: pressing the zoom arrow a second time quickly (within 600 ms of the first press) no longer fades the menu out; as in IE11 the menu closes at once and fades in again with the arrow still pressed. A slower second press still fades the menu out
 

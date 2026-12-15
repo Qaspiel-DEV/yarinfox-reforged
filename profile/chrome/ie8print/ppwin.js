@@ -141,7 +141,7 @@ function applySettings() {
   settings.printBGColors = true;
   settings.printBGImages = true;
   settings.docURL = args.url;
-  settings.title = "";
+  settings.title = args.title || "";   // the document name: printers that save to a file offer it as the file name
 }
 
 async function render() {
@@ -243,19 +243,8 @@ async function doPrint() {
   }
 }
 
-function pageSetup() {
-  try {
-    applySettings();
-    const svc = Cc["@mozilla.org/widget/printdialog-service;1"].getService(Ci.nsIPrintDialogService);
-    svc.showPageSetupDialog(window, settings, null);
-    // the dialog may have changed paper size or orientation
-    const landscape = settings.orientation === NS_PRINT.kLandscapeOrientation;
-    $("portrait").dataset.active = landscape ? "0" : "1";
-    render();
-  } catch (e) {
-    if (e.result !== Cr.NS_ERROR_ABORT) console.error("IE8 Print Preview: page setup failed", e);
-  }
-}
+// The gear button (Page Setup) deliberately opens no dialog.
+function pageSetup() {}
 
 // ---- start ---------------------------------------------------------------------------------------------------------
 async function init() {

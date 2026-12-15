@@ -408,6 +408,24 @@ if ($freshProfile) {
   } catch { Note "could not set the bar visibility: $($_.Exception.Message)" }
 }
 
+# Fast start (as IE11 does): the browser stays ready in the background when its last window is closed, and starts ready at sign-in,
+# so the next launch shows its window at once. MOZ_APP_ALLOW_WINDOWLESS keeps the process alive after the last window closes; the
+# Startup entry opens the browser at sign-in and the theme's IE8WarmStart script closes that window again.
+Step 'Fast start'
+try {
+  [Environment]::SetEnvironmentVariable('MOZ_APP_ALLOW_WINDOWLESS', '1', 'User')
+  $startupDir = [Environment]::GetFolderPath('Startup')
+  $wsh = New-Object -ComObject WScript.Shell
+  $lnk = $wsh.CreateShortcut((Join-Path $startupDir 'Yarinfox Reforged (warm start).lnk'))
+  $lnk.TargetPath = (Join-Path $NocturneDir 'nocturne.exe')
+  $lnk.Arguments = 'about:blank#yarinfox-warm'
+  $lnk.WorkingDirectory = $NocturneDir
+  $lnk.WindowStyle = 1
+  $lnk.Description = 'Keeps Nocturne ready in the background so it opens instantly'
+  $lnk.Save()
+  Note 'fast start on: Nocturne now stays ready in the background and starts ready at sign-in (Uninstall turns it off)'
+} catch { Note "could not set up fast start: $($_.Exception.Message)" }
+
 Write-Host ''
 Write-Host 'Done. Start Nocturne: the RinFox setup wizard appears on first start - choose Internet Explorer 8 and' -ForegroundColor Green
 Write-Host 'restart when asked. After that restart, Mozilla''s install prompt for Feedbro opens once; accept' -ForegroundColor Green

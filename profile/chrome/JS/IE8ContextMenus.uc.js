@@ -99,7 +99,7 @@
 		if (!g) return null;
 		const uri = url();
 		const tail = [
-			item("Print...", () => goDoCommand("cmd_print")),
+			item("Print...", () => (window.ie8PrintDirect ? window.ie8PrintDirect() : goDoCommand("cmd_print"))),
 			item("Print preview...", () => (window.ie8PrintPreview ? window.ie8PrintPreview() : goDoCommand("cmd_print"))),
 			item("Refresh", () => BrowserCommands.reload()),
 		];

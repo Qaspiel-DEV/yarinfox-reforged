@@ -29,4 +29,8 @@ $shim = Join-Path $NocturneDir 'yfshim.dll'
 if (Test-Path $shim) { Remove-Item -LiteralPath $shim -Force; Write-Host 'removed yfshim.dll' }
 $cache = Join-Path $env:LOCALAPPDATA 'Nocturne\Profiles'
 if (Test-Path $cache) { Get-ChildItem $cache -Directory | ForEach-Object { $sc = Join-Path $_.FullName 'startupCache'; if (Test-Path $sc) { Remove-Item -Recurse -Force $sc } } }
+# fast start: the variable that keeps the browser alive in the background, and the Startup entry that starts it at sign-in
+[Environment]::SetEnvironmentVariable('MOZ_APP_ALLOW_WINDOWLESS', $null, 'User')
+$warm = Join-Path ([Environment]::GetFolderPath('Startup')) 'Yarinfox Reforged (warm start).lnk'
+if (Test-Path $warm) { Remove-Item -LiteralPath $warm -Force; Write-Host 'removed the fast-start Startup entry' }
 Write-Host 'Done. The backup folder was left in place.'

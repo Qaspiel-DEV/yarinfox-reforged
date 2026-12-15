@@ -116,7 +116,7 @@
   }
 
   function nativePrint() {
-    try { PrintUtils.startPrintWindow(gBrowser.selectedBrowser.browsingContext, {}); } catch (e) { console.error(e); }
+    try { (window.ie8NativePrint || PrintUtils.startPrintWindow)(gBrowser.selectedBrowser.browsingContext, {}); } catch (e) { console.error(e); }
   }
 
   async function printPreview() {
@@ -133,7 +133,7 @@
       if (existing && existing.arguments?.[0]?.win === window) { existing.focus(); return; }
       if (!await ensureIeAssets()) { nativePrint(); return; }
       const restore = await snapshotVideos(browser);
-      window.openDialog(BASE + "ppwin.xhtml", "_blank", FEATURES, { win: window, bc: browser.browsingContext, url: spec, onClose: restore });
+      window.openDialog(BASE + "ppwin.xhtml", "_blank", FEATURES, { win: window, bc: browser.browsingContext, url: spec, title: browser.contentTitle, onClose: restore });
     } catch (e) {
       console.error("IE8 Print Preview:", e);
       nativePrint();
@@ -143,13 +143,58 @@
   }
   window.ie8PrintPreview = printPreview;
 
+  // Print buttons, Print... items and Ctrl+P skip the preview and go straight to the Windows print dialog, as IE does.
+  let printing = false;
+  async function printDirect() {
+    if (printing) return;
+    const browser = gBrowser.selectedBrowser;
+    const spec = browser.currentURI.spec;
+    if (browser.contentPrincipal.spec === "resource://pdf.js/web/viewer.html" || /\.pdf($|[?#])/i.test(spec)) return nativePrint();
+    printing = true;
+    let restore = () => {};
+    try {
+      restore = await snapshotVideos(browser);
+      const settings = PrintUtils.getPrintSettings("", false, true);
+      settings.printBGColors = true;
+      settings.printBGImages = true;
+      settings.docURL = spec;
+      settings.title = browser.contentTitle;   // the document name: file printers offer it as the file name
+      const svc = Cc["@mozilla.org/widget/printdialog-service;1"].getService(Ci.nsIPrintDialogService);
+      try {
+        await svc.showPrintDialog(window, false, settings);
+      } catch (e) {
+        if (e.result === Cr.NS_ERROR_ABORT) return;
+        throw e;
+      }
+      const PSSVC = Cc["@mozilla.org/gfx/printsettings-service;1"].getService(Ci.nsIPrintSettingsService);
+      PSSVC.maybeSaveLastUsedPrinterNameToPrefs(settings.printerName);
+      PSSVC.maybeSavePrintSettingsToPrefs(settings, Ci.nsIPrintSettings.kPrintDialogPersistSettings);
+      await browser.browsingContext.print(settings);
+    } catch (e) {
+      console.error("IE8 Print:", e);
+    } finally {
+      try { restore(); } catch (e) {}
+      printing = false;
+    }
+  }
+  window.ie8PrintDirect = printDirect;
+
+  // Anything else that asks for the in-page print panel (page menus, other scripts) gets the Windows dialog instead.
+  const origStart = PrintUtils.startPrintWindow.bind(PrintUtils);
+  let allowNative = false;
+  PrintUtils.startPrintWindow = function(bc, opts) {
+    if (allowNative || opts?.printSelectionOnly || opts?.isPreview === false) return origStart(bc, opts);
+    return printDirect();
+  };
+  window.ie8NativePrint = (bc, opts) => { allowNative = true; try { return origStart(bc, opts); } finally { allowNative = false; } };
+
   // The Print button runs cmd_printPreviewToggle (its command attribute fires it on the <command> element);
   // Ctrl+P and File > Print run cmd_print.
   const onCommand = ev => {
     if (ev.target?.id !== "cmd_printPreviewToggle" && ev.target?.id !== "cmd_print") return;
     ev.stopImmediatePropagation();
     ev.preventDefault();
-    printPreview();
+    printDirect();
   };
   window.addEventListener("command", onCommand, true);
   window.addEventListener("unload", () => window.removeEventListener("command", onCommand, true), { once: true });
