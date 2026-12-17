@@ -2,7 +2,8 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
-## Unreleased
+## v1.0.52
+* Downloads: the Cancel Downloads button in the warning shown when you close the window or quit with downloads running now really cancels them: each running download is stopped, its partial file is deleted and it is dropped from the list, so it does not restart at the next start
 * Manage Add-ons now opens as a modal dialog, so clicking the browser window behind it flashes the dialog and plays the system sound, as in IE8
 * Manage Add-ons: every link or button that goes to a web page (the Find more and Learn more links, an add-on's Settings, Home page, Installed from, the search link) opens the page in a new browser window; More information opens the Add-ons Manager on that add-on's page in a new window
 * Manage Add-ons: a list that fails to load, or loads too slowly, no longer leaves the left-hand list stuck on the old view (it shows empty and the next click still works)
