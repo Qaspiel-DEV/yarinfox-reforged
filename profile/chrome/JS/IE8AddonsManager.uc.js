@@ -16,7 +16,7 @@
 			open.focus();
 			return open;
 		}
-		return window.openDialog(URL, "_blank", "chrome,dialog=yes,dependent,titlebar,close,centerscreen,resizable=no", view);
+		return window.openDialog(URL, "_blank", "chrome,dialog=yes,modal,dependent,titlebar,close,centerscreen,resizable=no", view);
 	};
 
 	// "Prevent programs from suggesting changes to my default search provider": while ticked, a default-engine change

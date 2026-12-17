@@ -2,6 +2,14 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## Unreleased
+* Manage Add-ons now opens as a modal dialog, so clicking the browser window behind it flashes the dialog and plays the system sound, as in IE8
+* Manage Add-ons: every link or button that goes to a web page (the Find more and Learn more links, an add-on's Settings, Home page, Installed from, the search link) opens the page in a new browser window; More information opens the Add-ons Manager on that add-on's page in a new window
+* Manage Add-ons: a list that fails to load, or loads too slowly, no longer leaves the left-hand list stuck on the old view (it shows empty and the next click still works)
+* Manage Add-ons: the window now matches IE8's Manage Add-ons dialog measured pixel for pixel: the header text, the column headers (one grey line under them, the band running across the whole width), the list rows and group lines, the scroll bar running up beside the column headers, IE8's way of cutting long text with "...", the blue selected item in the Add-on Types list, the drop-down, the details pane gradient and the footer and button sizes; the search-provider check box is IE8's own picture. Delete all in InPrivate Filtering is enabled even when the list is empty, as in IE8
+* Manage Add-ons: the four Add-on Types icons were saved with a solid background and cut off one pixel at the right; they are rebuilt from IE8's own dialog with proper transparency, so a hover or selection shows through them
++ Optional Upgrade: two self-patching Tampermonkey scripts, `Vorapis-self-patching.user.js` and `StarTube-self-patching.user.js`, that download the newest VORAPIS or StarTube, apply the 2009 player customisation in the browser and run it, so no Python or local server is needed (the local updaters stay as an alternative); in the repository only, in `optional-upgrade/`, and not part of the zip
+
 ## v1.0.51
 * Start-up: the browser now opens like IE11. It stays ready in the background when its last window is closed (Exit still quits it) and starts ready at sign-in, so the next launch shows its window in about 0.15 s instead of 0.8 s or more. The installer sets the user environment variable MOZ_APP_ALLOW_WINDOWLESS and adds a Startup entry (the IE8WarmStart script closes the window that entry opens); the uninstaller removes both. Costs a background process of about 570 MB of memory while no browser window is open (Ctrl+Shift+Q or Exit quits it completely)
 * Start-up: while no browser window is open, the background instance now releases its caches and spare helper processes shortly after the hidden window closes, so it idles at roughly half the memory it did (445 MB instead of 564 MB measured on a test profile; a profile with many tabs saved holds more)

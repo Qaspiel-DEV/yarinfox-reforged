@@ -17,6 +17,41 @@ keeps serving the last good build.
 
 No copy of either script is stored here (see each `NOTICE.md`).
 
+## Recommended: the self-patching userscripts (no Python, no server)
+
+Two ready-made Tampermonkey scripts do the same job inside the browser, so nothing has to run on your computer:
+
+- **`Vorapis-self-patching.user.js`**
+- **`StarTube-self-patching.user.js`**
+
+Each one downloads the newest upstream script (VORAPIS from its own site, StarTube from GitHub), applies the 2009
+player customisation to it in the browser, stores the result in Tampermonkey and runs it. Every 12 hours it checks
+upstream again, so an upstream update is picked up and patched by itself. There is no update button to press and no
+server to keep running.
+
+1. Open each file in Nocturne and click **Install** in Tampermonkey. Allow the two cross-site requests Tampermonkey
+   asks about (VORAPIS's site, and GitHub for StarTube).
+2. Disable or remove the original VORAPIS and StarTube scripts, so only the self-patching ones run.
+3. Turn on the **2009 player style** in the VORAPIS and StarTube settings.
+
+The first load after installing shows the plain site for a moment while the scripts download and patch; later loads
+use the stored copy. If a change no longer fits a new upstream version, the script keeps the last good patched copy and
+says so in the browser console (lines starting with `[VORAPIS loader]` or `[StarTube loader]`); with no stored copy it
+runs the plain upstream script. The VORAPIS script also hides VORAPIS's red "version no longer supported" banner,
+whose update link would replace the customised script.
+
+StarTube runs in Tampermonkey's own sandbox. If the page's Trusted Types rules block that, it falls back to running in
+the page, where the saved embed style is kept per site instead of being shared.
+
+The scripts are generated: `loader/build-loaders.js` builds them from the same customisation files the updaters below
+use (`vorapis/patches.json`, `startube/startube.patch`). Run `node loader/build-loaders.js` after changing either.
+They contain only the customisation, never a copy of the upstream scripts (see each `NOTICE.md`).
+
+## Alternative: the local updaters
+
+The older method below still works if you prefer it: a small Python updater per script, answering Tampermonkey's update
+check on your own computer.
+
 ## What you need
 
 - Tampermonkey in Nocturne.

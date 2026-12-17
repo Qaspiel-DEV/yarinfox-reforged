@@ -38,9 +38,28 @@ function h(tag, props, ...kids) {
   return e;
 }
 
+// Every button here that goes to a page opens it in a new browser window (this window is modal, so a tab in the main window would be hidden behind it).
 function openLink(url) {
   const w = browserWin();
-  if (w) w.openTrustedLinkIn(url, "tab");
+  if (w) w.openTrustedLinkIn(url, "window");
+}
+
+// The add-on's own details page in the Add-ons Manager, in a new window.
+function openAddonDetail(id) {
+  const w = browserWin();
+  if (!w) return;
+  const before = new Set(Array.from(Services.wm.getEnumerator("navigator:browser")));
+  w.openTrustedLinkIn("about:addons", "window");
+  let tries = 0;
+  const t = setInterval(() => {
+    try {
+      const win = Array.from(Services.wm.getEnumerator("navigator:browser")).find(x => !before.has(x));
+      const cw = win && win.gBrowser.selectedBrowser.contentWindow;
+      const o = cw && cw.location.href === "about:addons" && cw.wrappedJSObject;
+      if (o && o.document.readyState === "complete" && typeof o.loadView === "function") { clearInterval(t); o.loadView("addons://detail/" + encodeURIComponent(id)); return; }
+    } catch (e) { /* page not ready yet */ }
+    if (++tries > 50) clearInterval(t);
+  }, 200);
 }
 
 const link = (text, fn, extra) => h("span", { class: "link" + (extra || ""), onclick: fn }, text);
@@ -224,6 +243,26 @@ function renderHead() {
   }
 }
 
+// IE cuts a text that does not fit at the last whole character that leaves room for "..." (no trailing space before it).
+const fitCtx = document.createElementNS(HTMLNS, "canvas").getContext("2d");
+function fitCells() {
+  for (const cell of rowsEl.querySelectorAll(".row .cell")) {
+    const tn = cell.lastChild;
+    if (!tn || tn.nodeType !== 3) continue;
+    const cs = getComputedStyle(cell), full = tn.nodeValue;
+    const avail = cell.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - FIT_SLACK;
+    fitCtx.font = cs.font;
+    if (fitCtx.measureText(full).width <= avail) continue;
+    let lo = 0, hi = full.length;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (fitCtx.measureText(full.slice(0, mid).trimEnd() + "...").width <= avail) lo = mid; else hi = mid - 1;
+    }
+    tn.nodeValue = full.slice(0, lo).trimEnd() + "...";
+  }
+}
+const FIT_SLACK = 6;
+
 function renderList() {
   const v = VIEWS[S.view];
   renderHead();
@@ -255,6 +294,11 @@ function renderList() {
     row.dataset.id = it.id;
     rowsEl.append(row);
   }
+  // A scroll frame turns Firefox's ClearType text into plain grey smoothing, so only keep one when the list really needs to scroll.
+  rowsEl.style.overflow = "";
+  if (rowsEl.scrollHeight <= rowsEl.clientHeight) rowsEl.style.overflow = "visible";
+  listHead.style.right = Math.max(0, rowsEl.offsetWidth - rowsEl.clientWidth) + "px";
+  fitCells();
   renderDetails();
 }
 
@@ -278,7 +322,7 @@ function renderDetails() {
 
   if (S.view === "inp") {
     const box = h("div", { class: "btns" },
-      btn("Import...", importRules), btn("Export...", exportRules, !S.items.length), btn("Delete all", deleteRules, !S.items.length));
+      btn("Import...", importRules), btn("Export...", exportRules, !S.items.length), btn("Delete all", deleteRules, false));
     detailsEl.append(box);
   }
 
@@ -296,7 +340,7 @@ function renderDetails() {
     detailsEl.append(h("div", { class: "rule", style: "top:45px" }));
     detailsEl.append(lbl("Version:", 8, 47), val(a.version || "", 129, 47));
     detailsEl.append(lbl("File date:", 8, 64), val(a.installDate ? a.installDate.toLocaleString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) : "", 129, 64));
-    detailsEl.append(val(link("More information", () => browserWin()?.BrowserAddonUI?.openAddonsMgr("addons://detail/" + encodeURIComponent(a.id))), 8, 81));
+    detailsEl.append(val(link("More information", () => openAddonDetail(a.id)), 8, 81));
     detailsEl.append(lbl("Type:", 494, 47), val(a.isBuiltin || a.isSystem ? "Built-in Extension" : "Browser Extension", 616, 47));
     detailsEl.append(val(link("Search for this add-on via default search provider", async () => {
       const eng = await Services.search.getDefault();
@@ -314,7 +358,7 @@ function renderDetails() {
     }
     // the same Options the normal add-ons page offers, for add-ons that have them
     if (a.optionsURL) {
-      box.append(btn("Settings", () => browserWin()?.openTrustedLinkIn(a.optionsURL, "tab"), !a.isActive));
+      box.append(btn("Settings", () => openLink(a.optionsURL), !a.isActive));
     }
     if (a.permissions & AddonManager.PERM_CAN_UNINSTALL) {
       box.append(btn("Remove", async () => {
@@ -373,7 +417,7 @@ function renderDetails() {
 function lockCheck(top) {
   const on = Services.prefs.getBoolPref(PREF_LOCK, false);
   return h("div", {
-    class: "check" + (on ? " on" : ""), style: `left:12px;top:${top - 8}px;height:16px`,
+    class: "check" + (on ? " on" : ""), style: `left:7px;top:${top - 7}px;height:16px`,
     onclick: async () => {
       const now = !Services.prefs.getBoolPref(PREF_LOCK, false);
       if (now) Services.prefs.setStringPref(PREF_LOCKNAME, (await Services.search.getDefault()).name);
@@ -462,8 +506,11 @@ function refresh() {
   refreshChain = refreshChain.then(doRefresh, doRefresh);
   return refreshChain;
 }
+// A view whose data cannot be loaded (or loads too slowly) must still switch, and must never leave the queue stuck: otherwise every later click on the left list does nothing.
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("timed out")), ms))]);
 async function doRefresh() {
-  await loadItems();
+  try { await withTimeout(loadItems(), 6000); }
+  catch (e) { console.error("Manage Add-ons: could not load the " + S.view + " list:", e); S.items = []; }
   if (S.selected[S.view] && !S.items.some(i => i.id === S.selected[S.view])) S.selected[S.view] = null;
   renderTypes();
   renderList();
