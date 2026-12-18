@@ -1,4 +1,4 @@
-# Undoes what Install-Upgrade.cmd set up: stops both updaters and removes their start-with-Windows shortcuts.
+# Undoes what the old Install-Upgrade.cmd (the Python updaters, removed from this folder) set up: stops both updaters and removes their start-with-Windows shortcuts.
 # The userscripts inside Tampermonkey are not touched (remove them there if you want).
 $startup = [Environment]::GetFolderPath('Startup')
 Get-ChildItem $startup -Filter 'Yarinfox Upgrade - *.lnk' -ErrorAction SilentlyContinue | ForEach-Object { Remove-Item -LiteralPath $_.FullName -Force; Write-Host "Removed $($_.Name)" }

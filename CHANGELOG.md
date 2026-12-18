@@ -2,6 +2,9 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## Unreleased
+- Optional Upgrade: the old method (Install-Upgrade.cmd and the Python updaters and servers for VORAPIS and StarTube) is removed; the self-patching userscripts replace it, need only Tampermonkey, and the README now describes only them. Remove-Upgrade.cmd stays for anyone who had installed the old updaters
+
 ## v1.0.52
 * Downloads: the Cancel Downloads button in the warning shown when you close the window or quit with downloads running now really cancels them: each running download is stopped, its partial file is deleted and it is dropped from the list, so it does not restart at the next start
 * Manage Add-ons now opens as a modal dialog, so clicking the browser window behind it flashes the dialog and plays the system sound, as in IE8

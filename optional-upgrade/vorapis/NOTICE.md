@@ -7,6 +7,6 @@ modification. This customisation is credited to them, is not claimed as the auth
 only: do not sell it or include it in anything sold.
 
 No copy of the VORAPIS script is stored in this repository. `patches.json` holds only the blocks added by this
-customisation (the 2009 player style and the late-2009 player module), and `vorapis_patch.py` downloads the newest
-upstream script on your computer and applies them. If the VORAPIS authors object to any of this, open an issue and it
+customisation (the 2009 player style and the late-2009 player module), and the self-patching userscript
+(`Vorapis-self-patching.user.js`) downloads the newest upstream script in your browser and applies them. If the VORAPIS authors object to any of this, open an issue and it
 will be taken out. Not affiliated with or endorsed by the VORAPIS authors.

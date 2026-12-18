@@ -1,4 +1,4 @@
-// Shared patch engine (ported from vorapis_patch.py and startube_patch.py). Runs in Node (tests) and in the userscripts.
+// Shared patch engine for the two self-patching userscripts. Runs in Node (tests) and in the userscripts.
 var ENGINE = (function () {
   var FLAG = "FLASH2009_PLAYER_STYLE";
 
