@@ -10,11 +10,11 @@
 	if (window.__ie8NativeTips) return;
 
 	let ctypes, user32, hTip = null, ownerHwnd = null;
-	let CreateWindowExW, DestroyWindow, SendMessageW, SetWindowPos;
+	let CreateWindowExW, DestroyWindow, SendMessageW, SetWindowPos, GetWindowRect;
 	let TOOLINFO;
 	const WM_USER = 0x400;
 	const TTM_TRACKACTIVATE = WM_USER + 17, TTM_TRACKPOSITION = WM_USER + 18, TTM_SETMAXTIPWIDTH = WM_USER + 24,
-		TTM_ADDTOOLW = WM_USER + 50, TTM_NEWTOOLRECTW = WM_USER + 52, TTM_UPDATETIPTEXTW = WM_USER + 57, TTM_DELTOOLW = WM_USER + 51;
+		TTM_ADDTOOLW = WM_USER + 50, TTM_NEWTOOLRECTW = WM_USER + 52, TTM_UPDATETIPTEXTW = WM_USER + 57, TTM_DELTOOLW = WM_USER + 51, TTM_GETBUBBLESIZE = WM_USER + 30;
 	const TTF_ABSOLUTE = 0x80, TTF_TRACK = 0x20;
 	const TOOL_ID = 1;
 	let textBuf = null;
@@ -29,6 +29,7 @@
 				ctypes.uint32_t, ctypes.char16_t.ptr, ctypes.char16_t.ptr, ctypes.uint32_t,
 				ctypes.int32_t, ctypes.int32_t, ctypes.int32_t, ctypes.int32_t,
 				ctypes.voidptr_t, ctypes.voidptr_t, ctypes.voidptr_t, ctypes.voidptr_t);
+			GetWindowRect = user32.declare("GetWindowRect", ctypes.winapi_abi, ctypes.int32_t, ctypes.voidptr_t, ctypes.int32_t.array(4).ptr);
 			DestroyWindow = user32.declare("DestroyWindow", ctypes.winapi_abi, ctypes.int32_t, ctypes.voidptr_t);
 			SendMessageW = user32.declare("SendMessageW", ctypes.winapi_abi, ctypes.intptr_t,
 				ctypes.voidptr_t, ctypes.uint32_t, ctypes.uintptr_t, ctypes.voidptr_t);
@@ -82,8 +83,22 @@
 		if (!haveTool) { SendMessageW(hTip, TTM_ADDTOOLW, 0, ctypes.cast(ti.address(), ctypes.voidptr_t)); haveTool = true; }
 		else SendMessageW(hTip, TTM_UPDATETIPTEXTW, 0, ctypes.cast(ti.address(), ctypes.voidptr_t));
 		const px = Math.round(x * dpr), py = Math.round((y + 21) * dpr); // IE8 puts the tip 21px under the pointer, left edge at the pointer
+		// (screen-edge clamping happens below, once the tooltip's size is known)
 		SendMessageW(hTip, TTM_TRACKPOSITION, 0, ctypes.cast(ctypes.intptr_t(((py & 0xFFFF) << 16) | (px & 0xFFFF)), ctypes.voidptr_t));
 		SendMessageW(hTip, TTM_TRACKACTIVATE, 1, ctypes.cast(ti.address(), ctypes.voidptr_t));
+		// Windows keeps a tooltip on the screen: shifted left at the right edge, above the pointer at the bottom edge (TTF_ABSOLUTE switches that off, so it is done here)
+		try {
+			const r = new (ctypes.int32_t.array(4))();
+			GetWindowRect(hTip, r.address());
+			const tw = r[2] - r[0], th = r[3] - r[1];
+			const sc = window.screen, full = window.fullScreen;
+			const L = Math.round((full ? sc.left : sc.availLeft) * dpr), T = Math.round((full ? sc.top : sc.availTop) * dpr);
+			const R = L + Math.round((full ? sc.width : sc.availWidth) * dpr), B = T + Math.round((full ? sc.height : sc.availHeight) * dpr);
+			let nx = px, ny = py;
+			if (nx + tw > R) nx = Math.max(L, R - tw);
+			if (ny + th > B) ny = Math.max(T, Math.round(y * dpr) - th - 1);
+			if (nx !== px || ny !== py) SendMessageW(hTip, TTM_TRACKPOSITION, 0, ctypes.cast(ctypes.intptr_t(((ny & 0xFFFF) << 16) | (nx & 0xFFFF)), ctypes.voidptr_t));
+		} catch (e) { /* stays where it was put */ }
 		shown = true;
 		lastText = text; sx = x; sy = y;
 		clearTimeout(autoHide);

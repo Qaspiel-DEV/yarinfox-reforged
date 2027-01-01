@@ -155,7 +155,7 @@
 				removable: true,
 				label: it.label,
 				tooltiptext: it.tip,
-				onCommand: it.menu || it.disabled ? null : run(it.cmd),
+				onCommand: it.disabled || (it.menu && !it.cmd) ? null : e => { const w = (e && e.target && e.target.ownerGlobal) || window; try { (w.ie8cbRun || window.ie8cbRun)(it.key); } catch (err) { console.error("IE8 command " + it.key, err); } },
 				onCreated(node) {
 					node.classList.add("toolbarbutton-1", "ie8cb");
 					node.setAttribute("ie8cb-type", it.type);
@@ -167,6 +167,8 @@
 		} catch (e) { console.error("IE8 command widget " + it.id, e); }
 	}
 	for (const it of ITEMS) if (!it.existing) makeWidget(it);
+		// The widget is created once, by the first window; each window runs the commands with its own globals.
+		window.ie8cbRun = key => { const it = byKey.get(key); if (it && it.cmd) run(it.cmd)(); };
 
 	// An "attached" button always opens its menu; a "split" button runs its command on the icon half and opens the menu on the arrow half.
 	// As in IE8 the menu opens when the mouse goes down; the click that follows does nothing.

@@ -56,7 +56,7 @@ function makeTabItem({ title, url, favicon, onOpen }) {
 	return item;
 }
 
-function showClosedTabs(container, currentSessionOnly) {
+async function showClosedTabs(container, currentSessionOnly) {
 	const topWindow = window.browsingContext.topChromeWindow;
 	const { SessionStore } = ChromeUtils.importESModule("resource:///modules/sessionstore/SessionStore.sys.mjs");
 	let closedTabs = SessionStore.getClosedTabDataForWindow(topWindow);
@@ -77,6 +77,24 @@ function showClosedTabs(container, currentSessionOnly) {
 		const url = (entries[(closedTab.state?.index || entries.length) - 1] || {}).url || "";
 		return !/^(moz-extension:|about:addons|about:debugging)/i.test(url);
 	});
+
+	// A page deleted from History must not stay in the list: web pages that History no longer knows are hidden.
+	const { PlacesUtils } = ChromeUtils.importESModule("resource://gre/modules/PlacesUtils.sys.mjs");
+	const kept = [];
+	for (const item of closedTabs) {
+		const entries = item.closedTab.state?.entries || [];
+		const url = (entries[(item.closedTab.state?.index || entries.length) - 1] || {}).url || "";
+		let known = true;
+		if (/^https?:/i.test(url)) {
+			try {
+				known = !!(await PlacesUtils.history.fetch(url));
+			} catch (_error) {
+				known = true;
+			}
+		}
+		if (known) kept.push(item);
+	}
+	closedTabs = kept;
 
 	if (!closedTabs.length) {
 		const empty = document.createElement("span");
@@ -106,7 +124,7 @@ async function showRecentTabs() {
 	try {
 		const mode = getReopenTabsMode();
 		if (mode === 1 || mode === 2) {
-			showClosedTabs(container, mode === 1);
+			await showClosedTabs(container, mode === 1);
 			return;
 		}
 

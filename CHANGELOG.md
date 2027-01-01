@@ -2,7 +2,10 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
-## Unreleased
+## v1.0.53
+* Command bar: the commands added with Customize Toolbar (New Window, Cut, Copy, Paste, Full Screen, Developer Tools, Print Preview, Page Setup, Save As, Send Page or Link by E-mail, View Source, Webpage Privacy Policy, Delete Browsing History, Internet Options, Online Support, Manage Add-ons, InPrivate Browsing, Zoom) did nothing once the window that first started the browser was closed, and in every other window they acted on the wrong one; each now runs in the window it was pressed in. The icon half of the Zoom button, which did nothing, now steps through the zoom levels
+* Tooltips: a tooltip no longer runs past the edge of the screen (it did in fullscreen, and in a window next to the screen edge); as in Windows it moves left at the right edge and above the pointer at the bottom edge
+* New Tab: pages deleted from History no longer appear in the list of closed tabs to reopen
 - Optional Upgrade: the old method (Install-Upgrade.cmd and the Python updaters and servers for VORAPIS and StarTube) is removed; the self-patching userscripts replace it, need only Tampermonkey, and the README now describes only them. Remove-Upgrade.cmd stays for anyone who had installed the old updaters
 
 ## v1.0.52
