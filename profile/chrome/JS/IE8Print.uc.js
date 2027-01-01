@@ -149,7 +149,12 @@
     if (printing) return;
     const browser = gBrowser.selectedBrowser;
     const spec = browser.currentURI.spec;
-    if (browser.contentPrincipal.spec === "resource://pdf.js/web/viewer.html" || /\.pdf($|[?#])/i.test(spec)) return nativePrint();
+    // PDFs print through the same Windows print dialog as every other page (the PDF viewer's own Print button lands here too),
+    // but the pages are laid out by the PDF viewer, so it goes through the browser's own print job (see pdfSystemPrint).
+    if (browser.contentPrincipal.spec === "resource://pdf.js/web/viewer.html" || /\.pdf($|[?#])/i.test(spec)) {
+      pdfSystemPrint(browser.browsingContext, {});
+      return;
+    }
     printing = true;
     let restore = () => {};
     try {
@@ -184,8 +189,54 @@
   let allowNative = false;
   PrintUtils.startPrintWindow = function(bc, opts) {
     if (allowNative || opts?.printSelectionOnly || opts?.isPreview === false) return origStart(bc, opts);
+    if (bc?.currentWindowGlobal?.documentPrincipal?.spec === "resource://pdf.js/web/viewer.html") return pdfSystemPrint(bc, opts);
     return printDirect();
   };
+
+  // A PDF is laid out for printing by the PDF viewer, which only works inside the browser's own print job. So the browser's print
+  // panel is opened out of sight and told to hand over to the Windows print dialog (its "Print using the system dialog" link),
+  // which then prints every page of the PDF.
+  function pdfSystemPrint(bc, opts) {
+    let hide = document.getElementById("ie8-pdfprint-hide");
+    if (!hide) {
+      hide = document.createElement("style");
+      hide.id = "ie8-pdfprint-hide";
+      hide.textContent = ".dialogStack, .dialogOverlay, .tab-dialog-box { visibility: hidden !important; }";
+      document.documentElement.appendChild(hide);
+    }
+    const unhide = () => { try { hide.remove(); } catch (e) {} };
+    let result;
+    allowNative = true;
+    try { result = origStart(bc, opts); } catch (e) { unhide(); throw e; } finally { allowNative = false; }
+    (async () => {
+      try {
+        const src = bc.top.embedderElement;
+        const t0 = Date.now();
+        while (Date.now() - t0 < 15000) {
+          const mgr = PrintUtils.getTabDialogBox(src).getTabDialogManager();
+          for (const d of mgr._dialogs) {
+            const w = d._frame?.contentWindow;
+            if (w && w.PrintEventHandler?.settings && w.document.readyState === "complete") {
+              w.document.dispatchEvent(new w.Event("open-system-dialog", { bubbles: true }));
+              // keep the browser's panel out of sight until the print job has finished ("Printing..." is shown in it meanwhile)
+              await new Promise(r => setTimeout(r, 500));
+              const t1 = Date.now();
+              while (Date.now() - t1 < 1800000 && PrintUtils.getTabDialogBox(src).getTabDialogManager()._dialogs.length) {
+                await new Promise(r => setTimeout(r, 300));
+              }
+              return;
+            }
+          }
+          await new Promise(r => setTimeout(r, 50));
+        }
+      } catch (e) {
+        console.error("IE8 Print (PDF):", e);
+      } finally {
+        unhide();
+      }
+    })();
+    return result;
+  }
   window.ie8NativePrint = (bc, opts) => { allowNative = true; try { return origStart(bc, opts); } finally { allowNative = false; } };
 
   // The Print button runs cmd_printPreviewToggle (its command attribute fires it on the <command> element);

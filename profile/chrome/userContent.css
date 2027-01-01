@@ -465,3 +465,221 @@ div#sidebarViewButtons.splitToolbarButton > .toolbarButton[disabled=""] {
   .content pre { border: 1px solid #CCCCCC !important; padding: 6px !important; overflow: auto !important; }
   .content ul, .content ol { margin: 0 0 12px 0 !important; padding-left: 28px !important; }
 }
+
+/* PDF viewer, IE-style toolbar. Windows draws the native toolbar and button looks only in some content processes, so local
+   files were blue and PDFs from websites were a white bar with invisible text. The bar, the sidebar strip, the buttons and the
+   zoom list are drawn here with plain CSS so every PDF looks the same. The ids are the ones of the PDF viewer in Nocturne 3.6. */
+#toolbarContainer {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  background: linear-gradient(to bottom, #8FBBED 0, #8FBBED 1px, #4B90DF 1px, #295591 15px, #183D76 15px, #183D76 19px, #325F9E 30px, #819EC4 30px) !important;
+  border: none !important;
+  box-shadow: 0 1px 0 #3F3F40 !important;
+}
+
+#toolbarSidebar {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  background: linear-gradient(to bottom, #FFFFFF 0, #E3E8F4 15px, #CFD7EB 16px, #EEF0FD 30px) !important;
+}
+
+#toolbarViewer :is(button.toolbarButton, select) {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-radius: 3px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#toolbarViewer :is(button.toolbarButton, select):is(:hover, :focus-visible):not([disabled]) {
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.30) 0, rgba(255, 255, 255, 0.10) 50%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.22) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.60) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18) !important;
+}
+
+#toolbarViewer :is(button.toolbarButton, select):active:not([disabled]) {
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.25) 0, rgba(0, 0, 0, 0.10) 50%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.10) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+#scaleSelectContainer {
+  border-color: transparent !important;
+  background: transparent !important;
+}
+
+#scaleSelect {
+  color: white !important;
+  background-color: transparent !important;
+}
+
+#scaleSelect > option {
+  background-color: Window !important;
+  color: WindowText !important;
+}
+
+#scaleSelectContainer:is(:hover, :focus-within) {
+  background: transparent !important;
+}
+
+:is(#printButton, #secondaryPrint)::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/print.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+:is(#downloadButton, #secondaryDownload)::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/save.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+#editorInkButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/pdf-ink.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+#editorFreeTextButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/pdf-freetext.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+#viewFindButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/search.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+#zoomInButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/zoomin.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+#zoomOutButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/zoomout.png') !important;
+  background-repeat: no-repeat !important;
+}
+
+#secondaryToolbarToggleButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/chevron-vista-white.png') !important;
+  background-repeat: no-repeat !important;
+  background-position-y: 7px !important;
+  background-position-x: 4px !important;
+}
+
+#sidebarToggleButton[aria-expanded="false"]::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/sidebar-closed.png') !important;
+  background-repeat: no-repeat !important;
+  transform: rotateY(180deg) !important;
+}
+
+#sidebarToggleButton[aria-expanded="true"]::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/sidebar-open.png') !important;
+  background-repeat: no-repeat !important;
+  transform: rotateY(180deg) !important;
+}
+
+#findPreviousButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/chevron-vista.png') !important;
+  background-repeat: no-repeat !important;
+  background-position-x: 4px !important;
+  background-position-y: 7px !important;
+  transform: rotateZ(90deg);
+}
+
+#findNextButton::before {
+  mask-image: none !important;
+  background-color: transparent !important;
+  background-image: url('images/chevron-vista.png') !important;
+  background-repeat: no-repeat !important;
+  background-position-x: 5px !important;
+  background-position-y: 7px !important;
+  transform: rotateZ(270deg);
+}
+/* PDF viewer, what the Firefox 115 version of Yarinfox showed: only Free Text and Ink from the editing tools (no Signature,
+   Highlight or Stamp buttons) and no image alt-text entry in the tools menu, since none of those had a themed icon. The Find
+   button is shown, with its IE search icon. */
+#editorSignature, #editorHighlight, #editorStamp, #imageAltTextSettings, #imageAltTextSettingsSeparator {
+  display: none !important;
+}
+
+#viewFindButton {
+  display: inline flex !important;
+}
+
+/* Dividers: one dark and one light pixel, centred on the icons, the same height everywhere. */
+#toolbarViewer :is(.verticalToolbarSeparator, .splitToolbarButtonSeparator) {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  display: block !important;
+  flex: none !important;
+  box-sizing: content-box !important;
+  width: 0 !important;
+  height: 20px !important;
+  margin: 0 2px !important;
+  padding: 0 !important;
+  align-self: center !important;
+  background: none !important;
+  border-top: none !important;
+  border-bottom: none !important;
+  border-left: 1px solid rgba(0, 0, 0, 0.45) !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.30) !important;
+}
+/* Chevrons and dividers on the same centre line as the icons (the bar is 31 pixels tall, its icons 16). */
+#toolbarViewer :is(.verticalToolbarSeparator, .splitToolbarButtonSeparator) {
+  position: relative !important;
+  top: -1px !important;
+}
+
+:is(#previous, #next, #secondaryToolbarToggleButton)::before {
+  background-position-x: 4px !important;
+  background-position-y: 6px !important;
+}
+/* Sidebar view buttons: the selected one looks like a tab joined to the page list, the others glow on hover. */
+#sidebarContainer #toolbarSidebar #sidebarViewButtons button.toolbarButton.toolbarButton {
+  appearance: none !important;
+  -moz-appearance: none !important;
+  width: 27px !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+#sidebarContainer #toolbarSidebar #sidebarViewButtons button.toolbarButton.toolbarButton.toggled {
+  background: #F0F0F0 !important;
+  height: 30px !important;
+  box-shadow: 0 0 0 1px #8B919F !important;
+  border-top-right-radius: 2px !important;
+  border-top-left-radius: 2px !important;
+  border-bottom-right-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+#sidebarContainer #toolbarSidebar #sidebarViewButtons button.toolbarButton.toolbarButton:hover:not(.toggled, [disabled]) {
+  background: yellow !important;
+  height: 29px !important;
+  border-radius: 0 !important;
+  box-shadow: -1px 0 0 0 orange, 1px 0 0 0 orange, 0 -1px 0 0 orange !important;
+}

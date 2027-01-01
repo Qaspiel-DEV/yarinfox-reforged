@@ -2,6 +2,14 @@
 
 Key: + added, - removed, * changed. The first entry is measured against YarinFox by ImSwordQueen, the base of this project.
 
+## v1.0.54
+* PDF viewer: the toolbar and the sidebar strip are drawn in IE's blue and light-blue with plain CSS, so a PDF from a website looks the same as one from your computer (before, a PDF from the web had a white bar with white, unreadable text, because Windows only draws the themed bar for local files)
+* PDF viewer: the custom icons (Print, Save, Zoom in and out, Find, Sidebar) are attached to the buttons of the PDF viewer in Nocturne 3.6, which had different names, so most of them showed the plain black viewer icons; the dividers are one dark and one light pixel on the centre line of the icons, the arrows sit on the icon centre line, and the selected sidebar view is a tab joined to the page list again
+* PDF viewer: the Signature, Highlight and Stamp editing buttons and the image alt-text entry in the tools menu are removed; only Free Text and Ink remain, with Adobe Acrobat's Text Box and Pencil icons
+* PDF viewer: the Find button opens IE8's Find window (the one Ctrl+F opens) instead of the viewer's own find bar
+* PDF viewer: with Adobe Acrobat or Adobe Reader installed, the Free Text and Ink buttons open the PDF in it, as IE with the Adobe add-on did; without it they remain the viewer's own tools
+* Print: the Print button, Ctrl+P, the Print drop-down and the PDF viewer's own Print button open the Windows print dialog for a PDF too, and all pages print (before, a PDF opened the browser's own print panel)
+
 ## v1.0.53
 * Command bar: the commands added with Customize Toolbar (New Window, Cut, Copy, Paste, Full Screen, Developer Tools, Print Preview, Page Setup, Save As, Send Page or Link by E-mail, View Source, Webpage Privacy Policy, Delete Browsing History, Internet Options, Online Support, Manage Add-ons, InPrivate Browsing, Zoom) did nothing once the window that first started the browser was closed, and in every other window they acted on the wrong one; each now runs in the window it was pressed in. The icon half of the Zoom button, which did nothing, now steps through the zoom levels
 * Tooltips: a tooltip no longer runs past the edge of the screen (it did in fullscreen, and in a window next to the screen edge); as in Windows it moves left at the right edge and above the pointer at the bottom edge
